@@ -12,6 +12,8 @@
     return $tracks.find((track) => track.id === songId);
   }
 
+  const secondaryButtonClass = 'rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800';
+
   async function markAsPaid(song) {
     const track = currentTrack(song.id);
     if (!track) return;
@@ -42,14 +44,6 @@
                 {artist.songs.length} unpaid track{artist.songs.length === 1 ? '' : 's'}
               </p>
             </div>
-            {#if artist.supportLink}
-              <a
-                class="rounded-lg bg-accent-500 px-3 py-2 text-xs font-semibold text-on-accent hover:bg-accent-400"
-                href={artist.supportLink}
-                target="_blank"
-                rel="noreferrer"
-              >Open support link</a>
-            {/if}
           </div>
 
           <div class="mt-3 rounded-xl bg-surface-800/60 p-3">
@@ -63,21 +57,30 @@
                       <span class="text-xs text-zinc-500">{song.album}</span>
                     {/if}
                   </div>
-                  <div class="flex flex-wrap gap-2">
-                    <a
-                      class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800"
-                      href={donationSearchUrl(artist.artist)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >Search for donation link</a>
-                    <a
-                      class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800"
-                      href={purchaseSearchUrl(song)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >Search for purchase link</a>
+                  <div class="flex flex-wrap items-center gap-2">
+                    {#if artist.supportLink}
+                      <a
+                        class="btn-solid rounded-lg bg-accent-500 px-3 py-1.5 text-xs font-semibold text-on-accent hover:bg-accent-400"
+                        href={artist.supportLink}
+                        target="_blank"
+                        rel="noreferrer"
+                      >Open support link</a>
+                    {:else}
+                      <a
+                        class={secondaryButtonClass}
+                        href={donationSearchUrl(artist.artist)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >Search for donation link</a>
+                      <a
+                        class={secondaryButtonClass}
+                        href={purchaseSearchUrl(song)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >Search for purchase link</a>
+                    {/if}
                     <button
-                      class="btn-solid rounded-lg bg-accent-500 px-3 py-1.5 text-xs font-semibold text-on-accent hover:bg-accent-400"
+                      class="rounded-lg border border-surface-700 bg-surface-800 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-700"
                       onclick={() => markAsPaid(song)}
                       data-testid="mark-paid-{song.id}"
                     >Mark as paid</button>
