@@ -34,6 +34,14 @@ describe('needsMetadata', () => {
   it('is silenced by metadataComplete', () => {
     expect(needsMetadata({ ...fullTrack, artist: '', metadataComplete: true })).toBe(false);
   });
+
+  it('an otherwise-complete track with an unverified AI-guessed title still needs attention', () => {
+    expect(needsMetadata({ ...fullTrack, titleGuessed: true })).toBe(true);
+  });
+
+  it('metadataComplete overrides an unverified AI-guessed title too', () => {
+    expect(needsMetadata({ ...fullTrack, titleGuessed: true, metadataComplete: true })).toBe(false);
+  });
 });
 
 describe('missingFields', () => {
@@ -43,6 +51,10 @@ describe('missingFields', () => {
       'album',
       'artwork',
     ]);
+  });
+
+  it('flags an AI-guessed title as unverified rather than missing', () => {
+    expect(missingFields({ ...fullTrack, titleGuessed: true })).toEqual(['title (unverified)']);
   });
 });
 

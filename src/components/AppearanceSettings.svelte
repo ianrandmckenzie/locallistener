@@ -8,10 +8,15 @@
     PATTERN_TYPES,
     SHADOW_OPTIONS,
     BUTTON_STYLES,
+    HEADING_CASES,
+    BODY_CASES,
     presetTheme,
     extractEmojis,
   } from '../lib/theme.js';
   import { CURATED_FONTS, canQueryLocalFonts, listSystemFonts } from '../lib/fonts.js';
+  import { downloadThemeFile, readThemeFile } from '../lib/themeExport.js';
+  import { showToast } from '../lib/toast.js';
+  import ThemePromptGenerator from './ThemePromptGenerator.svelte';
 
   let fonts = $state(CURATED_FONTS);
   let fontsLoaded = $state(false);
@@ -32,6 +37,37 @@
 
   function updatePattern(key, patch) {
     update({ [key]: { ...$theme[key], ...patch } });
+  }
+
+  let importError = $state('');
+  let importPreview = $state(null); // { theme, preview } awaiting confirmation
+
+  function exportTheme() {
+    downloadThemeFile($theme);
+    showToast('Theme exported.');
+  }
+
+  async function onImportPicked(e) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file) return;
+    importError = '';
+    try {
+      importPreview = await readThemeFile(file);
+    } catch (err) {
+      importError = err.message;
+    }
+  }
+
+  function confirmImport() {
+    if (!importPreview) return;
+    setSetting('theme', importPreview.theme);
+    importPreview = null;
+    showToast('Theme imported.');
+  }
+
+  function cancelImport() {
+    importPreview = null;
   }
 
   const shadowLabels = {
@@ -62,6 +98,8 @@
     { key: 'patternSidebar', label: 'Sidebar background' },
     { key: 'patternPlayer', label: 'Player background' },
   ];
+  const headingCaseLabels = { title: 'Title case (default)', uppercase: 'UPPERCASE', lowercase: 'lowercase' };
+  const bodyCaseLabels = { default: 'Default (grammar-based)', uppercase: 'UPPERCASE', lowercase: 'lowercase' };
 </script>
 
 {#snippet colorPicker(label, key, extra = [])}
@@ -169,6 +207,8 @@
       {@render fontRow('Body font', 'bodyFont')}
       {@render selectRow('Heading shadow', 'headingShadow', SHADOW_OPTIONS, shadowLabels)}
       {@render selectRow('Button shadow', 'buttonShadow', SHADOW_OPTIONS, shadowLabels)}
+      {@render selectRow('Heading text case', 'headingCase', HEADING_CASES, headingCaseLabels)}
+      {@render selectRow('Body text case', 'bodyCase', BODY_CASES, bodyCaseLabels)}
     </div>
 
     <datalist id="appearance-fonts">
@@ -216,5 +256,50 @@
         </div>
       {/each}
     </div>
+
+    <!-- Export / import -->
+    <div class="rounded-xl border border-surface-600 bg-surface-900/60 p-3">
+      <p class="mb-2 text-xs font-medium text-zinc-400">Share this theme</p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          class="btn-solid rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
+          onclick={exportTheme}
+          data-testid="export-theme"
+        >Export theme</button>
+        <label class="btn-solid cursor-pointer rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600">
+          Import theme
+          <input type="file" accept="application/json" class="hidden" onchange={onImportPicked} data-testid="import-theme-input" />
+        </label>
+      </div>
+      <p class="mt-2 text-xs text-zinc-500">
+        Export bundles a little preview picture with the theme so you (or a
+        friend) can recognize it later.
+      </p>
+
+      {#if importError}
+        <p class="mt-2 text-xs text-red-400" role="alert">{importError}</p>
+      {/if}
+
+      {#if importPreview}
+        <div class="mt-3 rounded-lg border border-surface-600 bg-surface-900 p-2.5" data-testid="import-preview">
+          {#if importPreview.preview}
+            <img src={importPreview.preview} alt="Theme preview" class="w-full rounded-md" />
+          {/if}
+          <div class="mt-2 flex gap-2">
+            <button
+              class="btn-solid rounded-lg bg-accent-500 px-3 py-2 text-xs font-semibold text-on-accent hover:bg-accent-400"
+              onclick={confirmImport}
+              data-testid="apply-imported-theme"
+            >Apply this theme</button>
+            <button
+              class="rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-surface-700"
+              onclick={cancelImport}
+            >Cancel</button>
+          </div>
+        </div>
+      {/if}
+    </div>
+
+    <ThemePromptGenerator />
   </div>
 </div>

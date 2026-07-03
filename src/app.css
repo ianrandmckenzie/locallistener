@@ -6,11 +6,12 @@
   --color-surface-800: #18181d;
   --color-surface-700: #232329;
   --color-surface-600: #2f2f38;
-  --color-accent-400: #34d399;
-  --color-accent-500: #10b981;
-  --color-accent-600: #059669;
+  /* Black, white, and as-needed grays by default — themes retarget these. */
+  --color-accent-400: #a1a1aa;
+  --color-accent-500: #71717a;
+  --color-accent-600: #52525b;
   /* Text color used on top of accent-colored buttons; retargeted by themes. */
-  --color-on-accent: #09090b;
+  --color-on-accent: #ffffff;
 }
 
 html,
@@ -19,6 +20,7 @@ body {
   background-color: var(--color-surface-950);
   color: var(--color-text-body, #e4e4e7);
   font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
+  text-transform: var(--body-case, none);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -33,6 +35,7 @@ h2,
 h3 {
   font-family: var(--font-heading, inherit);
   text-shadow: var(--heading-shadow, none);
+  text-transform: var(--heading-case, none);
 }
 
 /* Button shape override (Settings → Appearance → Button style). The

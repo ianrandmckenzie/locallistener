@@ -12,9 +12,11 @@
     incompleteTracks,
     missingFields,
     suggestTrackMetadata,
+    aiGuessTrackTitle,
     aiAvailable,
   } from '../../lib/assistant.js';
   import { imageFileToWebP } from '../../lib/utils/image.js';
+  import { showToast } from '../../lib/toast.js';
   import Icon from '../Icon.svelte';
   import Artwork from '../Artwork.svelte';
 
@@ -31,6 +33,16 @@
   let keyDraft = $state('');
   let ollamaUrlDraft = $state('');
   let ollamaModelDraft = $state('');
+
+  // Bulk edit: select several tracks (e.g. a whole album of "Track 1",
+  // "Track 2" placeholders) and apply an artist/album to all of them at
+  // once, optionally letting the AI guess song titles per track.
+  let selected = $state(new Set());
+  let bulkArtist = $state('');
+  let bulkAlbum = $state('');
+  let bulkContext = $state('');
+  let bulkGuessTitles = $state(true);
+  let bulkBusy = $state(false);
 
   $effect(() => {
     keyDraft = $anthropicApiKey;
@@ -84,13 +96,16 @@
       title: d.title.trim() || track.title,
       artist: d.artist.trim(),
       album: d.album.trim(),
+      titleGuessed: false, // an explicit save counts as the user verifying it
     });
     delete drafts[track.id];
+    showToast('Track saved.');
   }
 
   async function markComplete(track) {
     await saveTrack({ ...track, metadataComplete: true });
     delete drafts[track.id];
+    showToast('Marked as complete.');
   }
 
   async function onArtworkPicked(track, e) {
@@ -100,6 +115,7 @@
     errors = { ...errors, [track.id]: '' };
     try {
       await saveTrack({ ...track, artwork: await imageFileToWebP(file) });
+      showToast('Artwork saved.');
     } catch (err) {
       errors = { ...errors, [track.id]: `Artwork failed: ${err.message}` };
     }
@@ -111,6 +127,7 @@
 
   async function saveKey() {
     await setSetting('anthropicApiKey', keyDraft.trim());
+    showToast('Anthropic API key saved.');
   }
 
   async function saveOllama() {
@@ -118,6 +135,72 @@
       setSetting('ollamaUrl', ollamaUrlDraft.trim()),
       setSetting('ollamaModel', ollamaModelDraft.trim() || 'llama3.2'),
     ]);
+    showToast('Ollama settings saved.');
+  }
+
+  function toggleSelected(id) {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    selected = next;
+  }
+
+  function selectAll() {
+    selected = new Set($incompleteTracks.map((t) => t.id));
+  }
+
+  function clearSelection() {
+    selected = new Set();
+  }
+
+  async function applyBulk() {
+    const targets = $incompleteTracks.filter((t) => selected.has(t.id));
+    if (targets.length === 0) return;
+    bulkBusy = true;
+
+    const artist = bulkArtist.trim();
+    const album = bulkAlbum.trim();
+    const context = bulkContext.trim();
+    const guessTitles = bulkGuessTitles && aiAvailable();
+    let titleGuesses = 0;
+    let titleFailures = 0;
+
+    for (const [i, track] of targets.entries()) {
+      const patch = { ...track };
+      if (artist) patch.artist = artist;
+      if (album) patch.album = album;
+
+      // Only guess a title when the current one is missing or looks like a
+      // generic placeholder (e.g. "Track 3") — never overwrite a real one.
+      if (guessTitles && (!track.title?.trim() || /^track\s*\d+$/i.test(track.title.trim()))) {
+        try {
+          const guess = await aiGuessTrackTitle(track, {
+            artist: artist || track.artist,
+            album: album || track.album,
+            context,
+            position: i + 1,
+            total: targets.length,
+          });
+          if (guess) {
+            patch.title = guess;
+            patch.titleGuessed = true;
+            titleGuesses++;
+          }
+        } catch {
+          titleFailures++;
+        }
+      }
+
+      await saveTrack(patch);
+      delete drafts[track.id];
+    }
+
+    bulkBusy = false;
+    selected = new Set();
+    const parts = [`Updated ${targets.length} track${targets.length === 1 ? '' : 's'}.`];
+    if (titleGuesses) parts.push(`${titleGuesses} title${titleGuesses === 1 ? '' : 's'} guessed — please verify.`);
+    if (titleFailures) parts.push(`${titleFailures} title guess${titleFailures === 1 ? '' : 'es'} failed.`);
+    showToast(parts.join(' '), { duration: 5000 });
   }
 </script>
 
@@ -215,11 +298,80 @@
       <p>Every track has full metadata. Nice library!</p>
     </div>
   {:else}
+    <div class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4" data-testid="bulk-panel">
+      <h2 class="text-sm font-semibold">Bulk edit selected tracks</h2>
+      <p class="mt-1 text-xs leading-relaxed text-zinc-500">
+        Handy for a freshly uploaded album with vague titles like "Track 1",
+        "Track 2" — select the tracks, tell it the artist/album, and it
+        applies to all of them at once. It can also guess song titles from
+        context, but always flags guesses for you to verify.
+      </p>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <button class="text-xs font-medium text-accent-400 hover:underline" onclick={selectAll} data-testid="bulk-select-all">
+          Select all ({$incompleteTracks.length})
+        </button>
+        <span class="text-xs text-zinc-600">·</span>
+        <button class="text-xs font-medium text-zinc-400 hover:underline" onclick={clearSelection} data-testid="bulk-clear">
+          Clear selection
+        </button>
+        <span class="text-xs text-zinc-500">{selected.size} selected</span>
+      </div>
+
+      <div class="mt-3 grid gap-2 sm:grid-cols-2">
+        <input
+          class="rounded-lg border border-surface-600 bg-surface-900 px-3 py-2 text-sm outline-none focus:border-accent-500"
+          placeholder="Artist (applied to all selected)"
+          bind:value={bulkArtist}
+          data-testid="bulk-artist"
+        />
+        <input
+          class="rounded-lg border border-surface-600 bg-surface-900 px-3 py-2 text-sm outline-none focus:border-accent-500"
+          placeholder="Album (applied to all selected)"
+          bind:value={bulkAlbum}
+          data-testid="bulk-album"
+        />
+      </div>
+      <textarea
+        class="mt-2 h-16 w-full resize-y rounded-lg border border-surface-600 bg-surface-900 px-3 py-2 text-sm outline-none focus:border-accent-500"
+        placeholder={'Anything else the AI should know, e.g. "This is my Tool album, Lateralus" or track order notes.'}
+        bind:value={bulkContext}
+        data-testid="bulk-context"
+      ></textarea>
+
+      <label class="mt-2 flex items-center gap-2 text-xs {aiAvailable() ? 'text-zinc-300' : 'text-zinc-600'}">
+        <input
+          type="checkbox"
+          class="h-4 w-4 accent-[var(--color-accent-500)]"
+          bind:checked={bulkGuessTitles}
+          disabled={!aiAvailable()}
+          data-testid="bulk-guess-titles"
+        />
+        Guess song titles with AI for tracks that still look like placeholders
+        {#if !aiAvailable()}(configure an AI provider above){/if}
+      </label>
+
+      <button
+        class="btn-solid mt-3 rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40"
+        disabled={selected.size === 0 || bulkBusy}
+        onclick={applyBulk}
+        data-testid="bulk-apply"
+      >{bulkBusy ? 'Applying…' : `Apply to ${selected.size} track${selected.size === 1 ? '' : 's'}`}</button>
+    </div>
+
     <ul class="space-y-3" data-testid="assistant-track-list">
       {#each $incompleteTracks as track (track.id)}
         {@const d = draftFor(track)}
         <li class="rounded-2xl border border-surface-700 bg-surface-900 p-4">
           <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent-500)]"
+              checked={selected.has(track.id)}
+              onchange={() => toggleSelected(track.id)}
+              aria-label="Select {track.title || 'track'} for bulk edit"
+              data-testid="bulk-select-{track.id}"
+            />
             <label class="group relative grid h-16 w-16 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg bg-surface-700" title="Set artwork">
               {#if track.artwork}
                 <Artwork blob={track.artwork} alt="" size={64} class="absolute inset-0 h-full w-full" />
@@ -230,12 +382,21 @@
             </label>
 
             <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium">{track.title || 'Untitled'}</p>
+              <p class="truncate text-sm font-medium">
+                {track.title || 'Untitled'}
+                {#if track.titleGuessed}
+                  <span class="ml-1 inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-amber-400" title="This title was guessed by AI — check it before trusting it">
+                    <Icon name="warning" size={10} /> AI guess
+                  </span>
+                {/if}
+              </p>
               <p class="mt-0.5 text-xs text-zinc-500">
-                Missing:
-                {#each missingFields(track) as field, i (field)}
-                  <span class="ml-1 rounded bg-surface-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-400">{field}</span>
-                {/each}
+                {#if missingFields(track).length > 0}
+                  Missing:
+                  {#each missingFields(track) as field, i (field)}
+                    <span class="ml-1 rounded bg-surface-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-400">{field}</span>
+                  {/each}
+                {/if}
               </p>
 
               <div class="mt-3 grid gap-2 sm:grid-cols-3">

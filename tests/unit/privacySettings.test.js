@@ -5,6 +5,7 @@ import {
   blurTrackMeta,
   blurPlaylistNames,
   blurNowPlaying,
+  blurMode,
   theme,
   remote,
   statsEnabled,
@@ -49,6 +50,29 @@ describe('privacy blur settings', () => {
     await initSettings();
     expect(get(blurPlaylistNames)).toBe(true);
     expect(get(statsEnabled)).toBe(false);
+  });
+});
+
+describe('blur mode (sidebar tri-toggle)', () => {
+  it('defaults to selective', () => {
+    expect(get(blurMode)).toBe('selective');
+  });
+
+  it('persists across a fresh load', async () => {
+    await setSetting('blurMode', 'all');
+
+    __resetSettingsForTesting();
+    expect(get(blurMode)).toBe('selective');
+    await initSettings();
+    expect(get(blurMode)).toBe('all');
+  });
+
+  it('ignores an invalid saved value and keeps the default', async () => {
+    const db = await getDB();
+    await db.put('settings', { blurMode: 'bogus' }, 'current');
+
+    await initSettings();
+    expect(get(blurMode)).toBe('selective');
   });
 });
 

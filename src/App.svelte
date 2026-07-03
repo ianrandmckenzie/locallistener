@@ -8,6 +8,7 @@
   import UploadView from './components/views/UploadView.svelte';
   import SettingsView from './components/views/SettingsView.svelte';
   import AssistantView from './components/views/AssistantView.svelte';
+  import ToastHost from './components/ToastHost.svelte';
   import { activeView, navigate } from './lib/stores/ui.js';
   import { incompleteTracks } from './lib/assistant.js';
   import { initAudio } from './lib/stores/audio.js';
@@ -75,4 +76,6 @@
     <PlayerBar />
     <MobileNav />
   </div>
+
+  <ToastHost />
 </div>

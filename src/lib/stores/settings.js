@@ -14,6 +14,14 @@ export const blurPlaylistNames = writable(false);
 /** Blur the currently playing title and artist in the player bar. */
 export const blurNowPlaying = writable(false);
 
+/**
+ * Global blur override, toggled from the sidebar:
+ *   'all'       — blur every track/playlist name and now-playing info
+ *   'selective' — use the granular Privacy settings + per-item toggles
+ *   'none'      — never blur, regardless of the settings above
+ */
+export const blurMode = writable('selective');
+
 /** Visual theme configuration; see DEFAULT_THEME in theme.js for the shape. */
 export const theme = writable(structuredClone(DEFAULT_THEME));
 
@@ -44,6 +52,7 @@ const persisted = {
   blurTrackMeta,
   blurPlaylistNames,
   blurNowPlaying,
+  blurMode,
   theme,
   remote,
   anthropicApiKey,
@@ -73,6 +82,7 @@ export async function initSettings() {
   if (typeof saved.aiProvider === 'string') aiProvider.set(saved.aiProvider);
   if (typeof saved.ollamaUrl === 'string') ollamaUrl.set(saved.ollamaUrl);
   if (typeof saved.ollamaModel === 'string') ollamaModel.set(saved.ollamaModel);
+  if (['all', 'selective', 'none'].includes(saved.blurMode)) blurMode.set(saved.blurMode);
 }
 
 function snapshot() {
@@ -96,6 +106,7 @@ export function __resetSettingsForTesting() {
   blurTrackMeta.set(false);
   blurPlaylistNames.set(false);
   blurNowPlaying.set(false);
+  blurMode.set('selective');
   theme.set(structuredClone(DEFAULT_THEME));
   remote.set({ enabled: false, baseUrl: '', apiToken: '' });
   anthropicApiKey.set('');

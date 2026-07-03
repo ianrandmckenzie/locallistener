@@ -162,14 +162,17 @@ function escapeXml(s) {
 export const DEFAULT_THEME = {
   preset: 'default',
   darkMode: true,
+  // Black, white, and as-needed grays — no built-in accent hue.
   textColor: 'zinc',
   bgColor: 'zinc',
-  buttonColor: 'emerald',
+  buttonColor: 'zinc',
   iconColor: 'auto', // 'auto' follows the surrounding text color
   iconSet: 'duotone-sharp-light',
   headingFont: '',
   bodyFont: '',
   headingShadow: 'none',
+  headingCase: 'title',
+  bodyCase: 'default',
   buttonStyle: 'default',
   buttonShadow: 'none',
   patternApp: { type: 'none', emojis: '' },
@@ -263,6 +266,8 @@ export const PRESETS = [
       headingFont: 'Helvetica',
       bodyFont: 'Helvetica',
       headingShadow: 'none',
+      headingCase: 'lowercase',
+      bodyCase: 'lowercase',
       buttonStyle: 'sharp',
       buttonShadow: 'none',
     },
@@ -328,7 +333,7 @@ export function presetTheme(id) {
 
 /* ----------------------------- application ----------------------------- */
 
-function relativeLuminance(hex) {
+export function relativeLuminance(hex) {
   const n = parseInt(hex.slice(1), 16);
   const channel = (v) => {
     const c = v / 255;
@@ -339,6 +344,49 @@ function relativeLuminance(hex) {
     0.7152 * channel((n >> 8) & 255) +
     0.0722 * channel(n & 255)
   );
+}
+
+/** WCAG 2 contrast ratio between two hex colors, from 1 (none) to 21 (max). */
+export function contrastRatio(hexA, hexB) {
+  const a = relativeLuminance(hexA);
+  const b = relativeLuminance(hexB);
+  const lighter = Math.max(a, b);
+  const darker = Math.min(a, b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+const SHADE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
+// Minimum contrast each semantic "zinc-*" slot must hold against the surface
+// it's typically read on. Slots this app actually uses for running text
+// (50-500, plus the derived text-body) target WCAG AA's 4.5:1; slots that
+// only ever decorate borders or faint fills relax progressively.
+const ZINC_MIN_CONTRAST = { 50: 4.5, 100: 4.5, 200: 4.5, 300: 4.5, 400: 4.5, 500: 4.5, 600: 3, 700: 3, 800: 2, 900: 1.5, 950: 1.2 };
+
+/**
+ * Picks the shade of `family` closest to `naiveShade` that reaches
+ * `minRatio` contrast against `bgHex`, walking toward the lighter end for
+ * dark surfaces and the darker end for light surfaces. Falls back to the
+ * most extreme shade in that direction if none clear the bar.
+ */
+function pickAccessibleShade(family, naiveShade, bgHex, minRatio, dark) {
+  const naiveHex = family[naiveShade] ?? family[500];
+  if (contrastRatio(naiveHex, bgHex) >= minRatio) return naiveHex;
+  const candidates = SHADE_STEPS.filter((s) => (dark ? s <= naiveShade : s >= naiveShade)).sort(
+    (a, b) => (dark ? b - a : a - b)
+  );
+  for (const s of candidates) {
+    const hex = family[s];
+    if (contrastRatio(hex, bgHex) >= minRatio) return hex;
+  }
+  return dark ? family[50] : family[950];
+}
+
+/** Whichever of black/white contrasts better against `hex` (for text drawn on top of it). */
+function readableOn(hex) {
+  const white = contrastRatio(hex, '#ffffff');
+  const black = contrastRatio(hex, '#111111');
+  return white >= black ? '#ffffff' : '#111111';
 }
 
 function fontStack(name, fallback) {
@@ -368,18 +416,22 @@ export function applyTheme(t, root = document.documentElement) {
   }
 
   // Text: components use the zinc scale, so re-point it at the chosen family
-  // (mirrored around 500 for light themes so contrast is preserved).
-  for (const shade of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]) {
-    set(`--color-zinc-${shade}`, dark ? text[shade] : text[1000 - shade] || text[shade]);
+  // (mirrored around 500 for light themes), then nudge each shade toward
+  // the accessible end of the ramp if the naive pick falls short of WCAG AA.
+  const surfaceRef = dark ? bg[900] : bg[100];
+  for (const shade of SHADE_STEPS) {
+    const naiveShade = dark ? shade : 1000 - shade;
+    const minRatio = ZINC_MIN_CONTRAST[shade] ?? 3;
+    set(`--color-zinc-${shade}`, pickAccessibleShade(text, naiveShade, surfaceRef, minRatio, dark));
   }
-  set('--color-text-body', dark ? text[200] : text[800]);
+  set('--color-text-body', pickAccessibleShade(text, dark ? 200 : 800, surfaceRef, 4.5, dark));
 
   // Buttons & highlights share the accent scale. Light themes flip the
   // hover direction (400 ↔ 600) so hovers darken instead of washing out.
   set('--color-accent-400', dark ? btn[400] : btn[600]);
   set('--color-accent-500', btn[500]);
   set('--color-accent-600', dark ? btn[600] : btn[400]);
-  set('--color-on-accent', relativeLuminance(btn[500]) > 0.45 ? '#111111' : '#ffffff');
+  set('--color-on-accent', readableOn(btn[500]));
 
   // Icons
   set(
@@ -397,6 +449,8 @@ export function applyTheme(t, root = document.documentElement) {
   set('--font-heading', fontStack(theme.headingFont, 'var(--font-body)'));
   set('--heading-shadow', HEADING_SHADOWS[theme.headingShadow] || 'none');
   set('--btn-shadow', BUTTON_SHADOWS[theme.buttonShadow] || 'none');
+  set('--heading-case', CASE_TRANSFORM[theme.headingCase] || 'none');
+  set('--body-case', CASE_TRANSFORM[theme.bodyCase] || 'none');
   root.dataset.btnStyle = BUTTON_STYLES.includes(theme.buttonStyle)
     ? theme.buttonStyle
     : 'default';

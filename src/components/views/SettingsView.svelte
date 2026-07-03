@@ -8,6 +8,7 @@
     blurTrackMeta,
     blurPlaylistNames,
     blurNowPlaying,
+    blurMode,
     setSetting,
   } from '../../lib/stores/settings.js';
   import StoragePanel from '../StoragePanel.svelte';
@@ -39,6 +40,12 @@
     blurPlaylistNames: $blurPlaylistNames,
     blurNowPlaying: $blurNowPlaying,
   });
+
+  const blurModes = [
+    { id: 'all', label: 'Blur all' },
+    { id: 'selective', label: 'Selective blur' },
+    { id: 'none', label: 'Blur none' },
+  ];
 
   let exporting = $state(false);
   let exportStatus = $state(null); // { ok, message }
@@ -107,7 +114,7 @@
       <label class="mt-3 flex items-start gap-3">
         <input
           type="checkbox"
-          class="mt-0.5 h-5 w-5 accent-emerald-500"
+          class="mt-0.5 h-5 w-5 accent-[var(--color-accent-500)]"
           checked={$statsEnabled}
           onchange={(e) => setStatsEnabled(e.currentTarget.checked)}
           data-testid="stats-toggle"
@@ -121,24 +128,49 @@
         </span>
       </label>
 
-      {#each blurToggles as toggle (toggle.key)}
-        <label class="mt-3 flex items-start gap-3">
-          <input
-            type="checkbox"
-            class="mt-0.5 h-5 w-5 accent-[var(--color-accent-500)]"
-            checked={blurValues[toggle.key]}
-            onchange={(e) => setSetting(toggle.key, e.currentTarget.checked)}
-            data-testid="{toggle.key}-toggle"
-          />
-          <span class="text-sm">
-            {toggle.label}
-            <span class="block text-xs text-zinc-500">{toggle.hint}</span>
+      <div class="mt-4">
+        <p class="mb-1.5 text-sm">
+          Blur mode
+          <span class="block text-xs text-zinc-500">
+            Also available as a quick toggle in the sidebar. Selective blur
+            uses the settings below and any per-item blur toggles.
           </span>
-        </label>
-      {/each}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {#each blurModes as mode (mode.id)}
+            <button
+              class="rounded-lg border px-3 py-2 text-xs font-semibold
+                {$blurMode === mode.id
+                ? 'border-accent-500 bg-surface-700 text-accent-400'
+                : 'border-surface-600 text-zinc-300 hover:bg-surface-800'}"
+              onclick={() => setSetting('blurMode', mode.id)}
+              data-testid="blur-mode-{mode.id}"
+            >{mode.label}</button>
+          {/each}
+        </div>
+      </div>
+
+      <fieldset class="mt-3" disabled={$blurMode !== 'selective'}>
+        {#each blurToggles as toggle (toggle.key)}
+          <label class="mt-3 flex items-start gap-3 {$blurMode !== 'selective' ? 'opacity-40' : ''}">
+            <input
+              type="checkbox"
+              class="mt-0.5 h-5 w-5 accent-[var(--color-accent-500)]"
+              checked={blurValues[toggle.key]}
+              onchange={(e) => setSetting(toggle.key, e.currentTarget.checked)}
+              data-testid="{toggle.key}-toggle"
+            />
+            <span class="text-sm">
+              {toggle.label}
+              <span class="block text-xs text-zinc-500">{toggle.hint}</span>
+            </span>
+          </label>
+        {/each}
+      </fieldset>
       <p class="mt-3 text-xs text-zinc-500">
         Individual tracks and playlists can also be blurred with the
-        <Icon name="eye" size={12} class="mx-0.5 inline" /> button next to each item.
+        <Icon name="eye" size={12} class="mx-0.5 inline" /> button next to each item
+        (only takes effect in selective blur mode).
       </p>
     </div>
 

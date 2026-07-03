@@ -1,24 +1,25 @@
-import { get } from 'svelte/store';
 import { derived } from 'svelte/store';
 import { tracks } from './stores/library.js';
-import { anthropicApiKey, aiProvider, ollamaUrl, ollamaModel } from './stores/settings.js';
-import { remoteEnabled, aiSuggestTrackMetadata as remoteAiSuggest } from './remote.js';
+import { aiComplete, aiAvailable } from './ai/provider.js';
+
+export { aiAvailable };
 
 /**
  * The metadata assistant: finds tracks that are missing metadata and
  * produces suggestions to fill the gaps — locally by parsing the title
- * (which starts life as the uploaded filename), or via an AI provider:
- *
- *   'anthropic' — the Claude API, called directly from this browser with a
- *                 user-supplied key (Settings → Assistant)
- *   'ollama'    — a locally hosted Ollama server, no key needed
- *   'remote'    — the third-party backend configured in Settings → Advanced,
- *                 which owns its own AI credentials server-side
+ * (which starts life as the uploaded filename), or via whichever AI
+ * provider is configured (see lib/ai/provider.js).
  */
 
-/** True when a track still needs metadata and hasn't been marked complete. */
+/**
+ * True when a track still needs metadata and hasn't been marked complete.
+ * A track whose title was only an unverified AI guess (see
+ * `aiGuessTrackTitle`, used by bulk album labeling) still counts as
+ * needing attention until the user confirms or edits it.
+ */
 export function needsMetadata(track) {
   if (track.metadataComplete) return false;
+  if (track.titleGuessed) return true;
   return (
     !track.title?.trim() ||
     !track.artist?.trim() ||
@@ -31,6 +32,7 @@ export function needsMetadata(track) {
 export function missingFields(track) {
   const missing = [];
   if (!track.title?.trim()) missing.push('title');
+  else if (track.titleGuessed) missing.push('title (unverified)');
   if (!track.artist?.trim()) missing.push('artist');
   if (!track.album?.trim()) missing.push('album');
   if (!track.artwork) missing.push('artwork');
@@ -75,7 +77,7 @@ export function suggestFromTitle(rawTitle) {
   return suggestion;
 }
 
-/* ------------------------------ AI providers ----------------------------- */
+/* --------------------------- AI metadata suggest ------------------------- */
 
 const METADATA_SCHEMA = {
   type: 'object',
@@ -100,9 +102,6 @@ function knownFacts(track) {
     .join('\n');
 }
 
-const PROMPT =
-  'You are labeling a music library. Infer the most likely song title, artist, and album for this audio track from the information below. Clean up filename artifacts (track numbers, underscores, extensions). If you recognize the song, fill in the artist/album from your knowledge; use an empty string for anything you cannot determine with reasonable confidence. Never invent placeholder values.\n\n';
-
 function normalizeSuggestion(parsed) {
   return {
     title: typeof parsed?.title === 'string' ? parsed.title : '',
@@ -111,99 +110,15 @@ function normalizeSuggestion(parsed) {
   };
 }
 
-/** True when the currently selected AI provider has enough configuration to try. */
-export function aiAvailable() {
-  const provider = get(aiProvider);
-  if (provider === 'ollama') return !!get(ollamaUrl).trim();
-  if (provider === 'remote') return remoteEnabled();
-  return !!get(anthropicApiKey).trim();
-}
-
-/**
- * Asks the Claude API to infer track metadata. The key is stored only on
- * this device; requests go straight from the browser to the Anthropic API.
- */
-async function anthropicSuggest(track) {
-  const apiKey = get(anthropicApiKey).trim();
-  if (!apiKey) throw new Error('Add your Anthropic API key in Settings → Assistant.');
-
-  const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-
-  const response = await client.messages.create({
-    model: 'claude-opus-4-8',
-    max_tokens: 1024,
-    output_config: { format: { type: 'json_schema', schema: METADATA_SCHEMA } },
-    messages: [{ role: 'user', content: PROMPT + knownFacts(track) }],
-  });
-
-  if (response.stop_reason === 'refusal') {
-    throw new Error('The AI declined to label this track.');
-  }
-  const text = response.content.find((b) => b.type === 'text')?.text;
-  if (!text) throw new Error('The AI returned no suggestion.');
-  return normalizeSuggestion(JSON.parse(text));
-}
-
-/**
- * Asks a locally hosted Ollama server (https://ollama.com) to infer track
- * metadata. No API key required — the model and your library data never
- * leave your machine.
- */
-async function ollamaSuggest(track) {
-  const baseUrl = get(ollamaUrl).trim().replace(/\/+$/, '');
-  const model = get(ollamaModel).trim() || 'llama3.2';
-  if (!baseUrl) throw new Error('Set an Ollama server URL in Settings → Assistant.');
-
-  let res;
-  try {
-    res = await fetch(`${baseUrl}/api/generate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        prompt: PROMPT + knownFacts(track),
-        format: METADATA_SCHEMA,
-        stream: false,
-      }),
-    });
-  } catch (err) {
-    throw new Error(`Could not reach Ollama at ${baseUrl}: ${err.message}`);
-  }
-  if (!res.ok) {
-    throw new Error(`Ollama request failed (${res.status}): ${await res.text().catch(() => res.statusText)}`);
-  }
-  const data = await res.json();
-  if (!data.response) throw new Error('Ollama returned no suggestion.');
-  return normalizeSuggestion(JSON.parse(data.response));
-}
-
-/**
- * Asks the configured third-party backend (Settings → Advanced) to suggest
- * track metadata. The backend owns whatever AI credentials it uses — the
- * browser never sees an API key.
- */
-async function remoteSuggest(track) {
-  if (!remoteEnabled()) {
-    throw new Error('Enable and configure a backend in Settings → Advanced first.');
-  }
-  return normalizeSuggestion(await remoteAiSuggest(track));
-}
-
-const PROVIDERS = {
-  anthropic: anthropicSuggest,
-  ollama: ollamaSuggest,
-  remote: remoteSuggest,
-};
-
 /**
  * Asks the currently selected AI provider to infer title/artist/album.
  * @returns {Promise<{title: string, artist: string, album: string}>}
  */
-export function aiSuggestTrackMetadata(track) {
-  const provider = get(aiProvider);
-  const impl = PROVIDERS[provider] || PROVIDERS.anthropic;
-  return impl(track);
+export async function aiSuggestTrackMetadata(track) {
+  const prompt =
+    'You are labeling a music library. Infer the most likely song title, artist, and album for this audio track from the information below. Clean up filename artifacts (track numbers, underscores, extensions). If you recognize the song, fill in the artist/album from your knowledge; use an empty string for anything you cannot determine with reasonable confidence. Never invent placeholder values.\n\n' +
+    knownFacts(track);
+  return normalizeSuggestion(await aiComplete(prompt, METADATA_SCHEMA));
 }
 
 /**
@@ -226,4 +141,84 @@ export async function suggestTrackMetadata(track) {
     artist: track.artist?.trim() ? track.artist : suggestion.artist || '',
     album: track.album?.trim() ? track.album : suggestion.album || '',
   };
+}
+
+/* ----------------------------- bulk assistance --------------------------- */
+
+const TITLE_GUESS_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string', description: 'Best-guess song title. Empty string if you cannot make a reasonable guess.' },
+  },
+  required: ['title'],
+  additionalProperties: false,
+};
+
+/**
+ * Guesses a single track's song title given the artist/album (usually
+ * user-supplied for a whole album at once) plus its position and any
+ * freeform context. Callers should treat the result as unverified — this
+ * is a guess, not a lookup.
+ * @param {{ title: string, duration: number }} track
+ * @param {{ artist?: string, album?: string, context?: string, position?: number, total?: number }} info
+ * @returns {Promise<string>} the guessed title, or '' if unknown
+ */
+export async function aiGuessTrackTitle(track, info = {}) {
+  const parts = [
+    'You are helping label a music album where the track titles are missing or generic (e.g. "Track 3"). Guess the most likely song title for ONE track from the album, using the album/artist and the track\'s position in the tracklist. If you are not reasonably confident, return an empty string rather than inventing a title.',
+    info.artist ? `Album artist: ${info.artist}` : '',
+    info.album ? `Album title: ${info.album}` : '',
+    info.position ? `This is track ${info.position}${info.total ? ` of ${info.total}` : ''}.` : '',
+    `Current (likely placeholder) title: ${JSON.stringify(track.title || '')}`,
+    `Duration: ${Math.round(track.duration || 0)} seconds`,
+    info.context ? `Additional context from the user: ${info.context}` : '',
+  ].filter(Boolean);
+  const result = await aiComplete(parts.join('\n'), TITLE_GUESS_SCHEMA);
+  return typeof result?.title === 'string' ? result.title.trim() : '';
+}
+
+/* ------------------------------ tracklist AI ------------------------------ */
+
+const TRACKLIST_SCHEMA = {
+  type: 'object',
+  properties: {
+    entries: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          timeInSeconds: { type: 'integer', description: 'Timestamp in seconds from the start of the mix.' },
+          songName: { type: 'string' },
+          artist: { type: 'string', description: 'Empty string if not stated.' },
+        },
+        required: ['timeInSeconds', 'songName', 'artist'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['entries'],
+  additionalProperties: false,
+};
+
+/**
+ * Asks the configured AI provider to extract a mix tracklist (timestamp,
+ * song, artist) from arbitrary pasted text — liner notes, a forum post, a
+ * YouTube description, anything reasonably messy. Use this when the local
+ * regex parser (`parseTracklistText` in utils/tracklist.js) doesn't get a
+ * clean result.
+ * @returns {Promise<Array<{songName: string, artist: string, timeInSeconds: number}>>}
+ */
+export async function aiParseTracklist(text) {
+  const prompt =
+    'Extract a DJ mix / continuous-set tracklist from the text below. Each line typically has a timestamp and a song (often "Artist - Title"), but formatting varies. Convert every timestamp to whole seconds from the start of the mix. If the artist is not stated for an entry, use an empty string. Skip lines that are not tracklist entries.\n\n' +
+    text;
+  const result = await aiComplete(prompt, TRACKLIST_SCHEMA, { maxTokens: 4096 });
+  const entries = Array.isArray(result?.entries) ? result.entries : [];
+  return entries
+    .map((e) => ({
+      songName: typeof e.songName === 'string' ? e.songName.trim() : '',
+      artist: typeof e.artist === 'string' ? e.artist.trim() : '',
+      timeInSeconds: Number.isFinite(e.timeInSeconds) ? Math.max(0, Math.round(e.timeInSeconds)) : 0,
+    }))
+    .filter((e) => e.songName);
 }

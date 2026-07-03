@@ -53,7 +53,7 @@
     ['DELETE', '/api/playlists/{id}', 'Delete a playlist.'],
     ['GET | PUT', '/api/playlists/{id}/artwork', 'Playlist artwork, same semantics as track artwork.'],
     ['GET', '/api/ai/status', 'Optional. { "available": bool, "backend": "none"|"anthropic"|"ollama" } — whether this server can suggest metadata (see the Assistant view’s “3rd-party backend” option).'],
-    ['POST', '/api/ai/suggest', 'Optional. Body: { title, artist, album, duration, type }. Returns { title, artist, album } inferred from that data. The server owns its own AI credentials — the browser sends none.'],
+    ['POST', '/api/ai/complete', 'Optional. Body: { prompt: string, schema: object }. Returns JSON matching the given JSON Schema — used for metadata suggestions, tracklist parsing, bulk title guesses, and theme generation alike. The server owns its own AI credentials — the browser sends none.'],
   ];
 </script>
 
@@ -186,8 +186,9 @@
           </p>
           <p>
             The <code>/api/ai/*</code> endpoints are optional — implement them
-            if you want the metadata assistant's “3rd-party backend” option to
-            work against this server. The reference Rust server implements
+            if you want the AI assistant, tracklist parsing, bulk album
+            labeling, or AI theme generation to work through this server's
+            "3rd-party backend" option. The reference Rust server implements
             them by proxying to Anthropic or a local Ollama instance,
             configured with <code>LOCALPLAYER_AI_BACKEND</code> and friends
             (see its README) — so the browser never holds an AI API key.

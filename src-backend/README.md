@@ -40,10 +40,12 @@ The full endpoint reference is rendered inside the app
 - `GET|PUT|DELETE /api/tracks/{id}/artwork` — square webp artwork
 - `GET|POST /api/playlists`, `GET|PUT|DELETE /api/playlists/{id}`
 - `GET|PUT|DELETE /api/playlists/{id}/artwork`
-- `GET /api/ai/status`, `POST /api/ai/suggest` — optional; active when
-  `LOCALPLAYER_AI_BACKEND` is set, so the app's metadata assistant can label
-  tracks without the browser ever holding an Anthropic key or reaching a
-  local Ollama server directly.
+- `GET /api/ai/status`, `POST /api/ai/complete` — optional; active when
+  `LOCALPLAYER_AI_BACKEND` is set. `complete` is a generic JSON-schema-
+  constrained completion (`{prompt, schema}` in, matching JSON out) shared
+  by every AI-backed feature in the app — metadata suggestions, tracklist
+  parsing, bulk title guesses, theme generation — so the browser never
+  holds an Anthropic key or reaches a local Ollama server directly.
 
 Objects are stored generically: fields the server doesn't know about are
 preserved verbatim, so newer app versions keep working against an older

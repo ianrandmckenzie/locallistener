@@ -50,26 +50,25 @@ export function ping() {
 
 /**
  * Whether the configured backend has an AI provider of its own set up
- * (e.g. an Anthropic key or an Ollama instance on the server side), so the
- * metadata assistant can proxy through it instead of needing a browser key.
+ * (e.g. an Anthropic key or an Ollama instance on the server side), so any
+ * AI-backed feature (metadata suggestions, tracklist parsing, theme
+ * generation, ...) can proxy through it instead of needing a browser key.
  * @returns {Promise<{available: boolean, backend?: string}>}
  */
 export function aiStatus() {
   return request('/ai/status');
 }
 
-/** Asks the configured backend to suggest track metadata. */
-export function aiSuggestTrackMetadata(track) {
-  return request('/ai/suggest', {
-    method: 'POST',
-    body: {
-      title: track.title || '',
-      artist: track.artist || '',
-      album: track.album || '',
-      duration: Math.round(track.duration || 0),
-      type: track.type || 'single',
-    },
-  });
+/**
+ * Asks the configured backend to run a JSON-schema-constrained completion.
+ * The backend owns whatever AI credentials it uses — the browser never
+ * sees an API key. Used by every AI-backed feature via `lib/ai/provider.js`.
+ * @param {string} prompt
+ * @param {object} schema JSON Schema the result must satisfy
+ * @returns {Promise<object>} the parsed JSON result
+ */
+export function aiComplete(prompt, schema) {
+  return request('/ai/complete', { method: 'POST', body: { prompt, schema } });
 }
 
 /* ------------------------------- mapping -------------------------------- */

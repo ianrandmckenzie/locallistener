@@ -27,8 +27,8 @@ use tower_http::cors::{Any, CorsLayer};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// Optional AI provider the server proxies metadata suggestions through, so
-/// the browser never needs its own key — see `ai_suggest` below and the
+/// Optional AI provider the server proxies completions through, so the
+/// browser never needs its own key — see `ai_complete` below and the
 /// README for the `LOCALPLAYER_AI_BACKEND` env vars that configure this.
 enum AiBackend {
     None,
@@ -117,7 +117,7 @@ async fn main() {
             get(get_playlist_artwork).put(put_playlist_artwork).delete(delete_playlist_artwork),
         )
         .route("/api/ai/status", get(ai_status))
-        .route("/api/ai/suggest", post(ai_suggest))
+        .route("/api/ai/complete", post(ai_complete))
         .layer(DefaultBodyLimit::max(2 * 1024 * 1024 * 1024)) // 2 GiB uploads
         .layer(cors)
         .with_state(state);
@@ -160,27 +160,7 @@ fn load_ai_backend() -> AiBackend {
     }
 }
 
-fn metadata_schema() -> Value {
-    json!({
-        "type": "object",
-        "properties": {
-            "title": { "type": "string" },
-            "artist": { "type": "string" },
-            "album": { "type": "string" }
-        },
-        "required": ["title", "artist", "album"],
-        "additionalProperties": false
-    })
-}
-
-/// Keeps only the three string fields the app expects, defaulting to "" so
-/// a malformed model response never crashes the client.
-fn normalize_suggestion(v: Value) -> Value {
-    let field = |name: &str| v.get(name).and_then(Value::as_str).unwrap_or("").to_string();
-    json!({ "title": field("title"), "artist": field("artist"), "album": field("album") })
-}
-
-async fn anthropic_suggest(client: &reqwest::Client, key: &str, model: &str, prompt: &str) -> ApiResult<Value> {
+async fn anthropic_complete(client: &reqwest::Client, key: &str, model: &str, prompt: &str, schema: &Value) -> ApiResult<Value> {
     let res = client
         .post("https://api.anthropic.com/v1/messages")
         .header("x-api-key", key)
@@ -188,7 +168,7 @@ async fn anthropic_suggest(client: &reqwest::Client, key: &str, model: &str, pro
         .json(&json!({
             "model": model,
             "max_tokens": 1024,
-            "output_config": { "format": { "type": "json_schema", "schema": metadata_schema() } },
+            "output_config": { "format": { "type": "json_schema", "schema": schema } },
             "messages": [{ "role": "user", "content": prompt }],
         }))
         .send()
@@ -200,7 +180,7 @@ async fn anthropic_suggest(client: &reqwest::Client, key: &str, model: &str, pro
     }
     let body: Value = res.json().await.map_err(internal)?;
     if body.get("stop_reason").and_then(Value::as_str) == Some("refusal") {
-        return Err((StatusCode::BAD_GATEWAY, "The AI declined to label this track.".to_string()));
+        return Err((StatusCode::BAD_GATEWAY, "The AI declined this request.".to_string()));
     }
     let text = body
         .get("content")
@@ -209,18 +189,16 @@ async fn anthropic_suggest(client: &reqwest::Client, key: &str, model: &str, pro
         .and_then(|b| b.get("text"))
         .and_then(Value::as_str)
         .ok_or_else(|| (StatusCode::BAD_GATEWAY, "Anthropic returned no text.".to_string()))?;
-    let parsed: Value = serde_json::from_str(text)
-        .map_err(|e| (StatusCode::BAD_GATEWAY, format!("Could not parse AI response: {e}")))?;
-    Ok(normalize_suggestion(parsed))
+    serde_json::from_str(text).map_err(|e| (StatusCode::BAD_GATEWAY, format!("Could not parse AI response: {e}")))
 }
 
-async fn ollama_suggest(client: &reqwest::Client, url: &str, model: &str, prompt: &str) -> ApiResult<Value> {
+async fn ollama_complete(client: &reqwest::Client, url: &str, model: &str, prompt: &str, schema: &Value) -> ApiResult<Value> {
     let res = client
         .post(format!("{}/api/generate", url.trim_end_matches('/')))
         .json(&json!({
             "model": model,
             "prompt": prompt,
-            "format": metadata_schema(),
+            "format": schema,
             "stream": false,
         }))
         .send()
@@ -235,9 +213,7 @@ async fn ollama_suggest(client: &reqwest::Client, url: &str, model: &str, prompt
         .get("response")
         .and_then(Value::as_str)
         .ok_or_else(|| (StatusCode::BAD_GATEWAY, "Ollama returned no response.".to_string()))?;
-    let parsed: Value = serde_json::from_str(text)
-        .map_err(|e| (StatusCode::BAD_GATEWAY, format!("Could not parse AI response: {e}")))?;
-    Ok(normalize_suggestion(parsed))
+    serde_json::from_str(text).map_err(|e| (StatusCode::BAD_GATEWAY, format!("Could not parse AI response: {e}")))
 }
 
 async fn ai_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult<Json<Value>> {
@@ -250,41 +226,38 @@ async fn ai_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Ap
     Ok(Json(json!({ "available": available, "backend": backend })))
 }
 
-async fn ai_suggest(
+/// Generic JSON-schema-constrained completion, shared by every AI-backed
+/// feature in the app (metadata suggestions, tracklist parsing, bulk title
+/// guesses, theme generation). The caller supplies the prompt and the JSON
+/// Schema the result must satisfy; this server only decides which AI
+/// backend actually runs it.
+async fn ai_complete(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> ApiResult<Json<Value>> {
     check_auth(&state, &headers)?;
 
-    let get_str = |key: &str| body.get(key).and_then(Value::as_str).unwrap_or("");
-    let title = get_str("title");
-    let artist = get_str("artist");
-    let album = get_str("album");
-    let duration = body.get("duration").and_then(Value::as_f64).unwrap_or(0.0);
-    let is_mix = body.get("type").and_then(Value::as_str) == Some("mix");
+    let prompt = body
+        .get("prompt")
+        .and_then(Value::as_str)
+        .ok_or_else(|| bad_request("expected a \"prompt\" string"))?;
+    let schema = body
+        .get("schema")
+        .cloned()
+        .ok_or_else(|| bad_request("expected a \"schema\" object"))?;
 
-    let prompt = format!(
-        "You are labeling a music library. Infer the most likely song title, artist, and album for this audio track from the information below. Clean up filename artifacts (track numbers, underscores, extensions). If you recognize the song, fill in the artist/album from your knowledge; use an empty string for anything you cannot determine with reasonable confidence. Never invent placeholder values.\n\n\
-        Current title (often the original filename): {title:?}\n\
-        Known artist: {artist:?}\n\
-        Known album: {album:?}\n\
-        Duration: {} seconds{}",
-        duration.round() as i64,
-        if is_mix { "\nThis is a DJ mix / continuous set." } else { "" },
-    );
-
-    let suggestion = match &state.ai {
+    let result = match &state.ai {
         AiBackend::None => {
             return Err((
                 StatusCode::SERVICE_UNAVAILABLE,
                 "No AI backend configured on this server. Set LOCALPLAYER_AI_BACKEND.".to_string(),
             ))
         }
-        AiBackend::Anthropic { key, model } => anthropic_suggest(&state.http, key, model, &prompt).await?,
-        AiBackend::Ollama { url, model } => ollama_suggest(&state.http, url, model, &prompt).await?,
+        AiBackend::Anthropic { key, model } => anthropic_complete(&state.http, key, model, prompt, &schema).await?,
+        AiBackend::Ollama { url, model } => ollama_complete(&state.http, url, model, prompt, &schema).await?,
     };
-    Ok(Json(suggestion))
+    Ok(Json(result))
 }
 
 /* -------------------------------- storage ------------------------------- */

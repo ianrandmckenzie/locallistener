@@ -4,10 +4,14 @@ import {
   COLOR_FAMILIES,
   PRESETS,
   DEFAULT_THEME,
+  HEADING_CASES,
+  BODY_CASES,
   presetTheme,
   patternImage,
   extractEmojis,
   applyTheme,
+  contrastRatio,
+  relativeLuminance,
 } from '../../src/lib/theme.js';
 
 describe('palette', () => {
@@ -95,7 +99,10 @@ describe('applyTheme', () => {
     applyTheme({ ...DEFAULT_THEME, bgColor: 'slate', buttonColor: 'rose' }, root);
     expect(root.style.getPropertyValue('--color-surface-950')).toBe(PALETTE.slate[950]);
     expect(root.style.getPropertyValue('--color-accent-500')).toBe(PALETTE.rose[500]);
-    expect(root.style.getPropertyValue('--color-zinc-500')).toBe(PALETTE.zinc[500]);
+    // zinc-500 is nudged toward a lighter shade of the family here since the
+    // naive zinc[500] pick doesn't clear the 4.5:1 contrast bar against this
+    // theme's surface — see the accessibility-correction tests below.
+    expect(Object.values(PALETTE.zinc)).toContain(root.style.getPropertyValue('--color-zinc-500'));
   });
 
   it('mirrors the scales for light themes', () => {
@@ -138,5 +145,89 @@ describe('applyTheme', () => {
     expect(root.style.getPropertyValue('--pattern-app')).toMatch(/^url\(/);
     expect(root.style.getPropertyValue('--pattern-sidebar')).toBe('none');
     expect(root.style.getPropertyValue('--pattern-player')).toMatch(/^url\(/);
+  });
+
+  it('sets heading/body case CSS variables', () => {
+    const root = document.createElement('div');
+    applyTheme({ ...DEFAULT_THEME, headingCase: 'uppercase', bodyCase: 'lowercase' }, root);
+    expect(root.style.getPropertyValue('--heading-case')).toBe('uppercase');
+    expect(root.style.getPropertyValue('--body-case')).toBe('lowercase');
+
+    applyTheme({ ...DEFAULT_THEME, headingCase: 'title', bodyCase: 'default' }, root);
+    expect(root.style.getPropertyValue('--heading-case')).toBe('none');
+    expect(root.style.getPropertyValue('--body-case')).toBe('none');
+  });
+
+  it('every preset keeps body text and muted text at WCAG AA contrast (4.5:1) against its surface, in both dark and light', () => {
+    for (const preset of PRESETS) {
+      for (const darkMode of [true, false]) {
+        const root = document.createElement('div');
+        applyTheme({ ...presetTheme(preset.id), darkMode }, root);
+        // --color-surface-900 always resolves to applyTheme's own surfaceRef
+        // (bg[900] dark / bg[100] light) — see the surfaceMap in theme.js.
+        const surfaceRef = root.style.getPropertyValue('--color-surface-900');
+        const textBody = root.style.getPropertyValue('--color-text-body');
+        const zinc500 = root.style.getPropertyValue('--color-zinc-500');
+        const label = `${preset.id} (${darkMode ? 'dark' : 'light'})`;
+        expect(contrastRatio(textBody, surfaceRef), `${label} text-body`).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(zinc500, surfaceRef), `${label} zinc-500`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('every preset picks whichever of black/white contrasts best against its button color', () => {
+    for (const preset of PRESETS) {
+      const root = document.createElement('div');
+      applyTheme(presetTheme(preset.id), root);
+      const accent500 = root.style.getPropertyValue('--color-accent-500');
+      const onAccent = root.style.getPropertyValue('--color-on-accent');
+      const best = Math.max(contrastRatio('#ffffff', accent500), contrastRatio('#111111', accent500));
+      expect(contrastRatio(onAccent, accent500), preset.id).toBeCloseTo(best, 5);
+    }
+  });
+});
+
+describe('contrastRatio / relativeLuminance', () => {
+  it('black vs white is the maximum ratio', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 0);
+  });
+
+  it('a color against itself is 1', () => {
+    expect(contrastRatio('#3366ff', '#3366ff')).toBeCloseTo(1, 5);
+  });
+
+  it('is symmetric', () => {
+    expect(contrastRatio('#112233', '#eeddcc')).toBeCloseTo(contrastRatio('#eeddcc', '#112233'), 10);
+  });
+
+  it('black has zero relative luminance and white has one', () => {
+    expect(relativeLuminance('#000000')).toBeCloseTo(0, 5);
+    expect(relativeLuminance('#ffffff')).toBeCloseTo(1, 5);
+  });
+});
+
+describe('heading/body case', () => {
+  it('exposes the three options for each, with the "no-op" one first', () => {
+    expect(HEADING_CASES).toEqual(['title', 'uppercase', 'lowercase']);
+    expect(BODY_CASES).toEqual(['default', 'uppercase', 'lowercase']);
+  });
+
+  it('defaults to no forced transform', () => {
+    expect(DEFAULT_THEME.headingCase).toBe('title');
+    expect(DEFAULT_THEME.bodyCase).toBe('default');
+  });
+
+  it('"We Have A Name" is lowercase for both heading and body', () => {
+    const theme = presetTheme('we-have-a-name');
+    expect(theme.headingCase).toBe('lowercase');
+    expect(theme.bodyCase).toBe('lowercase');
+  });
+});
+
+describe('default LocalPlayer theme', () => {
+  it('is black, white, and gray only — no accent hue', () => {
+    expect(DEFAULT_THEME.textColor).toBe('zinc');
+    expect(DEFAULT_THEME.bgColor).toBe('zinc');
+    expect(DEFAULT_THEME.buttonColor).toBe('zinc');
   });
 });

@@ -20,7 +20,8 @@
     cycleRepeat,
   } from '../lib/stores/audio.js';
   import { formatTime } from '../lib/utils/time.js';
-  import { blurNowPlaying } from '../lib/stores/settings.js';
+  import { blurNowPlaying, blurMode } from '../lib/stores/settings.js';
+  import { isBlurred } from '../lib/privacy.js';
   import Icon from './Icon.svelte';
   import Artwork from './Artwork.svelte';
 
@@ -35,7 +36,7 @@
     off: "Don't repeat",
   };
 
-  let blurred = $derived($blurNowPlaying || !!$currentTrack?.blurred);
+  let blurred = $derived(isBlurred($blurMode, $blurNowPlaying, $currentTrack?.blurred));
   let seekPct = $derived($duration > 0 ? ($currentTime / $duration) * 100 : 0);
   let volumePct = $derived($muted ? 0 : $volume * 100);
 

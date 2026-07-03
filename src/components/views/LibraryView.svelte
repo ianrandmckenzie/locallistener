@@ -9,7 +9,8 @@
   } from '../../lib/stores/audio.js';
   import { formatTime, currentMixEntry } from '../../lib/utils/time.js';
   import { formatListenDuration, aggregateByField } from '../../lib/utils/stats.js';
-  import { statsEnabled, blurTrackMeta } from '../../lib/stores/settings.js';
+  import { statsEnabled, blurTrackMeta, blurMode } from '../../lib/stores/settings.js';
+  import { isBlurred } from '../../lib/privacy.js';
   import TrackEditor from '../TrackEditor.svelte';
   import Icon from '../Icon.svelte';
   import Artwork from '../Artwork.svelte';
@@ -68,7 +69,7 @@
               data-testid="play-track-{track.id}"
             >
               {#if track.artwork}
-                <Artwork blob={track.artwork} alt="" size={44} class="absolute inset-0 h-full w-full {track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}" />
+                <Artwork blob={track.artwork} alt="" size={44} class="absolute inset-0 h-full w-full {isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}" />
                 <span class="relative grid h-full w-full place-items-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100"><Icon name="play" size={16} /></span>
               {:else}
                 <Icon name="play" size={16} />
@@ -82,7 +83,7 @@
                 : play(i)}
             >
               <p class="truncate text-sm font-medium {$currentTrack?.id === track.id ? 'text-accent-400' : ''}">
-                <span class={track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}>{track.title}</span>
+                <span class={isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}>{track.title}</span>
                 {#if track.type === 'mix'}
                   <span class="ml-1.5 rounded bg-surface-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-400">Mix</span>
                 {/if}
@@ -91,7 +92,7 @@
                 {/if}
               </p>
               <p class="truncate text-xs text-zinc-500">
-                <span class={track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}>{track.artist || 'Unknown artist'}{track.album ? ` · ${track.album}` : ''}</span>
+                <span class={isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}>{track.artist || 'Unknown artist'}{track.album ? ` · ${track.album}` : ''}</span>
                 · {formatTime(track.duration)}
                 {#if $statsEnabled}
                   · {track.playCount || 0} play{(track.playCount || 0) === 1 ? '' : 's'}
@@ -199,7 +200,7 @@
                     <span class="w-16 shrink-0 text-xs tabular-nums text-zinc-500">
                       {formatTime(entry.timeInSeconds)}
                     </span>
-                    <span class="min-w-0 flex-1 {track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}">
+                    <span class="min-w-0 flex-1 {isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}">
                       <span class="block truncate text-sm">{entry.songName}</span>
                       <span class="block truncate text-xs text-zinc-500">{entry.artist}</span>
                     </span>

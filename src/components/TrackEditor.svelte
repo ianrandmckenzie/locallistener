@@ -2,8 +2,10 @@
   import { get } from 'svelte/store';
   import { tracks, saveTrack } from '../lib/stores/library.js';
   import { parseTimestamp, formatTime } from '../lib/utils/time.js';
-  import { suggestTrackMetadata, aiAvailable } from '../lib/assistant.js';
+  import { parseTracklistText } from '../lib/utils/tracklist.js';
+  import { suggestTrackMetadata, aiAvailable, aiParseTracklist } from '../lib/assistant.js';
   import { imageFileToWebP } from '../lib/utils/image.js';
+  import { showToast } from '../lib/toast.js';
   import Icon from './Icon.svelte';
   import Artwork from './Artwork.svelte';
 
@@ -26,6 +28,9 @@
     }))
   );
   let error = $state('');
+  let showPaste = $state(false);
+  let pasteText = $state('');
+  let parsingPaste = $state(false);
 
   function addRow() {
     rows.push({ songName: '', artist: '', time: '' });
@@ -33,6 +38,47 @@
 
   function removeRow(index) {
     rows.splice(index, 1);
+  }
+
+  function entriesToRows(entries) {
+    return entries.map((e) => ({
+      songName: e.songName,
+      artist: e.artist,
+      time: formatTime(e.timeInSeconds),
+    }));
+  }
+
+  function applyPastedTracklist(newRows, source) {
+    // Replace any still-empty rows, keep rows the user already filled in.
+    const kept = rows.filter((r) => r.songName.trim() || r.time.trim());
+    rows = [...kept, ...newRows];
+    showToast(`Added ${newRows.length} track${newRows.length === 1 ? '' : 's'} from ${source}.`);
+    showPaste = false;
+    pasteText = '';
+  }
+
+  function parsePasteLocally() {
+    const entries = parseTracklistText(pasteText);
+    if (entries.length === 0) {
+      showToast('Could not find any timestamps in that text.', { kind: 'error' });
+      return;
+    }
+    applyPastedTracklist(entriesToRows(entries), 'the pasted text');
+  }
+
+  async function parsePasteWithAi() {
+    parsingPaste = true;
+    try {
+      const entries = await aiParseTracklist(pasteText);
+      if (entries.length === 0) {
+        showToast('The AI could not find a tracklist in that text.', { kind: 'error' });
+      } else {
+        applyPastedTracklist(entriesToRows(entries), 'AI parsing');
+      }
+    } catch (err) {
+      showToast(err.message, { kind: 'error' });
+    }
+    parsingPaste = false;
   }
 
   async function onArtworkPicked(e) {
@@ -55,6 +101,7 @@
       title = s.title || title;
       artist = s.artist || artist;
       album = s.album || album;
+      showToast('Filled in suggested metadata.');
     } catch (err) {
       suggestError = err.message;
     }
@@ -105,6 +152,7 @@
         await saveTrack({ ...t, artwork });
       }
     }
+    showToast('Track saved.');
     onclose();
   }
 </script>
@@ -203,9 +251,48 @@
 
       {#if isMix}
         <div class="rounded-xl border border-surface-600 bg-surface-900/60 p-3">
-          <p class="mb-2 text-xs font-medium text-zinc-400">
-            Tracklist — timestamp as MM:SS or HH:MM:SS
-          </p>
+          <div class="mb-2 flex items-center justify-between">
+            <p class="text-xs font-medium text-zinc-400">
+              Tracklist — timestamp as MM:SS or HH:MM:SS
+            </p>
+            <button
+              class="text-xs font-medium text-accent-400 hover:underline"
+              onclick={() => (showPaste = !showPaste)}
+              data-testid="toggle-paste-tracklist"
+            >{showPaste ? 'Hide paste box' : 'Paste tracklist'}</button>
+          </div>
+
+          {#if showPaste}
+            <div class="mb-3 rounded-lg border border-surface-600 bg-surface-900 p-2.5">
+              <p class="mb-1.5 text-xs text-zinc-500">
+                Paste a tracklist from anywhere — liner notes, a forum post, a
+                video description. Any line with a timestamp is picked up.
+              </p>
+              <textarea
+                class="h-28 w-full resize-y rounded-lg border border-surface-600 bg-surface-950 px-2.5 py-2 text-xs outline-none focus:border-accent-500"
+                placeholder={'00:00 Artist - Song\n03:45 Artist - Song\n...'}
+                bind:value={pasteText}
+                data-testid="paste-tracklist-input"
+              ></textarea>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button
+                  class="rounded-lg bg-surface-700 px-3 py-1.5 text-xs font-medium hover:bg-surface-600 disabled:opacity-40"
+                  disabled={!pasteText.trim()}
+                  onclick={parsePasteLocally}
+                  data-testid="parse-paste-local"
+                >Parse tracklist</button>
+                {#if aiAvailable()}
+                  <button
+                    class="rounded-lg bg-surface-700 px-3 py-1.5 text-xs font-medium hover:bg-surface-600 disabled:opacity-40"
+                    disabled={!pasteText.trim() || parsingPaste}
+                    onclick={parsePasteWithAi}
+                    data-testid="parse-paste-ai"
+                  >{parsingPaste ? 'Parsing…' : '✨ Parse with AI'}</button>
+                {/if}
+              </div>
+            </div>
+          {/if}
+
           <div class="space-y-2">
             {#each rows as row, i (i)}
               <div class="flex items-center gap-2">

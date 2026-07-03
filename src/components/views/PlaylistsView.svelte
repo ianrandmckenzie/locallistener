@@ -15,7 +15,8 @@
   import { openPlaylistId } from '../../lib/stores/ui.js';
   import { formatTime } from '../../lib/utils/time.js';
   import { formatListenDuration, totalStats } from '../../lib/utils/stats.js';
-  import { statsEnabled, blurPlaylistNames, blurTrackMeta } from '../../lib/stores/settings.js';
+  import { statsEnabled, blurPlaylistNames, blurTrackMeta, blurMode } from '../../lib/stores/settings.js';
+  import { isBlurred } from '../../lib/privacy.js';
   import { imageFileToWebP } from '../../lib/utils/image.js';
   import Icon from '../Icon.svelte';
   import Artwork from '../Artwork.svelte';
@@ -117,10 +118,10 @@
                 data-testid="open-playlist-{pl.id}"
               >
                 {#if pl.artwork}
-                  <Artwork blob={pl.artwork} alt="" size={40} class="shrink-0 rounded {pl.blurred || $blurPlaylistNames ? 'privacy-blur' : ''}" />
+                  <Artwork blob={pl.artwork} alt="" size={40} class="shrink-0 rounded {isBlurred($blurMode, $blurPlaylistNames, pl.blurred) ? 'privacy-blur' : ''}" />
                 {/if}
                 <span class="min-w-0">
-                  <span class="block truncate text-sm font-medium {pl.blurred || $blurPlaylistNames ? 'privacy-blur' : ''}">{pl.name}</span>
+                  <span class="block truncate text-sm font-medium {isBlurred($blurMode, $blurPlaylistNames, pl.blurred) ? 'privacy-blur' : ''}">{pl.name}</span>
                   <span class="block text-xs text-zinc-500">
                     {pl.trackIds.length} track{pl.trackIds.length === 1 ? '' : 's'}
                   </span>
@@ -169,9 +170,9 @@
         data-testid="back-to-playlists"
       ><Icon name="back" size={18} /></button>
       {#if openPlaylist.artwork}
-        <Artwork blob={openPlaylist.artwork} alt="" size={44} class="shrink-0 rounded-lg {openPlaylist.blurred || $blurPlaylistNames ? 'privacy-blur' : ''}" />
+        <Artwork blob={openPlaylist.artwork} alt="" size={44} class="shrink-0 rounded-lg {isBlurred($blurMode, $blurPlaylistNames, openPlaylist.blurred) ? 'privacy-blur' : ''}" />
       {/if}
-      <h1 class="min-w-0 flex-1 truncate text-xl font-bold {openPlaylist.blurred || $blurPlaylistNames ? 'privacy-blur' : ''}">{openPlaylist.name}</h1>
+      <h1 class="min-w-0 flex-1 truncate text-xl font-bold {isBlurred($blurMode, $blurPlaylistNames, openPlaylist.blurred) ? 'privacy-blur' : ''}">{openPlaylist.name}</h1>
       <label
         class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
         title="Set playlist artwork"
@@ -210,10 +211,10 @@
             ><Icon name="play" size={14} /></button>
             <div class="min-w-0 flex-1 py-1">
               <p class="truncate text-sm font-medium {$currentTrack?.id === track.id ? 'text-accent-400' : ''}">
-                <span class={track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}>{track.title}</span>
+                <span class={isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}>{track.title}</span>
               </p>
               <p class="truncate text-xs text-zinc-500">
-                <span class={track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}>{track.artist || 'Unknown artist'}</span> · {formatTime(track.duration)}
+                <span class={isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}>{track.artist || 'Unknown artist'}</span> · {formatTime(track.duration)}
                 {#if $statsEnabled}
                   · {track.playCount || 0} play{(track.playCount || 0) === 1 ? '' : 's'}
                 {/if}
