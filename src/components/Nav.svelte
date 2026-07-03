@@ -6,6 +6,7 @@
 
   const baseItems = [
     { id: 'library', label: 'Library', icon: 'library' },
+    { id: 'favorites', label: 'Favorites', icon: 'heart' },
     { id: 'playlists', label: 'Playlists', icon: 'playlists' },
     { id: 'upload', label: 'Upload', icon: 'upload' },
   ];

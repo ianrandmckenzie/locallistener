@@ -22,8 +22,9 @@ import { resolveTrackBlob } from './storage/resolver.js';
  * Blob from the stored audio Blobs is copy-free, and importing slices the
  * File lazily, so libraries of large DJ sets never sit in memory.
  *
- * v2 adds artwork, per-item blur flags, metadataComplete, and payment/support
- * metadata. v1 files import cleanly (the new manifest fields are simply absent).
+ * v2 adds artwork, per-item blur flags, metadataComplete, favorites, and
+ * payment/support metadata. v1 files import cleanly (the new manifest fields
+ * are simply absent).
  */
 
 export const EXPORT_MAGIC = 'LAPEXP01';
@@ -53,6 +54,7 @@ export async function exportLibrary() {
       duration: track.duration,
       type: track.type,
       timestamps: track.timestamps,
+      favorite: !!track.favorite,
       paid: !!track.paid,
       supportLink: track.supportLink || '',
       blurred: !!track.blurred,
@@ -181,6 +183,7 @@ export async function importLibrary(file) {
       duration: Number.isFinite(entry.duration) ? entry.duration : 0,
       fileBlob,
       artwork,
+      favorite: entry.favorite === true,
       paid: entry.paid === true,
       supportLink: typeof entry.supportLink === 'string' ? entry.supportLink : '',
       blurred: entry.blurred === true,

@@ -187,6 +187,7 @@
   role="dialog"
   aria-modal="true"
   aria-label="Edit track"
+  onclick={(e) => e.currentTarget === e.target && onclose()}
 >
   <div
     class="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-surface-800 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:max-w-lg sm:rounded-2xl"
@@ -397,7 +398,7 @@
 </div>
 
 {#if aiAssistOpen}
-  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="AI assist options">
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="AI assist options" onclick={(e) => e.currentTarget === e.target && (aiAssistOpen = false)}>
     <div class="w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl">
       <h3 class="text-base font-semibold">How should AI help?</h3>
       <p class="mt-1 text-xs leading-relaxed text-zinc-500">

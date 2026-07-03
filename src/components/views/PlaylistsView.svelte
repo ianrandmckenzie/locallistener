@@ -10,7 +10,7 @@
     setPlaylistBlurred,
     setPlaylistArtwork,
   } from '../../lib/stores/playlists.js';
-  import { tracks } from '../../lib/stores/library.js';
+  import { tracks, saveTrack } from '../../lib/stores/library.js';
   import { playFromContext, currentTrack } from '../../lib/stores/audio.js';
   import { openPlaylistId } from '../../lib/stores/ui.js';
   import { formatTime } from '../../lib/utils/time.js';
@@ -18,6 +18,8 @@
   import { statsEnabled, blurPlaylistNames, blurTrackMeta, blurMode } from '../../lib/stores/settings.js';
   import { isBlurred } from '../../lib/privacy.js';
   import { imageFileToWebP } from '../../lib/utils/image.js';
+  import BulkTrackEditor from '../BulkTrackEditor.svelte';
+  import BulkAddToPlaylistModal from '../BulkAddToPlaylistModal.svelte';
   import Icon from '../Icon.svelte';
   import Artwork from '../Artwork.svelte';
 
@@ -25,6 +27,11 @@
   let renamingId = $state(null);
   let renameValue = $state('');
   let showAddTracks = $state(false);
+  let selectMode = $state(false);
+  let selectedIds = $state(new Set());
+  let bulkEditOpen = $state(false);
+  let bulkPlaylistOpen = $state(false);
+  let bulkArtworkInput = $state(null);
 
   let openPlaylist = $derived($playlists.find((p) => p.id === $openPlaylistId) ?? null);
   let trackById = $derived(new Map($tracks.map((t) => [t.id, t])));
@@ -35,6 +42,9 @@
     openPlaylist ? $tracks.filter((t) => !openPlaylist.trackIds.includes(t.id)) : []
   );
   let playlistStats = $derived(totalStats(playlistTracks));
+  let selectedTracks = $derived(playlistTracks.filter((track) => selectedIds.has(track.id)));
+  let selectedCount = $derived(selectedIds.size);
+  let allSelected = $derived(playlistTracks.length > 0 && selectedIds.size === playlistTracks.length);
 
   async function create() {
     const name = newName.trim();
@@ -52,6 +62,47 @@
   function playPlaylist(startIndex = 0) {
     if (playlistTracks.length === 0) return;
     playFromContext(playlistTracks.map((t) => t.id), startIndex);
+  }
+
+  function toggleSelectMode() {
+    selectMode = !selectMode;
+    if (!selectMode) {
+      selectedIds = new Set();
+      bulkEditOpen = false;
+      bulkPlaylistOpen = false;
+    }
+  }
+
+  function toggleSelected(id) {
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    selectedIds = next;
+  }
+
+  function toggleAllSelected() {
+    selectedIds = allSelected ? new Set() : new Set(playlistTracks.map((track) => track.id));
+  }
+
+  function toggleFavorite(track) {
+    saveTrack({ ...track, favorite: !track.favorite });
+  }
+
+  async function bulkBlur() {
+    const shouldBlur = selectedTracks.some((track) => !track.blurred);
+    await Promise.all(selectedTracks.map((track) => saveTrack({ ...track, blurred: shouldBlur })));
+  }
+
+  function openBulkArtworkPicker() {
+    bulkArtworkInput?.click();
+  }
+
+  async function onBulkArtworkPicked(e) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file || selectedTracks.length === 0) return;
+    const artwork = await imageFileToWebP(file);
+    await Promise.all(selectedTracks.map((track) => saveTrack({ ...track, artwork })));
   }
 
   async function onArtworkPicked(e) {
@@ -173,6 +224,11 @@
         <Artwork blob={openPlaylist.artwork} alt="" size={44} class="shrink-0 rounded-lg {isBlurred($blurMode, $blurPlaylistNames, openPlaylist.blurred) ? 'privacy-blur' : ''}" />
       {/if}
       <h1 class="min-w-0 flex-1 truncate text-xl font-bold {isBlurred($blurMode, $blurPlaylistNames, openPlaylist.blurred) ? 'privacy-blur' : ''}">{openPlaylist.name}</h1>
+      <button
+        class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800"
+        onclick={toggleSelectMode}
+        data-testid="playlist-select"
+      >{selectMode ? 'Done' : 'Select'}</button>
       <label
         class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
         title="Set playlist artwork"
@@ -187,6 +243,32 @@
         data-testid="play-playlist"
       ><Icon name="play" size={14} /> Play</button>
     </div>
+
+    {#if selectMode}
+      <div class="sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-2 text-sm text-zinc-300">
+            <input type="checkbox" class="h-4 w-4 accent-[var(--color-accent-500)]" checked={allSelected} onclick={toggleAllSelected} />
+            <span>Select all</span>
+          </label>
+          <span class="ml-auto text-xs text-zinc-500">{selectedCount} selected</span>
+          {#if selectedCount > 0}
+            <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={bulkBlur} title="Blur selected" aria-label="Blur selected">
+              <Icon name="eye" size={16} />
+            </button>
+            <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => (bulkPlaylistOpen = true)} title="Add selected to playlist" aria-label="Add selected to playlist">
+              <Icon name="add" size={16} />
+            </button>
+            <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => (bulkEditOpen = true)} title="Edit selected" aria-label="Edit selected">
+              <Icon name="edit" size={16} />
+            </button>
+            <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={openBulkArtworkPicker} title="Set thumbnail image" aria-label="Set thumbnail image">
+              <Icon name="upload" size={16} />
+            </button>
+          {/if}
+        </div>
+      </div>
+    {/if}
 
     {#if $statsEnabled && playlistTracks.length > 0}
       <p class="mb-4 pl-12 text-xs text-zinc-500" data-testid="playlist-stats">
@@ -204,6 +286,16 @@
       <ul class="mb-4 divide-y divide-surface-800 rounded-xl bg-surface-900" data-testid="playlist-tracks">
         {#each playlistTracks as track, i (track.id)}
           <li class="flex items-center gap-1.5 px-2 py-1.5 sm:px-3">
+            {#if selectMode}
+              <input
+                type="checkbox"
+                class="h-4 w-4 shrink-0 accent-[var(--color-accent-500)]"
+                checked={selectedIds.has(track.id)}
+                onchange={() => toggleSelected(track.id)}
+                aria-label="Select {track.title}"
+                data-testid="select-playlist-track-{track.id}"
+              />
+            {/if}
             <button
               class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-700 text-xs hover:bg-accent-500 hover:text-on-accent"
               onclick={() => playPlaylist(i)}
@@ -220,6 +312,18 @@
                 {/if}
               </p>
             </div>
+            <button
+              class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-400 hover:bg-surface-700 {track.favorite ? 'text-red-400' : ''}"
+              onclick={() => toggleFavorite(track)}
+              title={track.favorite ? 'Remove from favorites' : 'Add to favorites'}
+              aria-label={track.favorite ? 'Unfavorite {track.title}' : 'Favorite {track.title}'}
+            ><Icon name={track.favorite ? 'hearted' : 'heart'} size={16} /></button>
+            <button
+              class="grid h-10 w-9 shrink-0 place-items-center rounded-lg text-zinc-400 hover:bg-surface-700 {track.blurred ? 'text-accent-400' : ''}"
+              onclick={() => saveTrack({ ...track, blurred: !track.blurred })}
+              title={track.blurred ? 'Show title and artist' : 'Blur title and artist'}
+              aria-label="{track.blurred ? 'Unblur' : 'Blur'} {track.title}"
+            ><Icon name={track.blurred ? 'eye-low-vision' : 'eye'} size={16} /></button>
             <button
               class="grid h-10 w-9 shrink-0 place-items-center rounded-lg text-zinc-400 hover:bg-surface-700 disabled:opacity-25"
               disabled={i === 0}
@@ -276,6 +380,16 @@
           {/each}
         </ul>
       {/if}
+    {/if}
+
+    <input type="file" accept="image/*" class="hidden" bind:this={bulkArtworkInput} onchange={onBulkArtworkPicked} />
+
+    {#if bulkEditOpen && selectedTracks.length > 0}
+      <BulkTrackEditor tracks={selectedTracks} onclose={() => (bulkEditOpen = false)} />
+    {/if}
+
+    {#if bulkPlaylistOpen && selectedTracks.length > 0}
+      <BulkAddToPlaylistModal tracks={selectedTracks} onclose={() => (bulkPlaylistOpen = false)} />
     {/if}
   {/if}
 </section>

@@ -4,6 +4,7 @@
   import MobileNav from './components/MobileNav.svelte';
   import PlayerBar from './components/PlayerBar.svelte';
   import LibraryView from './components/views/LibraryView.svelte';
+  import FavoritesView from './components/views/FavoritesView.svelte';
   import PlaylistsView from './components/views/PlaylistsView.svelte';
   import UploadView from './components/views/UploadView.svelte';
   import SupportView from './components/views/SupportView.svelte';
@@ -65,6 +66,8 @@
       {#if ready}
         {#if $activeView === 'library'}
           <LibraryView />
+        {:else if $activeView === 'favorites'}
+          <FavoritesView />
         {:else if $activeView === 'playlists'}
           <PlaylistsView />
         {:else if $activeView === 'support'}

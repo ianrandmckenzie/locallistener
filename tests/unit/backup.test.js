@@ -41,6 +41,7 @@ describe('export/import round trip', () => {
   it('restores tracks, audio bytes, mixes, and playlist order', async () => {
     const idA = await addTrack(
       makeTrack('Alpha', 'alpha-audio-bytes', {
+        favorite: true,
         paid: true,
         supportLink: 'https://support.example/alpha',
       })
@@ -85,6 +86,7 @@ describe('export/import round trip', () => {
     // Audio bytes survive the container intact.
     const alpha = tracks.find((t) => t.title === 'Alpha');
     expect(await alpha.fileBlob.text()).toBe('alpha-audio-bytes');
+    expect(alpha.favorite).toBe(true);
     expect(alpha.paid).toBe(true);
     expect(alpha.supportLink).toBe('https://support.example/alpha');
     expect(await mix.fileBlob.text()).toBe('beta-audio-bytes-longer');

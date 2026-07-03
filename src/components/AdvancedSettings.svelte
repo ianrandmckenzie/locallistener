@@ -154,7 +154,7 @@
           <p>
             A <strong>track</strong> object:
             <code>
-              {'{ id, title, artist, album, duration, type: "single"|"mix", timestamps: [{ songName, artist, timeInSeconds }], paid, supportLink, blurred, metadataComplete, playCount, listenSeconds, hasAudio, hasArtwork }'}
+              {'{ id, title, artist, album, duration, type: "single"|"mix", timestamps: [{ songName, artist, timeInSeconds }], favorite, paid, supportLink, blurred, metadataComplete, playCount, listenSeconds, hasAudio, hasArtwork }'}
             </code>
             — <code>hasAudio</code>/<code>hasArtwork</code> are server-computed.
             A <strong>playlist</strong>:

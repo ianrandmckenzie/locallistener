@@ -59,6 +59,8 @@ export function beginPlaybackSession(trackId) {
 /** Resets only the play-counted flag, for a repeat-song loop replaying the same track. */
 export function markLoopRestart() {
   playCounted = false;
+  sessionSeconds = 0;
+  lastSample = null;
 }
 
 /** Call on every timeupdate tick with the element's current position and duration. */
@@ -138,4 +140,5 @@ export async function clearTrackStats() {
  */
 export function __resetPlaybackStatsForTesting() {
   clearPlaybackSession();
+  writeChain = Promise.resolve();
 }

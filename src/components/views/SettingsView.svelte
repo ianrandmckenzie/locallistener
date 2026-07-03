@@ -198,7 +198,7 @@
 </section>
 
 {#if confirmClearStats}
-  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Delete play history">
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Delete play history" onclick={(e) => e.currentTarget === e.target && (confirmClearStats = false)}>
     <div class="w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl">
       <h3 class="text-base font-semibold">Delete play history?</h3>
       <p class="mt-1 text-xs leading-relaxed text-zinc-500">

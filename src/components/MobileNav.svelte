@@ -5,9 +5,9 @@
 
   let items = $derived([
     { id: 'library', label: 'Library', icon: 'library' },
+    { id: 'favorites', label: 'Favorites', icon: 'heart' },
     { id: 'playlists', label: 'Playlists', icon: 'playlists' },
     { id: 'upload', label: 'Upload', icon: 'upload' },
-    { id: 'support', label: 'Support', icon: 'heart' },
     ...($incompleteTracks.length > 0
       ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones' }]
       : []),
