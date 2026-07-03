@@ -68,6 +68,7 @@ export async function fetchPodcastFeed(feedUrl) {
         duration,
         author: firstText(item, ['author', 'itunes\\:author']) || author,
         artwork: firstAttr(item, ['itunes\\:image'], 'href') || artwork,
+        description: firstText(item, ['description', 'summary']) || '',
       };
     })
     .filter(Boolean);

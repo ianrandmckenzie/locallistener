@@ -97,6 +97,7 @@ const TRACK_FIELDS = [
   'podcastArtwork',
   'podcastEpisodeUrl',
   'podcastEpisodeGuid',
+  'podcastEpisodeDescription',
   'podcastPublishedAt',
   'podcastDownloaded',
   'podcastAutoDownload',

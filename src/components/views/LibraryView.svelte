@@ -153,13 +153,15 @@
   <div class="mb-4 flex items-center justify-between gap-3">
     <div class="flex min-w-0 items-center gap-3">
       <h1 class="text-xl font-bold">Music</h1>
-      <button class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800" onclick={() => (showAddMusic = !showAddMusic)} data-testid="add-music-toggle">{showAddMusic ? 'Hide Add Music' : 'Add Music'}</button>
     </div>
-    <button
-      class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800"
-      onclick={toggleSelectMode}
-      data-testid="library-select"
-    >{selectMode ? 'Done' : 'Select'}</button>
+    <div class="flex shrink-0 items-center gap-2">
+      <button class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800" onclick={() => (showAddMusic = !showAddMusic)} data-testid="add-music-toggle">{showAddMusic ? 'Hide Add Music' : 'Add Music'}</button>
+      <button
+        class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800"
+        onclick={toggleSelectMode}
+        data-testid="library-select"
+      >{selectMode ? 'Done' : 'Select'}</button>
+    </div>
   </div>
 
   {#if showAddMusic}
@@ -233,7 +235,7 @@
             <Icon name="edit" size={16} />
           </button>
           <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => selectedTracks.forEach((track) => enqueueToQueue(track.id))} title="Add selected to queue" aria-label="Add selected to queue">
-            <Icon name="add" size={16} />
+            <Icon name="album-circle-plus" size={16} />
           </button>
           <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={openBulkArtworkPicker} title="Set thumbnail image" aria-label="Set thumbnail image">
             <Icon name="image" size={16} />

@@ -1,14 +1,25 @@
 <script>
-  import { tracks, addTrackRecord, importFile, saveTrack } from '../../lib/stores/library.js';
-  import { enqueueToQueue } from '../../lib/stores/audio.js';
+  import { tracks, addTrackRecord, importFile, saveTrack, removeTrack } from '../../lib/stores/library.js';
+  import { enqueueToQueue, playTrackById } from '../../lib/stores/audio.js';
   import { fetchPodcastFeed, groupPodcasts, downloadStateLabel } from '../../lib/utils/podcasts.js';
   import { resolveTrackBlob } from '../../lib/storage/resolver.js';
   import { AUDIO_ACCEPT } from '../../lib/utils/audioTypes.js';
+  import { blurMode, blurTrackMeta } from '../../lib/stores/settings.js';
+  import { isBlurred } from '../../lib/privacy.js';
   import { showToast } from '../../lib/toast.js';
+  import BulkTrackEditor from '../BulkTrackEditor.svelte';
+  import TrackEditor from '../TrackEditor.svelte';
+  import Artwork from '../Artwork.svelte';
   import Icon from '../Icon.svelte';
 
   let podcasts = $derived(groupPodcasts($tracks));
   let activePodcastKey = $state(null);
+  let editingTrack = $state(null);
+  let expandedEpisodeId = $state(null);
+  let selectedIds = $state(new Set());
+  let bulkEditOpen = $state(false);
+  let confirmDeleteId = $state(null);
+  let confirmRemovePodcastKey = $state(null);
   let dialogOpen = $state(false);
   let mode = $state('rss'); // rss | manual
   let feedUrl = $state('');
@@ -18,7 +29,12 @@
   let downloadingEpisodeIds = $state(new Set());
   let bulkDownloadState = $state(null);
   let error = $state('');
-  let fileInput;
+  let fileInput = $state(null);
+
+  let podcastTracks = $derived($tracks.filter((track) => track.podcastFeedUrl || track.podcastLocalKey));
+  let selectedTracks = $derived($tracks.filter((track) => selectedIds.has(track.id)));
+  let selectedCount = $derived(selectedIds.size);
+  let allSelected = $derived(podcastTracks.length > 0 && selectedIds.size === podcastTracks.length);
 
   function openDialog() {
     dialogOpen = true;
@@ -35,6 +51,71 @@
 
   function openPodcast(key) {
     activePodcastKey = activePodcastKey === key ? null : key;
+    expandedEpisodeId = null;
+  }
+
+  function toggleSelectMode() {
+    if (selectedCount > 0) {
+      selectedIds = new Set();
+      bulkEditOpen = false;
+      return;
+    }
+    selectedIds = new Set(podcastTracks.map((track) => track.id));
+  }
+
+  function toggleSelected(id) {
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    selectedIds = next;
+  }
+
+  function toggleAllSelected() {
+    selectedIds = allSelected ? new Set() : new Set(podcastTracks.map((track) => track.id));
+  }
+
+  async function bulkBlur() {
+    const targets = [...selectedTracks];
+    const shouldBlur = targets.some((track) => !track.blurred);
+    await Promise.all(targets.map((track) => saveTrack({ ...track, blurred: shouldBlur })));
+  }
+
+  async function bulkDelete() {
+    const targets = [...selectedTracks];
+    await Promise.all(targets.map((track) => removeTrack(track.id)));
+    selectedIds = new Set();
+    showToast(`Deleted ${targets.length} episode${targets.length === 1 ? '' : 's'}.`);
+  }
+
+  async function deleteEpisode(track) {
+    await removeTrack(track.id);
+    confirmDeleteId = null;
+    if (expandedEpisodeId === track.id) expandedEpisodeId = null;
+    showToast('Episode deleted.');
+  }
+
+  async function removePodcast(podcast) {
+    const targets = podcast.episodes.map((episode) => episode.id);
+    await Promise.all(targets.map((id) => removeTrack(id)));
+    if (activePodcastKey === podcast.key) activePodcastKey = null;
+    confirmRemovePodcastKey = null;
+    showToast(`Removed ${podcast.title}.`);
+  }
+
+  function episodeArtwork(episode, podcast) {
+    return episode.podcastArtwork || episode.artwork || podcast.artwork || null;
+  }
+
+  function episodeDescription(episode, podcast) {
+    return episode.podcastEpisodeDescription || episode.podcastDescription || podcast.description || 'No description available.';
+  }
+
+  function playEpisode(track) {
+    playTrackById(track.id);
+  }
+
+  function openEpisode(track) {
+    expandedEpisodeId = expandedEpisodeId === track.id ? null : track.id;
   }
 
   async function downloadEpisode(track) {
@@ -128,6 +209,7 @@
           podcastArtwork: feed.artwork || '',
           podcastEpisodeUrl: episode.url,
           podcastEpisodeGuid: episode.guid,
+          podcastEpisodeDescription: episode.description || feed.description,
           podcastPublishedAt: episode.publishedAt,
           podcastDownloaded: false,
           podcastAutoDownload: false,
@@ -180,10 +262,28 @@
         Add a podcast from RSS, or import local audio files as a manually managed podcast.
       </p>
     </div>
-    <button class="btn-solid rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400" onclick={openDialog} data-testid="add-podcast">
-      <Icon name="add" size={16} class="mr-1.5 -mt-0.5" /> Add Podcast
-    </button>
+    <div class="flex shrink-0 items-center gap-2">
+      <button class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800" onclick={toggleSelectMode} data-testid="podcast-select">{selectedCount > 0 ? 'Done' : 'Select'}</button>
+      <button class="btn-solid rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400" onclick={openDialog} data-testid="add-podcast">
+        <Icon name="add" size={16} class="mr-1.5 -mt-0.5" /> Add Podcast
+      </button>
+    </div>
   </div>
+
+  {#if selectedCount > 0}
+    <div class="sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="flex items-center gap-2 text-sm text-zinc-300">
+          <input type="checkbox" class="h-4 w-4 accent-[var(--color-accent-500)]" checked={allSelected} onclick={toggleAllSelected} />
+          <span>Select all</span>
+        </label>
+        <span class="ml-auto text-xs text-zinc-500">{selectedCount} selected</span>
+        <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={bulkBlur} title="Blur selected" aria-label="Blur selected"><Icon name="eye" size={16} /></button>
+        <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => (bulkEditOpen = true)} title="Edit selected" aria-label="Edit selected"><Icon name="edit" size={16} /></button>
+        <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={bulkDelete} title="Delete selected" aria-label="Delete selected"><Icon name="delete" size={16} /></button>
+      </div>
+    </div>
+  {/if}
 
   {#if podcasts.length === 0}
     <div class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400">
@@ -193,16 +293,29 @@
     <div class="space-y-3">
       {#each podcasts as podcast (podcast.key)}
         <article class="rounded-2xl border border-surface-700 bg-surface-900 p-4">
-          <button class="flex w-full items-start justify-between gap-3 text-left" onclick={() => openPodcast(podcast.key)} data-testid="podcast-{podcast.key}">
+          <div class="flex w-full items-start justify-between gap-3 text-left">
+            <button class="min-w-0 flex-1 text-left" onclick={() => openPodcast(podcast.key)} data-testid="podcast-{podcast.key}">
             <div class="min-w-0">
               <h2 class="truncate text-base font-semibold">{podcast.title}</h2>
               <p class="mt-1 text-xs text-zinc-500">{downloadStateLabel(podcast)}</p>
             </div>
-            <span class="rounded-full border border-surface-600 px-2.5 py-1 text-[11px] font-medium text-zinc-300">{podcast.local ? 'Local' : 'RSS'}</span>
-          </button>
+            </button>
+            <div class="flex shrink-0 items-center gap-2">
+              <span class="rounded-full border border-surface-600 px-2.5 py-1 text-[11px] font-medium text-zinc-300">{podcast.local ? 'Local' : 'RSS'}</span>
+              <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700 hover:text-red-400" onclick={() => (confirmRemovePodcastKey = podcast.key)} aria-label="Remove {podcast.title}" data-testid="remove-podcast-{podcast.key}"><Icon name="delete" size={16} /></button>
+            </div>
+          </div>
 
           {#if activePodcastKey === podcast.key}
             <div class="mt-4 border-t border-surface-800 pt-4">
+              {#if selectedCount > 0}
+                <div class="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-surface-700 bg-surface-800/60 p-2.5">
+                  <span class="text-xs text-zinc-400">Bulk actions</span>
+                  <button class="grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700" onclick={bulkBlur} aria-label="Blur selected episodes"><Icon name="eye" size={14} /></button>
+                  <button class="grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700" onclick={() => (bulkEditOpen = true)} aria-label="Edit selected episodes"><Icon name="edit" size={14} /></button>
+                  <button class="grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700" onclick={bulkDelete} aria-label="Delete selected episodes"><Icon name="delete" size={14} /></button>
+                </div>
+              {/if}
               <div class="mb-3 flex flex-wrap items-center gap-3">
                 <label class="flex items-center gap-2 text-sm text-zinc-300">
                   <input
@@ -224,21 +337,31 @@
               <ul class="space-y-2">
                 {#each podcast.episodes as episode (episode.id)}
                   <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-surface-700/70 bg-surface-800/50 px-3 py-2.5">
-                    <div class="min-w-0">
-                      <p class="truncate text-sm font-medium">{episode.title}</p>
-                      <p class="mt-0.5 text-xs text-zinc-500">
-                        {downloadingEpisodeIds.has(episode.id)
-                          ? 'Downloading…'
-                          : episode.podcastDownloaded || episode.fileBlob
-                            ? 'Downloaded'
-                            : 'Stream on demand'}
-                        {#if episode.podcastPublishedAt}
-                          · {episode.podcastPublishedAt}
+                    <div class="min-w-0 flex-1">
+                      <div class="flex min-w-0 items-start gap-2">
+                        {#if selectedCount > 0}
+                          <input type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent-500)]" checked={selectedIds.has(episode.id)} onchange={() => toggleSelected(episode.id)} aria-label="Select {episode.title}" data-testid="select-episode-{episode.id}" />
                         {/if}
-                      </p>
+                        <button class="min-w-0 flex-1 text-left" onclick={() => openEpisode(episode)} data-testid="episode-{episode.id}">
+                          <p class="truncate text-sm font-medium">{episode.title}</p>
+                          <p class="mt-0.5 text-xs text-zinc-500">
+                            {downloadingEpisodeIds.has(episode.id)
+                              ? 'Downloading…'
+                              : episode.podcastDownloaded || episode.fileBlob
+                                ? 'Downloaded'
+                                : 'Stream on demand'}
+                            {#if episode.podcastPublishedAt}
+                              · {episode.podcastPublishedAt}
+                            {/if}
+                          </p>
+                        </button>
+                      </div>
                     </div>
                     <div class="flex shrink-0 flex-wrap gap-2">
                       <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800" onclick={() => enqueueToQueue(episode.id)} data-testid="podcast-queue-{episode.id}"><Icon name="album-circle-plus" size={14} class="mr-1 -mt-0.5" /> Add to queue</button>
+                      <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800" onclick={() => playEpisode(episode)} data-testid="podcast-stream-{episode.id}">{episode.podcastDownloaded || episode.fileBlob ? 'Play' : 'Stream on demand'}</button>
+                      <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800" onclick={() => (editingTrack = episode)} data-testid="podcast-edit-{episode.id}">Edit</button>
+                      <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800 hover:text-red-300" onclick={() => (confirmDeleteId = episode.id)} data-testid="podcast-delete-{episode.id}">Delete</button>
                       {#if !episode.fileBlob && !podcast.local}
                         <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-700 disabled:opacity-50" disabled={downloadingEpisodeIds.has(episode.id)} onclick={() => handleDownloadEpisode(episode)} data-testid="download-episode-{episode.id}">
                           {downloadingEpisodeIds.has(episode.id) ? 'Downloading…' : 'Download'}
@@ -246,8 +369,45 @@
                       {/if}
                     </div>
                   </li>
+                  {#if confirmDeleteId === episode.id}
+                    <li class="-mt-1 rounded-b-lg border border-t-0 border-surface-700/70 bg-red-950/40 px-3 pb-3 pt-2">
+                      <div class="flex items-center gap-3 rounded-lg px-1 py-1.5">
+                        <p class="flex-1 text-xs text-red-200">Delete “{episode.title}”?</p>
+                        <button class="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-400" onclick={() => deleteEpisode(episode)} data-testid="confirm-delete-episode">Delete</button>
+                        <button class="rounded-lg px-3 py-1.5 text-xs text-zinc-300 hover:bg-surface-700" onclick={() => (confirmDeleteId = null)}>Cancel</button>
+                      </div>
+                    </li>
+                  {/if}
+                  {#if expandedEpisodeId === episode.id}
+                    <li class="-mt-1 rounded-b-lg border border-t-0 border-surface-700/70 bg-surface-800/70 px-3 pb-3 pt-2">
+                      <div class="grid gap-3 sm:grid-cols-[88px_1fr]">
+                        <div class="overflow-hidden rounded-lg border border-surface-700 bg-surface-900">
+                          {#if episodeArtwork(episode, podcast)}
+                            <Artwork blob={episodeArtwork(episode, podcast)} alt="Episode artwork" size={88} class="h-full w-full" />
+                          {:else}
+                            <div class="grid h-22 w-22 place-items-center bg-surface-900 text-zinc-500"><Icon name="podcast" size={28} /></div>
+                          {/if}
+                        </div>
+                        <div class="min-w-0">
+                          <p class="text-xs uppercase tracking-wide text-zinc-500">Episode details</p>
+                          <p class="mt-1 text-sm leading-relaxed text-zinc-300">{episodeDescription(episode, podcast)}</p>
+                          {#if !episode.podcastDownloaded && !episode.fileBlob}
+                            <button class="mt-3 rounded-lg border border-surface-600 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-surface-800" onclick={() => playEpisode(episode)}>Stream on demand</button>
+                          {/if}
+                        </div>
+                      </div>
+                    </li>
+                  {/if}
                 {/each}
               </ul>
+            </div>
+          {/if}
+
+          {#if confirmRemovePodcastKey === podcast.key}
+            <div class="mt-4 flex items-center gap-3 rounded-lg bg-red-950/40 px-4 py-3">
+              <p class="flex-1 text-xs text-red-200">Remove all episodes for “{podcast.title}”?</p>
+              <button class="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-400" onclick={() => removePodcast(podcast)} data-testid="confirm-remove-podcast">Remove</button>
+              <button class="rounded-lg px-3 py-1.5 text-xs text-zinc-300 hover:bg-surface-700" onclick={() => (confirmRemovePodcastKey = null)}>Cancel</button>
             </div>
           {/if}
         </article>
@@ -255,8 +415,16 @@
     </div>
   {/if}
 
+  {#if bulkEditOpen && selectedTracks.length > 0}
+    <BulkTrackEditor tracks={selectedTracks} onclose={() => (bulkEditOpen = false)} />
+  {/if}
+
+  {#if editingTrack}
+    <TrackEditor track={editingTrack} onclose={() => (editingTrack = null)} />
+  {/if}
+
   {#if dialogOpen}
-    <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Add podcast" onclick={(e) => e.currentTarget === e.target && closeDialog()}>
+    <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Add podcast" tabindex="0" onclick={(e) => e.currentTarget === e.target && closeDialog()} onkeydown={(e) => e.key === 'Escape' && closeDialog()}>
       <div class="w-full max-w-xl rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl">
         <div class="flex items-start justify-between gap-3">
           <div>
