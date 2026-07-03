@@ -1,9 +1,23 @@
 <script>
+  import { saveTrack } from '../../lib/stores/library.js';
   import { tracks } from '../../lib/stores/library.js';
   import { groupPendingSupport } from '../../lib/utils/support.js';
+  import { donationSearchUrl, purchaseSearchUrl } from '../../lib/utils/supportSearch.js';
+  import { showToast } from '../../lib/toast.js';
   import Icon from '../Icon.svelte';
 
   let pendingSupport = $derived(groupPendingSupport($tracks));
+
+  function currentTrack(songId) {
+    return $tracks.find((track) => track.id === songId);
+  }
+
+  async function markAsPaid(song) {
+    const track = currentTrack(song.id);
+    if (!track) return;
+    await saveTrack({ ...track, paid: true, supportLink: '' });
+    showToast(`Marked "${song.title}" as paid.`);
+  }
 </script>
 
 <section class="p-4 sm:p-6" data-testid="support-view">
@@ -42,11 +56,32 @@
             <p class="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">Pending songs</p>
             <ul class="space-y-1 text-sm text-zinc-200">
               {#each artist.songs as song (song.id ?? song.title)}
-                <li class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span class="font-medium">{song.title}</span>
-                  {#if song.album}
-                    <span class="text-xs text-zinc-500">{song.album}</span>
-                  {/if}
+                <li class="flex flex-col gap-2 rounded-lg border border-surface-700/70 bg-surface-900/40 p-2.5">
+                  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span class="font-medium">{song.title}</span>
+                    {#if song.album}
+                      <span class="text-xs text-zinc-500">{song.album}</span>
+                    {/if}
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <a
+                      class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800"
+                      href={donationSearchUrl(artist.artist)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >Search for donation link</a>
+                    <a
+                      class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800"
+                      href={purchaseSearchUrl(song)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >Search for purchase link</a>
+                    <button
+                      class="btn-solid rounded-lg bg-accent-500 px-3 py-1.5 text-xs font-semibold text-on-accent hover:bg-accent-400"
+                      onclick={() => markAsPaid(song)}
+                      data-testid="mark-paid-{song.id}"
+                    >Mark as paid</button>
+                  </div>
                 </li>
               {/each}
             </ul>

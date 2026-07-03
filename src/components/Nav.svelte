@@ -26,6 +26,8 @@
 
   function currentThemeMode(value) {
     if (value === 'system') return 'system';
+    if (value === 'dark' || value === true) return 'dark';
+    if (value === 'light' || value === false) return 'light';
     return value ? 'dark' : 'light';
   }
 
@@ -41,7 +43,8 @@
   }
 
   function toggleDarkMode() {
-    setSetting('theme', { ...$theme, darkMode: nextThemeMode($theme.darkMode) });
+    const mode = nextThemeMode($theme.darkMode);
+    setSetting('theme', { ...$theme, darkMode: mode === 'system' ? 'system' : mode === 'dark' });
   }
 </script>
 
@@ -97,7 +100,7 @@
       onclick={() => navigate('support')}
       data-testid="nav-support"
     >
-      <Icon name="heart" size={18} />
+      <Icon name="hand-holding-heart" size={18} />
       Support artists
     </button>
 

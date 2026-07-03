@@ -85,8 +85,9 @@ const METADATA_SCHEMA = {
     title: { type: 'string', description: 'Song title, cleaned of track numbers and file naming noise. Empty string if unknown.' },
     artist: { type: 'string', description: 'Artist name. Empty string if unknown.' },
     album: { type: 'string', description: 'Album name. Empty string if unknown.' },
+    supportLink: { type: 'string', description: 'A donation or purchase link for the artist or release, or empty string if unknown or unavailable.' },
   },
-  required: ['title', 'artist', 'album'],
+  required: ['title', 'artist', 'album', 'supportLink'],
   additionalProperties: false,
 };
 
@@ -95,6 +96,8 @@ function knownFacts(track) {
     `Current title (often the original filename): ${JSON.stringify(track.title || '')}`,
     `Known artist: ${JSON.stringify(track.artist || '')}`,
     `Known album: ${JSON.stringify(track.album || '')}`,
+    `Paid: ${track.paid ? 'yes' : 'no'}`,
+    `Current support link: ${JSON.stringify(track.supportLink || '')}`,
     `Duration: ${Math.round(track.duration || 0)} seconds`,
     track.type === 'mix' ? 'This is a DJ mix / continuous set.' : '',
   ]
@@ -107,6 +110,7 @@ function normalizeSuggestion(parsed) {
     title: typeof parsed?.title === 'string' ? parsed.title : '',
     artist: typeof parsed?.artist === 'string' ? parsed.artist : '',
     album: typeof parsed?.album === 'string' ? parsed.album : '',
+    supportLink: typeof parsed?.supportLink === 'string' ? parsed.supportLink : '',
   };
 }
 
@@ -116,7 +120,7 @@ function normalizeSuggestion(parsed) {
  */
 export async function aiSuggestTrackMetadata(track) {
   const prompt =
-    'You are labeling a music library. Infer the most likely song title, artist, and album for this audio track from the information below. Clean up filename artifacts (track numbers, underscores, extensions). If you recognize the song, fill in the artist/album from your knowledge; use an empty string for anything you cannot determine with reasonable confidence. Never invent placeholder values.\n\n' +
+    'You are labeling a music library. Infer the most likely song title, artist, and album for this audio track from the information below. Clean up filename artifacts (track numbers, underscores, extensions). If the track is not marked paid and you have web search skill enabled, also try to find a legitimate donation or purchase link for the artist or release. Use an empty string for anything you cannot determine with reasonable confidence. Never invent placeholder values.\n\n' +
     knownFacts(track);
   return normalizeSuggestion(await aiComplete(prompt, METADATA_SCHEMA));
 }
@@ -134,12 +138,18 @@ export async function suggestTrackMetadata(track) {
       title: ai.title || base.title || '',
       artist: ai.artist || base.artist || '',
       album: ai.album || base.album || '',
+      supportLink: ai.supportLink || '',
     };
   }
   return {
     title: track.title?.trim() ? track.title : suggestion.title || track.title,
     artist: track.artist?.trim() ? track.artist : suggestion.artist || '',
     album: track.album?.trim() ? track.album : suggestion.album || '',
+    supportLink: track.supportLink?.trim()
+      ? track.supportLink
+      : track.paid
+        ? ''
+        : suggestion.supportLink || '',
   };
 }
 

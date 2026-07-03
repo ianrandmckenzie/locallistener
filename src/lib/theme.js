@@ -396,6 +396,8 @@ function systemPrefersDark() {
 /** Resolves the theme mode selector into a concrete dark/light choice. */
 export function resolveDarkMode(mode, systemDark = systemPrefersDark()) {
   if (mode === 'system') return !!systemDark;
+  if (mode === 'dark' || mode === true) return true;
+  if (mode === 'light' || mode === false) return false;
   return !!mode;
 }
 

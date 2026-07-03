@@ -135,7 +135,7 @@
             <Icon name="edit" size={16} />
           </button>
           <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={openBulkArtworkPicker} title="Set thumbnail image" aria-label="Set thumbnail image">
-            <Icon name="upload" size={16} />
+            <Icon name="image" size={16} />
           </button>
         {/if}
       </div>

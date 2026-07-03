@@ -108,6 +108,7 @@
       title = s.title || title;
       artist = s.artist || artist;
       album = s.album || album;
+      if (!paid && s.supportLink) supportLink = s.supportLink;
       showToast('Filled in suggested metadata.');
     } catch (err) {
       suggestError = err.message;

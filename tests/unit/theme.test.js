@@ -10,6 +10,7 @@ import {
   patternImage,
   extractEmojis,
   applyTheme,
+  resolveDarkMode,
   contrastRatio,
   relativeLuminance,
 } from '../../src/lib/theme.js';
@@ -121,6 +122,13 @@ describe('applyTheme', () => {
 
     applyTheme({ ...DEFAULT_THEME, darkMode: 'system', bgColor: 'emerald', textColor: 'zinc' }, root, false);
     expect(root.style.getPropertyValue('--color-surface-950')).toBe(PALETTE.emerald[50]);
+  });
+
+  it('treats string and boolean darkMode values the same way', () => {
+    expect(resolveDarkMode('dark', false)).toBe(true);
+    expect(resolveDarkMode('light', true)).toBe(false);
+    expect(resolveDarkMode(true, false)).toBe(true);
+    expect(resolveDarkMode(false, true)).toBe(false);
   });
 
   it('picks a readable on-accent text color', () => {

@@ -106,7 +106,13 @@
 
   function themeMode(value) {
     if (value === 'system') return 'system';
+    if (value === 'dark' || value === true) return 'dark';
+    if (value === 'light' || value === false) return 'light';
     return value ? 'dark' : 'light';
+  }
+
+  function setThemeMode(mode) {
+    update({ darkMode: mode === 'system' ? 'system' : mode === 'dark' });
   }
 </script>
 
@@ -201,7 +207,7 @@
               {themeMode($theme.darkMode) === mode
               ? 'border-accent-500 bg-surface-700 text-accent-400'
               : 'border-surface-600 text-zinc-300 hover:bg-surface-800'}"
-            onclick={() => update({ darkMode: mode })}
+            onclick={() => setThemeMode(mode)}
             aria-pressed={themeMode($theme.darkMode) === mode}
           >{themeModeLabels[mode]}</button>
         {/each}
