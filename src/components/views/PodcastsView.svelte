@@ -110,6 +110,15 @@
     return episode.podcastEpisodeDescription || episode.podcastDescription || podcast.description || 'No description available.';
   }
 
+  function togglePodcastBlur(podcast) {
+    const shouldBlur = podcast.episodes.some((episode) => !episode.blurred);
+    return Promise.all(podcast.episodes.map((episode) => saveTrack({ ...episode, blurred: shouldBlur })));
+  }
+
+  function toggleEpisodeBlur(episode) {
+    return saveTrack({ ...episode, blurred: !episode.blurred });
+  }
+
   function playEpisode(track) {
     playTrackById(track.id);
   }
@@ -302,6 +311,7 @@
             </button>
             <div class="flex shrink-0 items-center gap-2">
               <span class="rounded-full border border-surface-600 px-2.5 py-1 text-[11px] font-medium text-zinc-300">{podcast.local ? 'Local' : 'RSS'}</span>
+              <button class="grid h-9 w-9 place-items-center rounded-full hover:bg-surface-700 {podcast.episodes.some((episode) => episode.blurred) ? 'text-accent-400' : 'text-zinc-400'}" onclick={() => togglePodcastBlur(podcast)} aria-label="{podcast.episodes.some((episode) => episode.blurred) ? 'Unblur' : 'Blur'} {podcast.title}" aria-pressed={podcast.episodes.some((episode) => episode.blurred)} data-testid="blur-podcast-{podcast.key}"><Icon name={podcast.episodes.some((episode) => episode.blurred) ? 'eye-low-vision' : 'eye'} size={16} /></button>
               <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700 hover:text-red-400" onclick={() => (confirmRemovePodcastKey = podcast.key)} aria-label="Remove {podcast.title}" data-testid="remove-podcast-{podcast.key}"><Icon name="delete" size={16} /></button>
             </div>
           </div>
@@ -343,7 +353,7 @@
                           <input type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent-500)]" checked={selectedIds.has(episode.id)} onchange={() => toggleSelected(episode.id)} aria-label="Select {episode.title}" data-testid="select-episode-{episode.id}" />
                         {/if}
                         <button class="min-w-0 flex-1 text-left" onclick={() => openEpisode(episode)} data-testid="episode-{episode.id}">
-                          <p class="truncate text-sm font-medium">{episode.title}</p>
+                          <p class="truncate text-sm font-medium {isBlurred($blurMode, $blurTrackMeta, episode.blurred) ? 'privacy-blur' : ''}">{episode.title}</p>
                           <p class="mt-0.5 text-xs text-zinc-500">
                             {downloadingEpisodeIds.has(episode.id)
                               ? 'Downloading…'
@@ -360,6 +370,7 @@
                     <div class="flex shrink-0 flex-wrap gap-2">
                       <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800" onclick={() => enqueueToQueue(episode.id)} data-testid="podcast-queue-{episode.id}"><Icon name="album-circle-plus" size={14} class="mr-1 -mt-0.5" /> Add to queue</button>
                       <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800" onclick={() => playEpisode(episode)} data-testid="podcast-stream-{episode.id}">{episode.podcastDownloaded || episode.fileBlob ? 'Play' : 'Stream on demand'}</button>
+                      <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium hover:bg-surface-800 {episode.blurred ? 'text-accent-400' : 'text-zinc-300'}" onclick={() => toggleEpisodeBlur(episode)} aria-label="{episode.blurred ? 'Unblur' : 'Blur'} {episode.title}" aria-pressed={!!episode.blurred} data-testid="podcast-blur-{episode.id}"><Icon name={episode.blurred ? 'eye-low-vision' : 'eye'} size={14} class="mr-1 -mt-0.5" />{episode.blurred ? 'Unblur' : 'Blur'}</button>
                       <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800" onclick={() => (editingTrack = episode)} data-testid="podcast-edit-{episode.id}">Edit</button>
                       <button class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800 hover:text-red-300" onclick={() => (confirmDeleteId = episode.id)} data-testid="podcast-delete-{episode.id}">Delete</button>
                       {#if !episode.fileBlob && !podcast.local}
@@ -390,7 +401,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="text-xs uppercase tracking-wide text-zinc-500">Episode details</p>
-                          <p class="mt-1 text-sm leading-relaxed text-zinc-300">{episodeDescription(episode, podcast)}</p>
+                          <p class="mt-1 text-sm leading-relaxed text-zinc-300 {isBlurred($blurMode, $blurTrackMeta, episode.blurred) ? 'privacy-blur' : ''}">{episodeDescription(episode, podcast)}</p>
                           {#if !episode.podcastDownloaded && !episode.fileBlob}
                             <button class="mt-3 rounded-lg border border-surface-600 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-surface-800" onclick={() => playEpisode(episode)}>Stream on demand</button>
                           {/if}

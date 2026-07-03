@@ -171,7 +171,7 @@
             <Icon name="play" size={16} />
           </button>
           <button class="min-w-0 flex-1 py-1 text-left" onclick={() => playTrackById(track.id)}>
-            <p class="truncate text-sm font-medium">{track.title}</p>
+            <p class="truncate text-sm font-medium {isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}">{track.title}</p>
             <p class="truncate text-xs text-zinc-500"><span class={isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}>{track.artist || 'Unknown artist'}{track.album ? ` · ${track.album}` : ''}</span></p>
           </button>
           <button class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-400 hover:bg-surface-700" onclick={() => enqueueToQueue(track.id)} aria-label="Add {track.title} to queue" data-testid="queue-audiobook-{track.id}">

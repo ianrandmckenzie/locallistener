@@ -1,6 +1,7 @@
 import { derived } from 'svelte/store';
 import { tracks } from './stores/library.js';
 import { aiComplete, aiAvailable } from './ai/provider.js';
+import { isPodcastTrack } from './utils/libraryKinds.js';
 
 export { aiAvailable };
 
@@ -19,6 +20,7 @@ export { aiAvailable };
  */
 export function needsMetadata(track) {
   if (track.metadataComplete) return false;
+  if (isPodcastTrack(track)) return false;
   if (track.titleGuessed) return true;
   return (
     !track.title?.trim() ||
