@@ -280,7 +280,7 @@
   </div>
 
   {#if selectedCount > 0}
-    <div class="sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur">
+    <div class="sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur edge-surface">
       <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-2 text-sm text-zinc-300">
           <input type="checkbox" class="h-4 w-4 accent-[var(--color-accent-500)]" checked={allSelected} onclick={toggleAllSelected} />
@@ -301,7 +301,7 @@
   {:else}
     <div class="space-y-3">
       {#each podcasts as podcast (podcast.key)}
-        <article class="rounded-2xl border border-surface-700 bg-surface-900 p-4">
+        <article class="rounded-2xl border border-surface-700 bg-surface-900 p-4 edge-surface">
           <div class="flex w-full items-start justify-between gap-3 text-left">
             <button class="min-w-0 flex-1 text-left" onclick={() => openPodcast(podcast.key)} data-testid="podcast-{podcast.key}">
             <div class="min-w-0">
@@ -319,7 +319,7 @@
           {#if activePodcastKey === podcast.key}
             <div class="mt-4 border-t border-surface-800 pt-4">
               {#if selectedCount > 0}
-                <div class="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-surface-700 bg-surface-800/60 p-2.5">
+                <div class="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-surface-700 bg-surface-800/60 p-2.5 edge-surface">
                   <span class="text-xs text-zinc-400">Bulk actions</span>
                   <button class="grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700" onclick={bulkBlur} aria-label="Blur selected episodes"><Icon name="eye" size={14} /></button>
                   <button class="grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700" onclick={() => (bulkEditOpen = true)} aria-label="Edit selected episodes"><Icon name="edit" size={14} /></button>
@@ -344,9 +344,9 @@
                 {/if}
               </div>
 
-              <ul class="space-y-2">
+              <ul class="space-y-2 edge-surface">
                 {#each podcast.episodes as episode (episode.id)}
-                  <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-surface-700/70 bg-surface-800/50 px-3 py-2.5">
+                  <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-surface-700/70 bg-surface-800/50 px-3 py-2.5 edge-surface">
                     <div class="min-w-0 flex-1">
                       <div class="flex min-w-0 items-start gap-2">
                         {#if selectedCount > 0}
@@ -392,7 +392,7 @@
                   {#if expandedEpisodeId === episode.id}
                     <li class="-mt-1 rounded-b-lg border border-t-0 border-surface-700/70 bg-surface-800/70 px-3 pb-3 pt-2">
                       <div class="grid gap-3 sm:grid-cols-[88px_1fr]">
-                        <div class="overflow-hidden rounded-lg border border-surface-700 bg-surface-900">
+                        <div class="overflow-hidden rounded-lg border border-surface-700 bg-surface-900 edge-surface">
                           {#if episodeArtwork(episode, podcast)}
                             <Artwork blob={episodeArtwork(episode, podcast)} alt="Episode artwork" size={88} class="h-full w-full" />
                           {:else}
@@ -436,7 +436,7 @@
 
   {#if dialogOpen}
     <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Add podcast" tabindex="0" onclick={(e) => e.currentTarget === e.target && closeDialog()} onkeydown={(e) => e.key === 'Escape' && closeDialog()}>
-      <div class="w-full max-w-xl rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl">
+      <div class="w-full max-w-xl rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl edge-surface">
         <div class="flex items-start justify-between gap-3">
           <div>
             <h3 class="text-base font-semibold">Add Podcast</h3>

@@ -55,7 +55,7 @@ export const BUTTON_SHADOWS = {
   brutal: '3px 3px 0 0 #000',
 };
 
-/** 'default' keeps each button's own radius from the markup. */
+/** 'default' keeps each edge's own radius from the markup. */
 export const BUTTON_STYLES = ['default', 'sharp', 'pill', 'rounded'];
 
 export const SHADOW_OPTIONS = ['none', 'shadow', 'heavy', 'brutal'];
@@ -463,9 +463,10 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   set('--btn-shadow', BUTTON_SHADOWS[theme.buttonShadow] || 'none');
   set('--heading-case', CASE_TRANSFORM[theme.headingCase] || 'none');
   set('--body-case', CASE_TRANSFORM[theme.bodyCase] || 'none');
-  root.dataset.btnStyle = BUTTON_STYLES.includes(theme.buttonStyle)
+  root.dataset.edgeStyle = BUTTON_STYLES.includes(theme.buttonStyle)
     ? theme.buttonStyle
     : 'default';
+  root.dataset.btnStyle = root.dataset.edgeStyle;
   root.dataset.btnShadow = SHADOW_OPTIONS.includes(theme.buttonShadow)
     ? theme.buttonShadow
     : 'none';

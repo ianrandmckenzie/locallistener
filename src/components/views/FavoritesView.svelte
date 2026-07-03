@@ -27,7 +27,7 @@
       No favorites yet. Click the heart icon on any track in the Library or Playlists view.
     </div>
   {:else}
-    <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900" data-testid="favorites-list">
+    <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900 edge-surface" data-testid="favorites-list">
       {#each favoriteTracks as track, i (track.id)}
         <li>
           <div class="flex items-center gap-2 px-3 py-2.5 sm:px-4">

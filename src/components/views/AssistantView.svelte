@@ -204,7 +204,7 @@
     being asked about it.
   </p>
 
-  <div class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4">
+  <div class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4 edge-surface">
     <h2 class="text-sm font-semibold">AI suggestions</h2>
     <p class="mt-1 text-xs leading-relaxed text-zinc-500">
       Suggestions can come from a locally hosted Ollama server or your own
@@ -270,7 +270,7 @@
       <p>Every track has full metadata. Nice library!</p>
     </div>
   {:else}
-    <div class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4" data-testid="bulk-panel">
+    <div class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4 edge-surface" data-testid="bulk-panel">
       <h2 class="text-sm font-semibold">Bulk edit selected tracks</h2>
       <p class="mt-1 text-xs leading-relaxed text-zinc-500">
         Handy for a freshly uploaded album with vague titles like "Track 1",
@@ -334,7 +334,7 @@
     <ul class="space-y-3" data-testid="assistant-track-list">
       {#each $incompleteTracks as track (track.id)}
         {@const d = draftFor(track)}
-        <li class="rounded-2xl border border-surface-700 bg-surface-900 p-4">
+        <li class="rounded-2xl border border-surface-700 bg-surface-900 p-4 edge-surface">
           <div class="flex items-start gap-3">
             <input
               type="checkbox"

@@ -143,7 +143,7 @@
         No playlists yet — create one above.
       </div>
     {:else}
-      <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900" data-testid="playlist-list">
+      <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900 edge-surface" data-testid="playlist-list">
         {#each $playlists as pl (pl.id)}
           <li class="flex items-center gap-2 px-3 py-2 sm:px-4">
             {#if renamingId === pl.id}
@@ -286,7 +286,7 @@
         This playlist is empty.
       </div>
     {:else}
-      <ul class="mb-4 divide-y divide-surface-800 rounded-xl bg-surface-900" data-testid="playlist-tracks">
+      <ul class="mb-4 divide-y divide-surface-800 rounded-xl bg-surface-900 edge-surface" data-testid="playlist-tracks">
         {#each playlistTracks as track, i (track.id)}
           <li class="flex items-center gap-1.5 px-2 py-1.5 sm:px-3">
             {#if selectMode}
@@ -374,7 +374,7 @@
           Every library track is already in this playlist.
         </p>
       {:else}
-        <ul class="mt-3 divide-y divide-surface-800 rounded-xl bg-surface-900">
+        <ul class="mt-3 divide-y divide-surface-800 rounded-xl bg-surface-900 edge-surface">
           {#each addableTracks as track (track.id)}
             <li class="flex items-center gap-2 px-3 py-1.5">
               <div class="min-w-0 flex-1 py-1">

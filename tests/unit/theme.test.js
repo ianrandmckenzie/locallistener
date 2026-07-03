@@ -142,6 +142,7 @@ describe('applyTheme', () => {
   it('applies button style and shadows via data attributes and variables', () => {
     const root = document.createElement('div');
     applyTheme({ ...DEFAULT_THEME, buttonStyle: 'pill', buttonShadow: 'brutal', headingShadow: 'shadow' }, root);
+    expect(root.dataset.edgeStyle).toBe('pill');
     expect(root.dataset.btnStyle).toBe('pill');
     expect(root.dataset.btnShadow).toBe('brutal');
     expect(root.style.getPropertyValue('--btn-shadow')).toContain('3px 3px 0');

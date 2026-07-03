@@ -42,7 +42,7 @@
   aria-label="Bulk edit tracks"
   onclick={(e) => e.currentTarget === e.target && onclose()}
 >
-  <div class="w-full max-w-lg rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl">
+  <div class="w-full max-w-lg rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl edge-surface">
     <div class="flex items-start justify-between gap-3">
       <div>
         <h3 class="text-base font-semibold">Bulk edit tracks</h3>

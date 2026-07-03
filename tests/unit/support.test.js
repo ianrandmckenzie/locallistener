@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupPendingSupport } from '../../src/lib/utils/support.js';
+import { groupPendingPodcastSupport, groupPendingSupport } from '../../src/lib/utils/support.js';
 import { donationSearchQuery, donationSearchUrl, purchaseSearchQuery, purchaseSearchUrl } from '../../src/lib/utils/supportSearch.js';
 
 describe('groupPendingSupport', () => {
@@ -7,6 +7,7 @@ describe('groupPendingSupport', () => {
     const grouped = groupPendingSupport([
       { id: 1, artist: 'A', title: 'Song 1', album: 'Album 1', paid: false, supportLink: 'https://a.example' },
       { id: 2, artist: 'A', title: 'Song 2', album: 'Album 2', paid: false, supportLink: '' },
+      { id: 2.5, artist: 'Podcast Host', title: 'Episode 1', album: 'Show', paid: false, podcastFeedUrl: 'https://pod.example/feed.xml' },
       { id: 3, artist: 'B', title: 'Song 3', album: 'Album 3', paid: true, supportLink: 'https://b.example' },
       { id: 4, artist: '', title: 'Song 4', album: '', paid: false, supportLink: '' },
     ]);
@@ -15,6 +16,20 @@ describe('groupPendingSupport', () => {
     expect(grouped[0].songs.map((song) => song.title)).toEqual(['Song 1', 'Song 2']);
     expect(grouped[0].supportLink).toBe('https://a.example');
     expect(grouped[1].songs[0].title).toBe('Song 4');
+  });
+
+  it('groups unpaid podcast episodes into one card per podcast', () => {
+    const grouped = groupPendingPodcastSupport([
+      { id: 1, title: 'Ep B', artist: 'Host', album: 'Show', paid: false, podcastFeedUrl: 'https://pod.example/feed.xml' },
+      { id: 2, title: 'Ep A', artist: 'Host', album: 'Show', paid: false, podcastFeedUrl: 'https://pod.example/feed.xml' },
+      { id: 3, title: 'Other', artist: 'Host', album: 'Other Show', paid: true, podcastFeedUrl: 'https://other.example/feed.xml' },
+    ]);
+
+    expect(grouped).toHaveLength(1);
+    expect(grouped[0].title).toBe('Show');
+    expect(grouped[0].pendingEpisodeCount).toBe(2);
+    expect(grouped[0].pendingEpisodes.map((episode) => episode.title)).toEqual(['Ep A', 'Ep B']);
+    expect(grouped[0].supportSearchUrl).toContain('duckduckgo.com');
   });
 });
 

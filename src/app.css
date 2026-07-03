@@ -38,15 +38,18 @@ h3 {
   text-transform: var(--heading-case, none);
 }
 
-/* Button shape override (Settings → Appearance → Button style). The
-   attribute selector out-specifies the per-button rounded-* utilities. */
-[data-btn-style='sharp'] button {
+/* Edge shape override (Settings → Appearance → Edge style). The attribute
+   selector out-specifies the per-element rounded-* utilities. */
+[data-edge-style='sharp'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface),
+[data-btn-style='sharp'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface) {
   border-radius: 0;
 }
-[data-btn-style='pill'] button {
+[data-edge-style='pill'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface),
+[data-btn-style='pill'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface) {
   border-radius: 9999px;
 }
-[data-btn-style='rounded'] button {
+[data-edge-style='rounded'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface),
+[data-btn-style='rounded'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface) {
   border-radius: 0.5rem;
 }
 

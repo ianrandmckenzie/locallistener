@@ -76,7 +76,7 @@
     heavy: 'Heavy shadow',
     brutal: 'Neo-brutalist',
   };
-  const buttonStyleLabels = {
+  const edgeStyleLabels = {
     default: 'Mixed (default)',
     sharp: 'Sharp',
     pill: 'Pills & circles',
@@ -221,7 +221,7 @@
 
     <div class="grid gap-4 sm:grid-cols-2">
       {@render selectRow('Icon type', 'iconSet', ICON_SETS, null)}
-      {@render selectRow('Button style', 'buttonStyle', BUTTON_STYLES, buttonStyleLabels)}
+      {@render selectRow('Edge style', 'buttonStyle', BUTTON_STYLES, edgeStyleLabels)}
       {@render fontRow('Heading font', 'headingFont')}
       {@render fontRow('Body font', 'bodyFont')}
       {@render selectRow('Heading shadow', 'headingShadow', SHADOW_OPTIONS, shadowLabels)}
@@ -300,7 +300,7 @@
       {/if}
 
       {#if importPreview}
-        <div class="mt-3 rounded-lg border border-surface-600 bg-surface-900 p-2.5" data-testid="import-preview">
+        <div class="mt-3 rounded-lg border border-surface-600 bg-surface-900 p-2.5 edge-surface" data-testid="import-preview">
           {#if importPreview.preview}
             <img src={importPreview.preview} alt="Theme preview" class="w-full rounded-md" />
           {/if}

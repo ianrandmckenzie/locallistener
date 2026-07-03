@@ -74,7 +74,7 @@
     </button>
   {/each}
 
-  <!-- Blur mode + dark/light + Settings pinned to the bottom of the sidebar -->
+  <!-- Blur mode + dark/light pinned to the bottom of the sidebar -->
   <div class="mt-auto border-t border-surface-800 pt-3">
     <button
       class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-400 transition-colors hover:bg-surface-800 hover:text-zinc-200"
@@ -105,16 +105,5 @@
       Support artists
     </button>
 
-    <button
-      class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors
-        {$activeView === 'settings'
-        ? 'bg-surface-700 text-zinc-100'
-        : 'text-zinc-400 hover:bg-surface-800 hover:text-zinc-200'}"
-      onclick={() => navigate('settings')}
-      data-testid="nav-settings"
-    >
-      <Icon name="settings" size={18} />
-      Settings
-    </button>
   </div>
 </nav>

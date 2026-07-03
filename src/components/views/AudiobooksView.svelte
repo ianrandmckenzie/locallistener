@@ -136,7 +136,7 @@
   </div>
 
   {#if selectedCount > 0}
-    <div class="sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur">
+    <div class="sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur edge-surface">
       <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-2 text-sm text-zinc-300">
           <input type="checkbox" class="h-4 w-4 accent-[var(--color-accent-500)]" checked={allSelected} onclick={toggleAllSelected} />
@@ -161,7 +161,7 @@
       No audiobooks yet. Import files in Music, then mark them as audiobooks in the track editor.
     </div>
   {:else}
-    <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900" data-testid="audiobook-list">
+    <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900 edge-surface" data-testid="audiobook-list">
       {#each audiobookTracks as track (track.id)}
         <li class="flex items-center gap-2 px-3 py-2.5 sm:px-4">
           {#if selectedCount > 0}
@@ -211,7 +211,7 @@
 
   {#if addDialogOpen}
     <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Add audiobook" tabindex="0" onclick={(e) => e.currentTarget === e.target && closeAddDialog()} onkeydown={(e) => e.key === 'Escape' && closeAddDialog()}>
-      <div class="w-full max-w-xl rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl">
+      <div class="w-full max-w-xl rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl edge-surface">
         <div class="flex items-start justify-between gap-3">
           <div>
             <h3 class="text-base font-semibold">Add Audiobook</h3>
