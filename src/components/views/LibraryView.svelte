@@ -6,17 +6,27 @@
     currentTime,
     playFromContext,
     seek,
+    enqueueToQueue,
   } from '../../lib/stores/audio.js';
   import { formatTime, currentMixEntry } from '../../lib/utils/time.js';
   import { formatListenDuration, aggregateByField } from '../../lib/utils/stats.js';
   import { statsEnabled, blurTrackMeta, blurMode } from '../../lib/stores/settings.js';
   import { isBlurred } from '../../lib/privacy.js';
   import { imageFileToWebP } from '../../lib/utils/image.js';
+  import { importFile } from '../../lib/stores/library.js';
+  import { AUDIO_ACCEPT, isAudioFile } from '../../lib/utils/audioTypes.js';
+  import { isMusicTrack } from '../../lib/utils/libraryKinds.js';
   import TrackEditor from '../TrackEditor.svelte';
   import BulkTrackEditor from '../BulkTrackEditor.svelte';
   import BulkAddToPlaylistModal from '../BulkAddToPlaylistModal.svelte';
   import Icon from '../Icon.svelte';
   import Artwork from '../Artwork.svelte';
+
+  let showAddMusic = $state(false);
+  let uploadDragging = $state(false);
+  let uploadBusy = $state(false);
+  let uploadResults = $state([]);
+  let uploadInput = $state(null);
 
   let editingTrack = $state(null);
   let expandedMixId = $state(null);
@@ -29,14 +39,15 @@
   let bulkPlaylistOpen = $state(false);
   let bulkArtworkInput = $state(null);
 
-  let topArtists = $derived(aggregateByField($tracks, 'artist').slice(0, 8));
-  let topAlbums = $derived(aggregateByField($tracks, 'album').slice(0, 8));
-  let selectedTracks = $derived($tracks.filter((track) => selectedIds.has(track.id)));
+  let musicTracks = $derived($tracks.filter(isMusicTrack));
+  let topArtists = $derived(aggregateByField(musicTracks, 'artist').slice(0, 8));
+  let topAlbums = $derived(aggregateByField(musicTracks, 'album').slice(0, 8));
+  let selectedTracks = $derived(musicTracks.filter((track) => selectedIds.has(track.id)));
   let selectedCount = $derived(selectedIds.size);
-  let allSelected = $derived($tracks.length > 0 && selectedIds.size === $tracks.length);
+  let allSelected = $derived(musicTracks.length > 0 && selectedIds.size === musicTracks.length);
 
   function play(index) {
-    playFromContext($tracks.map((t) => t.id), index);
+    playFromContext(musicTracks.map((t) => t.id), index);
   }
 
   function toggleSelectMode() {
@@ -56,7 +67,7 @@
   }
 
   function toggleAllSelected() {
-    selectedIds = allSelected ? new Set() : new Set($tracks.map((track) => track.id));
+    selectedIds = allSelected ? new Set() : new Set(musicTracks.map((track) => track.id));
   }
 
   function clearSelection() {
@@ -104,17 +115,104 @@
   function toggleBlur(track) {
     saveTrack({ ...track, blurred: !track.blurred });
   }
+
+  async function handleMusicFiles(fileList) {
+    const files = [...fileList];
+    if (files.length === 0) return;
+    uploadBusy = true;
+    const outcome = [];
+    for (const file of files) {
+      if (!isAudioFile(file)) {
+        outcome.push({ name: file.name, ok: false, message: 'Not a supported audio file' });
+        continue;
+      }
+      try {
+        await importFile(file);
+        outcome.push({ name: file.name, ok: true, message: 'Added to Music' });
+      } catch (err) {
+        outcome.push({ name: file.name, ok: false, message: `Import failed: ${err.message}` });
+      }
+    }
+    uploadResults = outcome;
+    uploadBusy = false;
+  }
+
+  function onMusicDrop(e) {
+    e.preventDefault();
+    uploadDragging = false;
+    handleMusicFiles(e.dataTransfer.files);
+  }
+
+  function onMusicDragOver(e) {
+    e.preventDefault();
+    uploadDragging = true;
+  }
 </script>
 
 <section class="p-4 sm:p-6" data-testid="library-view">
   <div class="mb-4 flex items-center justify-between gap-3">
-    <h1 class="text-xl font-bold">Library</h1>
+    <div class="flex min-w-0 items-center gap-3">
+      <h1 class="text-xl font-bold">Music</h1>
+      <button class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800" onclick={() => (showAddMusic = !showAddMusic)} data-testid="add-music-toggle">{showAddMusic ? 'Hide Add Music' : 'Add Music'}</button>
+    </div>
     <button
       class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800"
       onclick={toggleSelectMode}
       data-testid="library-select"
     >{selectMode ? 'Done' : 'Select'}</button>
   </div>
+
+  {#if showAddMusic}
+    <div class="mb-4">
+      <div
+        class="grid min-h-52 place-items-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors
+          {uploadDragging ? 'border-accent-400 bg-accent-500/10' : 'border-surface-600 bg-surface-900'}"
+        role="button"
+        tabindex="0"
+        aria-label="Drop audio files here or press Enter to browse"
+        ondrop={onMusicDrop}
+        ondragover={onMusicDragOver}
+        ondragleave={() => (uploadDragging = false)}
+        onclick={() => uploadInput.click()}
+        onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && uploadInput.click()}
+        data-testid="dropzone"
+      >
+        <div>
+          <Icon name="headphones" size={40} class="mx-auto opacity-80" />
+          <p class="mt-3 font-medium">{uploadBusy ? 'Importing…' : 'Drag & drop audio files here'}</p>
+          <p class="mt-1 text-sm text-zinc-500">or tap to browse files</p>
+          <p class="mt-1 text-xs text-zinc-600">MP3, WAV, OGG, FLAC, M4A/AAC, Opus, WebM</p>
+        </div>
+      </div>
+
+      <input
+        type="file"
+        accept={AUDIO_ACCEPT}
+        multiple
+        class="hidden"
+        bind:this={uploadInput}
+        onchange={(e) => {
+          handleMusicFiles(e.currentTarget.files);
+          e.currentTarget.value = '';
+        }}
+        data-testid="file-input"
+      />
+
+      {#if uploadResults.length > 0}
+        <ul class="mt-4 space-y-1.5" data-testid="upload-results">
+          {#each uploadResults as r (r.name)}
+            <li class="flex items-center justify-between rounded-lg px-3 py-2 text-sm {r.ok ? 'bg-surface-800 text-zinc-200' : 'bg-red-950/50 text-red-300'}">
+              <span class="flex min-w-0 items-center gap-1.5 truncate">
+                <Icon name={r.ok ? 'success' : 'warning'} size={14} />
+                {r.name}
+              </span>
+              <span class="ml-3 shrink-0 text-xs text-zinc-500">{r.message}</span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+  {/if}
 
   {#if selectMode}
     <div class="sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur">
@@ -134,6 +232,9 @@
           <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => (bulkEditOpen = true)} title="Edit selected" aria-label="Edit selected">
             <Icon name="edit" size={16} />
           </button>
+          <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => selectedTracks.forEach((track) => enqueueToQueue(track.id))} title="Add selected to queue" aria-label="Add selected to queue">
+            <Icon name="add" size={16} />
+          </button>
           <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={openBulkArtworkPicker} title="Set thumbnail image" aria-label="Set thumbnail image">
             <Icon name="image" size={16} />
           </button>
@@ -142,13 +243,13 @@
     </div>
   {/if}
 
-  {#if $tracks.length === 0}
+  {#if musicTracks.length === 0}
     <div class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400">
-      No tracks yet. Head to <strong>Upload</strong> to add audio files.
+      No music yet. Use <strong>Add Music</strong> to add audio files.
     </div>
   {:else}
     <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900" data-testid="track-list">
-      {#each $tracks as track, i (track.id)}
+      {#each musicTracks as track, i (track.id)}
         <li>
           <div class="flex items-center gap-2 px-3 py-2.5 sm:px-4">
             {#if selectMode}
@@ -223,6 +324,13 @@
                 aria-label="Add {track.title} to playlist"
                 data-testid="add-to-playlist-{track.id}"
               ><Icon name="add" size={16} /></button>
+              <button
+                class="grid h-10 w-10 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
+                onclick={() => enqueueToQueue(track.id)}
+                title="Add to queue"
+                aria-label="Add {track.title} to queue"
+                data-testid="queue-track-{track.id}"
+              ><Icon name="album-circle-plus" size={16} /></button>
               <button
                 class="grid h-10 w-10 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
                 onclick={() => (editingTrack = track)}

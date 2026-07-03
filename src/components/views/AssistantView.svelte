@@ -1,5 +1,6 @@
 <script>
   import { saveTrack } from '../../lib/stores/library.js';
+  import { enqueueToQueue } from '../../lib/stores/audio.js';
   import {
     aiProvider,
     ollamaUrl,
@@ -409,6 +410,11 @@
                   onclick={() => apply(track)}
                   data-testid="assistant-save-{track.id}"
                 >Save</button>
+                <button
+                  class="rounded-lg border border-surface-600 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-surface-800"
+                  onclick={() => enqueueToQueue(track.id)}
+                  data-testid="assistant-queue-{track.id}"
+                ><Icon name="album-circle-plus" size={14} /> Add to queue</button>
                 <button
                   class="rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-surface-700"
                   onclick={() => markComplete(track)}

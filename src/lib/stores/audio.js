@@ -272,8 +272,15 @@ export async function togglePlay() {
 export function seek(seconds) {
   const el = ensureAudio();
   if (!el) return;
-  el.currentTime = seconds;
-  currentTime.set(seconds);
+  const clamped = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+  el.currentTime = Number.isFinite(el.duration) && el.duration > 0 ? Math.min(clamped, el.duration) : clamped;
+  currentTime.set(el.currentTime);
+}
+
+export function skipBy(deltaSeconds) {
+  const el = ensureAudio();
+  if (!el) return;
+  seek(el.currentTime + deltaSeconds);
 }
 
 export async function next() {
@@ -366,6 +373,56 @@ export function cycleRepeat() {
   persistState();
 }
 
+function syncQueueIndex(nextQueue) {
+  const currentId = get(currentTrack)?.id ?? null;
+  if (currentId != null) {
+    queueIndex.set(nextQueue.indexOf(currentId));
+    return;
+  }
+  const previousIndex = get(queueIndex);
+  if (nextQueue.length === 0) {
+    queueIndex.set(-1);
+  } else if (previousIndex < 0) {
+    queueIndex.set(-1);
+  } else {
+    queueIndex.set(Math.min(previousIndex, nextQueue.length - 1));
+  }
+}
+
+export function setQueueOrder(trackIds) {
+  const nextQueue = [...trackIds];
+  queue.set(nextQueue);
+  syncQueueIndex(nextQueue);
+  persistState();
+}
+
+export function enqueueToQueue(trackId) {
+  const q = get(queue);
+  if (q.includes(trackId)) return false;
+  const nextQueue = [...q, trackId];
+  queue.set(nextQueue);
+  syncQueueIndex(nextQueue);
+  persistState();
+  return true;
+}
+
+export function moveQueueItem(fromIndex, toIndex) {
+  const q = [...get(queue)];
+  if (
+    fromIndex < 0 ||
+    fromIndex >= q.length ||
+    toIndex < 0 ||
+    toIndex >= q.length ||
+    fromIndex === toIndex
+  ) {
+    return false;
+  }
+  const [item] = q.splice(fromIndex, 1);
+  q.splice(toIndex, 0, item);
+  setQueueOrder(q);
+  return true;
+}
+
 /**
  * Called when a track is deleted from the library: drop it from the queue
  * and clear it from the player if it was loaded.
@@ -377,9 +434,7 @@ export function removeFromQueue(trackId) {
   if (idx >= 0) {
     const newQueue = q.filter((id) => id !== trackId);
     queue.set(newQueue);
-    const ci = get(queueIndex);
-    if (idx < ci) queueIndex.set(ci - 1);
-    else if (idx === ci) queueIndex.set(Math.min(ci, newQueue.length - 1));
+    syncQueueIndex(newQueue);
   }
   if (get(currentTrack)?.id === trackId) {
     if (audio) {

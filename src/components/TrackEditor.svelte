@@ -17,6 +17,7 @@
   let artwork = $state(track.artwork ?? null);
   let paid = $state(!!track.paid);
   let supportLink = $state(track.supportLink ?? '');
+  let libraryKind = $state(track.libraryKind === 'audiobook');
   let applyArtToAlbum = $state(false);
   let suggesting = $state(false);
   let suggestError = $state('');
@@ -164,6 +165,7 @@
       artwork,
       paid,
       supportLink: supportLink.trim(),
+      libraryKind: libraryKind ? 'audiobook' : '',
       type: isMix ? 'mix' : 'single',
       timestamps,
     });
@@ -240,6 +242,19 @@
           bind:value={album}
           data-testid="edit-album"
         />
+      </label>
+
+      <label class="flex items-start gap-3 rounded-xl border border-surface-600 bg-surface-900/60 px-3 py-2.5">
+        <input
+          type="checkbox"
+          class="mt-0.5 h-5 w-5 accent-[var(--color-accent-500)]"
+          bind:checked={libraryKind}
+          data-testid="track-audiobook"
+        />
+        <span class="text-sm leading-relaxed">
+          This is an <strong>Audiobook</strong>
+          <span class="mt-0.5 block text-xs text-zinc-500">Keep narrated tracks out of Music and show them in the Audiobooks view.</span>
+        </span>
       </label>
 
       <!-- Artwork -->

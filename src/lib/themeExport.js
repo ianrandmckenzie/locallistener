@@ -87,7 +87,7 @@ export function renderThemePreviewDataUrl(theme, { width = 480, height = 280 } =
   ctx.textBaseline = 'top';
   ctx.fillStyle = c.textBody;
   ctx.font = `bold 22px ${headingFont}sans-serif`;
-  ctx.fillText(applyCase('LocalPlayer', t.headingCase), sidebarW + 24, 22);
+  ctx.fillText(applyCase('LocalListener', t.headingCase), sidebarW + 24, 22);
 
   ctx.fillStyle = c.zinc500;
   ctx.font = `13px ${bodyFont}sans-serif`;
@@ -167,7 +167,7 @@ export async function readThemeFile(file) {
     throw new Error('Not a valid theme file (bad JSON).');
   }
   if (data?.format !== THEME_FILE_FORMAT || typeof data.theme !== 'object' || !data.theme) {
-    throw new Error('Not a LocalPlayer theme file.');
+    throw new Error('Not a LocalListener theme file.');
   }
   return {
     theme: { ...structuredClone(DEFAULT_THEME), ...data.theme, preset: 'custom' },

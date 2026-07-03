@@ -136,13 +136,13 @@ describe('export/import round trip', () => {
 describe('import validation', () => {
   it('rejects files without the magic header', async () => {
     const junk = new Blob(['definitely not an export file, but long enough']);
-    await expect(importLibrary(junk)).rejects.toThrow('Not a LocalPlayer export');
+    await expect(importLibrary(junk)).rejects.toThrow('Not a LocalListener export');
     expect(await getAllTracks()).toHaveLength(0);
   });
 
   it('rejects files that are too small to contain a header', async () => {
     await expect(importLibrary(new Blob(['x']))).rejects.toThrow(
-      'Not a LocalPlayer export'
+      'Not a LocalListener export'
     );
   });
 

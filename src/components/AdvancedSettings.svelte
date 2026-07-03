@@ -72,7 +72,7 @@
       <h3 class="text-sm font-semibold">Third-party backend</h3>
       <p class="mt-1 text-xs leading-relaxed text-zinc-500">
         Host your library from your own server instead of this device.
-        Point LocalPlayer at any backend that implements the API below —
+        Point LocalListener at any backend that implements the API below —
         or run the ready-made Rust server in <code>src-backend/</code>
         (<code>cargo run</code>, listens on port 8090 by default).
       </p>
@@ -153,9 +153,7 @@
           </p>
           <p>
             A <strong>track</strong> object:
-            <code>
-              {'{ id, title, artist, album, duration, type: "single"|"mix", timestamps: [{ songName, artist, timeInSeconds }], favorite, paid, supportLink, blurred, metadataComplete, playCount, listenSeconds, hasAudio, hasArtwork }'}
-            </code>
+            <code>{'{ id, title, artist, album, duration, type: "single"|"mix", timestamps: [{ songName, artist, timeInSeconds }], favorite, paid, supportLink, blurred, libraryKind, metadataComplete, playCount, listenSeconds, hasAudio, hasArtwork }'}</code>
             — <code>hasAudio</code>/<code>hasArtwork</code> are server-computed.
             A <strong>playlist</strong>:
             <code>{'{ id, name, trackIds: [], blurred, hasArtwork }'}</code>.

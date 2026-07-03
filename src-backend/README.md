@@ -1,6 +1,6 @@
-# LocalPlayer backend
+# LocalListener backend
 
-An off-the-shelf remote backend for LocalPlayer. Point the app at it under
+An off-the-shelf remote backend for LocalListener. Point the app at it under
 **Settings → Advanced → Third-party backend** and your tracks and playlists
 live on this server instead of the device.
 

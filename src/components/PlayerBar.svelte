@@ -18,6 +18,7 @@
     toggleMute,
     cycleShuffle,
     cycleRepeat,
+    skipBy,
   } from '../lib/stores/audio.js';
   import { formatTime } from '../lib/utils/time.js';
   import { blurNowPlaying, blurMode } from '../lib/stores/settings.js';
@@ -43,6 +44,13 @@
     $currentTrack?.type === 'mix' && Array.isArray($currentTrack.timestamps) && $currentTrack.timestamps.length > 0
       ? $currentMixSong ?? $currentTrack.timestamps[0]
       : null
+  );
+  let podcastLike = $derived(
+    !!$currentTrack && (
+      $currentTrack.source?.kind === 'podcast-episode' ||
+      !!$currentTrack.podcastFeedUrl ||
+      $currentTrack.libraryKind === 'audiobook'
+    )
   );
 
   function onSeekInput(e) {
@@ -114,6 +122,15 @@
 
     <!-- Transport controls -->
     <div class="flex items-center gap-1 sm:gap-2">
+      {#if podcastLike}
+        <button
+          class="grid h-11 w-11 place-items-center rounded-full text-lg text-zinc-200 transition-colors hover:bg-surface-700"
+          onclick={() => skipBy(-10)}
+          aria-label="Back 10 seconds"
+          data-testid="skip-back-10-btn"
+        ><Icon name="arrow-rotate-left-10" size={20} /></button>
+      {/if}
+
       <button
         class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$shuffleMode !== 'off' ? 'text-accent-400' : 'text-zinc-400'}"
         onclick={cycleShuffle}
@@ -149,6 +166,15 @@
         aria-label="Next track"
         data-testid="next-btn"
       ><Icon name="next" size={20} /></button>
+
+      {#if podcastLike}
+        <button
+          class="grid h-11 w-11 place-items-center rounded-full text-lg text-zinc-200 transition-colors hover:bg-surface-700"
+          onclick={() => skipBy(10)}
+          aria-label="Forward 10 seconds"
+          data-testid="skip-forward-10-btn"
+        ><Icon name="arrow-rotate-right-10" size={20} /></button>
+      {/if}
 
       <button
         class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$repeatMode !== 'off' ? 'text-accent-400' : 'text-zinc-400'}"

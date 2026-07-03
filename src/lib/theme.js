@@ -183,7 +183,7 @@ export const DEFAULT_THEME = {
 export const PRESETS = [
   {
     id: 'default',
-    label: 'LocalPlayer',
+    label: 'LocalListener',
     theme: { ...DEFAULT_THEME },
   },
   {

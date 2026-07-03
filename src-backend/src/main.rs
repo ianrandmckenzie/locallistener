@@ -1,4 +1,4 @@
-//! LocalPlayer remote backend.
+//! LocalListener remote backend.
 //!
 //! Implements the API documented in the app under
 //! Settings → Advanced → API docs: JSON CRUD for tracks and playlists plus
@@ -123,7 +123,7 @@ async fn main() {
         .with_state(state);
 
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
-    println!("LocalPlayer backend v{VERSION} listening on http://{addr}");
+    println!("LocalListener backend v{VERSION} listening on http://{addr}");
     let listener = tokio::net::TcpListener::bind(addr).await.expect("bind");
     axum::serve(listener, app).await.expect("serve");
 }

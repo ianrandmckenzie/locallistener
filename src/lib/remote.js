@@ -2,7 +2,7 @@ import { get } from 'svelte/store';
 import { remote } from './stores/settings.js';
 
 /**
- * Client for a third-party LocalPlayer backend (Advanced settings).
+ * Client for a third-party LocalListener backend (Advanced settings).
  *
  * The API contract is documented in Settings → Advanced → API docs and
  * implemented off-the-shelf by the Rust server in src-backend/. All object
@@ -89,6 +89,18 @@ const TRACK_FIELDS = [
   'metadataComplete',
   'playCount',
   'listenSeconds',
+  'libraryKind',
+  'source',
+  'podcastFeedUrl',
+  'podcastTitle',
+  'podcastDescription',
+  'podcastArtwork',
+  'podcastEpisodeUrl',
+  'podcastEpisodeGuid',
+  'podcastPublishedAt',
+  'podcastDownloaded',
+  'podcastAutoDownload',
+  'podcastLocalKey',
 ];
 const PLAYLIST_FIELDS = ['name', 'trackIds', 'blurred'];
 
@@ -108,7 +120,7 @@ async function hydrateArtwork(entity, path) {
 }
 
 function toAppTrack(t) {
-  return { ...t, source: { kind: 'remote' } };
+  return { ...t, source: t.source ?? { kind: 'remote' } };
 }
 
 /* -------------------------------- tracks -------------------------------- */
@@ -143,6 +155,13 @@ export async function addTrack(track) {
 
 export async function updateTrack(track) {
   await request(`/tracks/${track.id}`, { method: 'PUT', body: pick(track, TRACK_FIELDS) });
+  if (track.fileBlob) {
+    const blob =
+      track.fileBlob instanceof Blob
+        ? track.fileBlob
+        : new Blob([track.fileBlob], { type: 'audio/mpeg' });
+    await request(`/tracks/${track.id}/audio`, { method: 'PUT', body: blob });
+  }
   if (track.artwork instanceof Blob) {
     await request(`/tracks/${track.id}/artwork`, { method: 'PUT', body: track.artwork });
   } else if (track.artwork === null && track.hasArtwork) {

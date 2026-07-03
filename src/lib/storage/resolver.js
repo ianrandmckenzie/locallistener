@@ -80,6 +80,20 @@ export async function resolveTrackBlob(track) {
       return folderBlob(source);
     case 'tauri':
       return tauriBlob(source);
+    case 'podcast-episode': {
+      if (track.fileBlob instanceof Blob || track.fileBlob) return idbBlob(track);
+      const audioUrl = source.url || track.podcastEpisodeUrl;
+      if (!audioUrl) {
+        throw new Error('This podcast episode does not have an audio URL.');
+      }
+      const res = await fetch(audioUrl);
+      if (!res.ok) {
+        throw new Error(`Could not fetch podcast episode audio (${res.status}).`);
+      }
+      const bytes = await res.arrayBuffer();
+      const mime = res.headers.get('content-type') || 'audio/mpeg';
+      return new Blob([bytes], { type: mime });
+    }
     case 'remote': {
       const { fetchAudioBlob } = await import('../remote.js');
       return fetchAudioBlob(track);
@@ -101,6 +115,11 @@ export async function resolveTrackSrc(track) {
   if (source.kind === 'tauri') {
     const { convertFileSrc } = await import('@tauri-apps/api/core');
     return { url: convertFileSrc(source.path), transient: false };
+  }
+  if (source.kind === 'podcast-episode' && !(track.fileBlob instanceof Blob || track.fileBlob)) {
+    const audioUrl = source.url || track.podcastEpisodeUrl;
+    if (!audioUrl) throw new Error('This podcast episode does not have an audio URL.');
+    return { url: audioUrl, transient: false };
   }
   const blob = await resolveTrackBlob(track);
   return { url: URL.createObjectURL(blob), transient: true };

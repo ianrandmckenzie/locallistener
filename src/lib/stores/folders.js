@@ -3,6 +3,7 @@ import * as db from '../db.js';
 import { tracks, refreshTracks, removeTrack } from './library.js';
 import { probeDurationFromBlob, probeDurationFromUrl } from '../storage/probe.js';
 import { isAudioFileName } from '../utils/audioTypes.js';
+import { readAudioMetadata } from '../utils/audioMetadata.js';
 
 /** All linked folders (File System Access handles or Tauri paths). */
 export const folders = writable([]);
@@ -35,12 +36,12 @@ export async function collectAudioFiles(dirHandle, prefix = '') {
 async function addLinkedTracks(entries, folderId, makeSource, probe) {
   let added = 0;
   for (const entry of entries) {
-    const duration = await probe(entry);
+    const metadata = await readAudioMetadata(entry.file);
     await db.addTrack({
-      title: titleFromPath(entry.path),
-      artist: '',
-      album: '',
-      duration,
+      title: metadata.title || titleFromPath(entry.path),
+      artist: metadata.artist,
+      album: metadata.album,
+      duration: metadata.duration || (await probe(entry)),
       fileBlob: null,
       type: 'single',
       timestamps: [],

@@ -45,14 +45,14 @@ function enumOr(value, options, fallback) {
 }
 
 /**
- * Asks the configured AI provider to design a full LocalPlayer theme from a
+ * Asks the configured AI provider to design a full LocalListener theme from a
  * free-text description (e.g. "cyberpunk neon nightclub"). The result is
  * always a complete, valid theme object — unrecognized values fall back to
  * the corresponding default rather than producing a broken theme.
  */
 export async function aiGenerateTheme(description) {
   const prompt =
-    'You are a UI theme designer for a local music player app called LocalPlayer. Design a complete theme matching the description below, choosing only from the enumerated options in the schema — pick the closest Tailwind CSS color family rather than inventing new color names. Make bold, cohesive choices that clearly express the description; use background patterns and shadows sparingly, only when they suit the vibe. Font names must be real, commonly available font families, or an empty string for the system default.\n\n' +
+    'You are a UI theme designer for a local music player app called LocalListener. Design a complete theme matching the description below, choosing only from the enumerated options in the schema — pick the closest Tailwind CSS color family rather than inventing new color names. Make bold, cohesive choices that clearly express the description; use background patterns and shadows sparingly, only when they suit the vibe. Font names must be real, commonly available font families, or an empty string for the system default.\n\n' +
     `Description: ${description}`;
 
   const r = await aiComplete(prompt, THEME_SCHEMA, { maxTokens: 1024 });

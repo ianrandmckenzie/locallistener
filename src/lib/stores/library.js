@@ -3,6 +3,7 @@ import * as db from '../data.js';
 import { removeFromQueue } from './audio.js';
 import { probeDurationFromBlob } from '../storage/probe.js';
 import { onStatsUpdate } from './playbackStats.js';
+import { readAudioMetadata } from '../utils/audioMetadata.js';
 
 /** All tracks in the library, kept in sync with IndexedDB. */
 export const tracks = writable([]);
@@ -16,22 +17,29 @@ export async function refreshTracks() {
   tracks.set(await db.getAllTracks());
 }
 
+export async function addTrackRecord(track) {
+  const id = await db.addTrack(track);
+  await refreshTracks();
+  return id;
+}
+
 /**
  * Reads an MP3 File, measures its duration via a temporary object URL,
  * and stores it as a Blob in IndexedDB.
  * @returns {Promise<number>} the new track id
  */
-export async function importFile(file) {
-  const duration = await probeDurationFromBlob(file);
+export async function importFile(file, extra = {}) {
+  const metadata = await readAudioMetadata(file);
   const id = await db.addTrack({
-    title: file.name.replace(/\.[^.]+$/, ''),
-    artist: '',
-    album: '',
-    duration,
+    title: extra.title ?? metadata.title,
+    artist: extra.artist ?? metadata.artist,
+    album: extra.album ?? metadata.album,
+    duration: extra.duration ?? metadata.duration ?? (await probeDurationFromBlob(file)),
     fileBlob: file,
-    type: 'single',
-    timestamps: [],
-    source: { kind: 'idb' },
+    type: extra.type ?? 'single',
+    timestamps: extra.timestamps ?? [],
+    source: extra.source ?? { kind: 'idb' },
+    ...extra,
   });
   await refreshTracks();
   return id;

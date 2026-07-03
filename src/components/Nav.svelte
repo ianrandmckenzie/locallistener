@@ -1,21 +1,22 @@
 <script>
   import { activeView, navigate } from '../lib/stores/ui.js';
+  import { queue } from '../lib/stores/audio.js';
   import { incompleteTracks } from '../lib/assistant.js';
   import { blurMode, theme, setSetting } from '../lib/stores/settings.js';
   import Icon from './Icon.svelte';
 
-  const baseItems = [
-    { id: 'library', label: 'Library', icon: 'library' },
+  let items = $derived([
+    { id: 'library', label: 'Music', icon: 'library' },
+    ...($queue.length > 0 ? [{ id: 'queue', label: 'Queue', icon: 'playlists' }] : []),
     { id: 'favorites', label: 'Favorites', icon: 'heart' },
     { id: 'playlists', label: 'Playlists', icon: 'playlists' },
-    { id: 'upload', label: 'Upload', icon: 'upload' },
-  ];
-
-  let items = $derived(
-    $incompleteTracks.length > 0
-      ? [...baseItems, { id: 'assistant', label: 'Assistant', icon: 'headphones', badge: $incompleteTracks.length }]
-      : baseItems
-  );
+    { id: 'podcasts', label: 'Podcasts', icon: 'podcast' },
+    { id: 'audiobooks', label: 'Audiobooks', icon: 'book' },
+    ...($incompleteTracks.length > 0
+      ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones', badge: $incompleteTracks.length }]
+      : []),
+    { id: 'settings', label: 'Settings', icon: 'settings' },
+  ]);
 
   const BLUR_MODES = ['selective', 'all', 'none'];
   const blurIcon = { selective: 'eye-low-vision', all: 'eye-closed', none: 'eye' };
@@ -54,7 +55,7 @@
   aria-label="Main"
 >
   <p class="mb-4 px-2 text-lg font-bold tracking-tight text-accent-400">
-    LocalPlayer
+    LocalListener
   </p>
   {#each items as item (item.id)}
     <button

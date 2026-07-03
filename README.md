@@ -1,4 +1,4 @@
-# LocalPlayer
+# LocalListener
 
 A local-first, offline audio player. There is no backend, no uploads, no
 accounts. It runs as a plain browser SPA and as a Tauri desktop app from the

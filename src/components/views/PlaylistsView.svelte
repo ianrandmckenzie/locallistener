@@ -11,7 +11,7 @@
     setPlaylistArtwork,
   } from '../../lib/stores/playlists.js';
   import { tracks, saveTrack } from '../../lib/stores/library.js';
-  import { playFromContext, currentTrack } from '../../lib/stores/audio.js';
+  import { playFromContext, currentTrack, enqueueToQueue } from '../../lib/stores/audio.js';
   import { openPlaylistId } from '../../lib/stores/ui.js';
   import { formatTime } from '../../lib/utils/time.js';
   import { formatListenDuration, totalStats } from '../../lib/utils/stats.js';
@@ -262,6 +262,9 @@
             <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => (bulkEditOpen = true)} title="Edit selected" aria-label="Edit selected">
               <Icon name="edit" size={16} />
             </button>
+            <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => selectedTracks.forEach((track) => enqueueToQueue(track.id))} title="Add selected to queue" aria-label="Add selected to queue">
+              <Icon name="add" size={16} />
+            </button>
             <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={openBulkArtworkPicker} title="Set thumbnail image" aria-label="Set thumbnail image">
               <Icon name="image" size={16} />
             </button>
@@ -301,6 +304,13 @@
               onclick={() => playPlaylist(i)}
               aria-label="Play {track.title}"
             ><Icon name="play" size={14} /></button>
+            <button
+              class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
+              onclick={() => enqueueToQueue(track.id)}
+              title="Add to queue"
+              aria-label="Add {track.title} to queue"
+              data-testid="queue-playlist-track-{track.id}"
+            ><Icon name="album-circle-plus" size={16} /></button>
             <div class="min-w-0 flex-1 py-1">
               <p class="truncate text-sm font-medium {$currentTrack?.id === track.id ? 'text-accent-400' : ''}">
                 <span class={isBlurred($blurMode, $blurTrackMeta, track.blurred) ? 'privacy-blur' : ''}>{track.title}</span>

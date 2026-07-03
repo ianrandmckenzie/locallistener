@@ -241,7 +241,7 @@ describe('heading/body case', () => {
   });
 });
 
-describe('default LocalPlayer theme', () => {
+describe('default LocalListener theme', () => {
   it('is black, white, and gray only — no accent hue', () => {
     expect(DEFAULT_THEME.textColor).toBe('zinc');
     expect(DEFAULT_THEME.bgColor).toBe('zinc');

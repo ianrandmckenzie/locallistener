@@ -1,13 +1,16 @@
 <script>
   import { activeView, navigate } from '../lib/stores/ui.js';
+  import { queue } from '../lib/stores/audio.js';
   import { incompleteTracks } from '../lib/assistant.js';
   import Icon from './Icon.svelte';
 
   let items = $derived([
-    { id: 'library', label: 'Library', icon: 'library' },
+    { id: 'library', label: 'Music', icon: 'library' },
+    ...($queue.length > 0 ? [{ id: 'queue', label: 'Queue', icon: 'playlists' }] : []),
     { id: 'favorites', label: 'Favorites', icon: 'heart' },
     { id: 'playlists', label: 'Playlists', icon: 'playlists' },
-    { id: 'upload', label: 'Upload', icon: 'upload' },
+    { id: 'podcasts', label: 'Podcasts', icon: 'podcast' },
+    { id: 'audiobooks', label: 'Audiobooks', icon: 'book' },
     ...($incompleteTracks.length > 0
       ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones' }]
       : []),
@@ -25,10 +28,11 @@
       class="flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium
         {$activeView === item.id ? 'text-accent-400' : 'text-zinc-400'}"
       onclick={() => navigate(item.id)}
+      aria-label={item.label}
       data-testid="mobile-nav-{item.id}"
     >
       <Icon name={item.icon} size={18} />
-      {item.label}
+      <span class="sr-only">{item.label}</span>
     </button>
   {/each}
 </nav>
