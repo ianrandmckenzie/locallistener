@@ -19,14 +19,14 @@ test('export the library and import it on a "new device"', async ({ page }) => {
   await page.getByTestId(`add-to-playlist-${trackId}`).click();
   await page.getByRole('button', { name: /Backup List/ }).click();
 
-  // Export downloads a .lap file.
-  await goTo(page, 'upload');
+  // Export downloads a .lap file (lives on the Settings tab).
+  await goTo(page, 'settings');
   const downloadPromise = page.waitForEvent('download');
   await page.getByTestId('export-library').click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^localplayer-\d{4}-\d{2}-\d{2}\.lap$/);
   const exportPath = await download.path();
-  await expect(page.getByTestId('backup-status')).toContainText(
+  await expect(page.getByTestId('export-status')).toContainText(
     'Exported 1 track and 1 playlist'
   );
 
@@ -35,7 +35,7 @@ test('export the library and import it on a "new device"', async ({ page }) => {
   await page.reload();
   await expect(page.getByTestId('library-view')).toContainText('No tracks yet');
 
-  // Import the exported file.
+  // Import stays on the Upload tab.
   await goTo(page, 'upload');
   await page.getByTestId('import-input').setInputFiles(exportPath);
   await expect(page.getByTestId('backup-status')).toContainText(

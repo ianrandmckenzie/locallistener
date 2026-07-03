@@ -20,6 +20,7 @@
     cycleRepeat,
   } from '../lib/stores/audio.js';
   import { formatTime } from '../lib/utils/time.js';
+  import Icon from './Icon.svelte';
 
   const shuffleLabels = {
     off: 'Shuffle off',
@@ -67,8 +68,9 @@
     <!-- Track / mix info -->
     <div class="min-w-0 flex-1 py-1" data-testid="now-playing">
       {#if $playbackError}
-        <p class="truncate text-xs text-red-400" data-testid="playback-error" title={$playbackError}>
-          ⚠️ {$playbackError}
+        <p class="flex items-center gap-1 truncate text-xs text-red-400" data-testid="playback-error" title={$playbackError}>
+          <Icon name="warning" size={12} />
+          {$playbackError}
         </p>
       {/if}
       {#if $currentTrack}
@@ -105,7 +107,7 @@
         aria-label={shuffleLabels[$shuffleMode]}
         data-testid="shuffle-btn"
       >
-        🔀
+        <Icon name="shuffle" size={20} />
         {#if $shuffleMode === 'playlist'}
           <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">P</span>
         {:else if $shuffleMode === 'all'}
@@ -118,21 +120,21 @@
         onclick={previous}
         aria-label="Previous track"
         data-testid="prev-btn"
-      >⏮</button>
+      ><Icon name="previous" size={20} /></button>
 
       <button
         class="grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-surface-950 transition-colors hover:bg-accent-400"
         onclick={togglePlay}
         aria-label={$isPlaying ? 'Pause' : 'Play'}
         data-testid="play-btn"
-      >{$isPlaying ? '⏸' : '▶'}</button>
+      ><Icon name={$isPlaying ? 'pause' : 'play'} size={22} /></button>
 
       <button
         class="grid h-11 w-11 place-items-center rounded-full text-xl text-zinc-200 transition-colors hover:bg-surface-700"
         onclick={next}
         aria-label="Next track"
         data-testid="next-btn"
-      >⏭</button>
+      ><Icon name="next" size={20} /></button>
 
       <button
         class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$repeatMode !== 'off' ? 'text-accent-400' : 'text-zinc-400'}"
@@ -141,7 +143,7 @@
         aria-label={repeatLabels[$repeatMode]}
         data-testid="repeat-btn"
       >
-        🔁
+        <Icon name="repeat" size={20} />
         {#if $repeatMode === 'song'}
           <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">1</span>
         {:else if $repeatMode === 'off'}
@@ -157,7 +159,7 @@
         onclick={toggleMute}
         aria-label={$muted ? 'Unmute' : 'Mute'}
         data-testid="mute-btn"
-      >{$muted || $volume === 0 ? '🔇' : '🔊'}</button>
+      ><Icon name={$muted || $volume === 0 ? 'volume-mute' : 'volume'} size={18} /></button>
       <input
         type="range"
         min="0"
@@ -174,6 +176,6 @@
       class="grid h-11 w-11 place-items-center rounded-full text-lg text-zinc-300 transition-colors hover:bg-surface-700 sm:hidden"
       onclick={toggleMute}
       aria-label={$muted ? 'Unmute' : 'Mute'}
-    >{$muted || $volume === 0 ? '🔇' : '🔊'}</button>
+    ><Icon name={$muted || $volume === 0 ? 'volume-mute' : 'volume'} size={18} /></button>
   </div>
 </footer>

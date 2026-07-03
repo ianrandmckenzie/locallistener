@@ -8,6 +8,7 @@
   } from '../lib/stores/folders.js';
   import { tracks } from '../lib/stores/library.js';
   import { isTauri, supportsFolderLinking } from '../lib/storage/capabilities.js';
+  import Icon from './Icon.svelte';
 
   const available = isTauri() || supportsFolderLinking();
 
@@ -30,7 +31,7 @@
       if (!result) return; // picker cancelled
       status = {
         ok: true,
-        message: `Linked "${result.name}" — ${result.added} MP3${result.added === 1 ? '' : 's'} added.`,
+        message: `Linked "${result.name}" — ${result.added} audio file${result.added === 1 ? '' : 's'} added.`,
       };
     } catch (err) {
       status = { ok: false, message: `Linking failed: ${err.message}` };
@@ -64,7 +65,7 @@
       <ul class="mt-3 divide-y divide-surface-800 rounded-xl bg-surface-800/50">
         {#each $folders as folder (folder.id)}
           <li class="flex items-center gap-2 px-3 py-2">
-            <span class="text-lg" aria-hidden="true">📁</span>
+            <Icon name="folder" size={18} />
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{folder.name}</p>
               <p class="text-xs text-zinc-500">
@@ -95,7 +96,7 @@
     {/if}
 
     <button
-      class="mt-3 rounded-lg bg-surface-700 px-4 py-2.5 text-sm font-medium hover:bg-surface-600 disabled:opacity-40"
+      class="mt-3 flex items-center gap-1.5 rounded-lg bg-surface-700 px-4 py-2.5 text-sm font-medium hover:bg-surface-600 disabled:opacity-40"
       disabled={$scanProgress !== null}
       onclick={link}
       data-testid="link-folder"
@@ -104,15 +105,19 @@
         Scanning "{$scanProgress.name}"…
         {$scanProgress.total !== null ? `${$scanProgress.added}/${$scanProgress.total}` : ''}
       {:else}
-        📁 Link a music folder
+        <Icon name="folder" size={16} />
+        Link a music folder
       {/if}
     </button>
 
     {#if status}
       <p
-        class="mt-2 text-sm {status.ok ? 'text-accent-400' : 'text-red-400'}"
+        class="mt-2 flex items-center gap-1.5 text-sm {status.ok ? 'text-accent-400' : 'text-red-400'}"
         role="status"
-      >{status.ok ? '✅' : '⚠️'} {status.message}</p>
+      >
+        <Icon name={status.ok ? 'success' : 'warning'} size={14} />
+        {status.message}
+      </p>
     {/if}
   {/if}
 </div>

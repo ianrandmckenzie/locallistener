@@ -3,7 +3,7 @@ import { goTo } from './helpers.js';
 
 test('storage panel shows quota usage and deployment mode', async ({ page }) => {
   await page.goto('/');
-  await goTo(page, 'upload');
+  await goTo(page, 'settings');
 
   const panel = page.getByTestId('storage-panel');
   await expect(panel).toBeVisible();
@@ -25,7 +25,7 @@ test('storage panel shows quota usage and deployment mode', async ({ page }) => 
 
 test('linked folders section matches browser capability', async ({ page }) => {
   await page.goto('/');
-  await goTo(page, 'upload');
+  await goTo(page, 'settings');
 
   const section = page.getByTestId('linked-folders');
   await expect(section).toBeVisible();
@@ -37,4 +37,25 @@ test('linked folders section matches browser capability', async ({ page }) => {
     await expect(section).toContainText("This browser can't link folders");
     await expect(section.getByTestId('link-folder')).toHaveCount(0);
   }
+});
+
+test('upload tab keeps only the import action; export lives in settings', async ({ page }) => {
+  await page.goto('/');
+  await goTo(page, 'upload');
+
+  await expect(page.getByTestId('import-library')).toBeVisible();
+  await expect(page.getByTestId('storage-panel')).toHaveCount(0);
+  await expect(page.getByTestId('linked-folders')).toHaveCount(0);
+  await expect(page.getByTestId('export-library')).toHaveCount(0);
+});
+
+test('settings tab is reachable and exposes the stats toggle', async ({ page }) => {
+  await page.goto('/');
+  await goTo(page, 'settings');
+
+  await expect(page.getByTestId('settings-view')).toBeVisible();
+  const toggle = page.getByTestId('stats-toggle');
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(toggle).not.toBeChecked();
 });

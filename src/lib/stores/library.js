@@ -2,9 +2,15 @@ import { writable } from 'svelte/store';
 import * as db from '../db.js';
 import { removeFromQueue } from './audio.js';
 import { probeDurationFromBlob } from '../storage/probe.js';
+import { onStatsUpdate } from './playbackStats.js';
 
 /** All tracks in the library, kept in sync with IndexedDB. */
 export const tracks = writable([]);
+
+// Reflect play count / listen time updates live without a full DB refetch.
+onStatsUpdate((updated) => {
+  tracks.update((list) => list.map((t) => (t.id === updated.id ? updated : t)));
+});
 
 export async function refreshTracks() {
   tracks.set(await db.getAllTracks());

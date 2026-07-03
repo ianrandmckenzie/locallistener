@@ -1,6 +1,7 @@
 <script>
   import { saveTrack } from '../lib/stores/library.js';
   import { parseTimestamp, formatTime } from '../lib/utils/time.js';
+  import Icon from './Icon.svelte';
 
   let { track, onclose } = $props();
 
@@ -78,7 +79,7 @@
         class="grid h-10 w-10 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
         onclick={onclose}
         aria-label="Close editor"
-      >✕</button>
+      ><Icon name="close" size={18} /></button>
     </div>
 
     <div class="space-y-3">
@@ -149,15 +150,15 @@
                   class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-surface-700 hover:text-red-400"
                   onclick={() => removeRow(i)}
                   aria-label="Remove tracklist entry"
-                >✕</button>
+                ><Icon name="close" size={14} /></button>
               </div>
             {/each}
           </div>
           <button
-            class="mt-3 rounded-lg bg-surface-700 px-3 py-2 text-sm font-medium hover:bg-surface-600"
+            class="mt-3 flex items-center gap-1.5 rounded-lg bg-surface-700 px-3 py-2 text-sm font-medium hover:bg-surface-600"
             onclick={addRow}
             data-testid="mix-add-row"
-          >+ Add entry</button>
+          ><Icon name="add" size={14} /> Add entry</button>
         </div>
       {/if}
 

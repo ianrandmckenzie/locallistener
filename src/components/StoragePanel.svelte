@@ -7,6 +7,7 @@
     requestPersistentStorage,
     formatBytes,
   } from '../lib/storage/capabilities.js';
+  import Icon from './Icon.svelte';
 
   const mode = deploymentMode();
   const modeInfo = {
@@ -89,8 +90,9 @@
 
   <div class="mt-4 flex flex-wrap items-center gap-2">
     {#if persisted === true}
-      <p class="text-xs text-accent-400" data-testid="persist-status">
-        ✅ Storage is persistent — the browser won't auto-evict your library.
+      <p class="flex items-center gap-1.5 text-xs text-accent-400" data-testid="persist-status">
+        <Icon name="success" size={14} />
+        Storage is persistent — the browser won't auto-evict your library.
       </p>
     {:else if persisted !== null}
       <button

@@ -8,12 +8,19 @@
     seek,
   } from '../../lib/stores/audio.js';
   import { formatTime, currentMixEntry } from '../../lib/utils/time.js';
+  import { formatListenDuration, aggregateByField } from '../../lib/utils/stats.js';
+  import { statsEnabled } from '../../lib/stores/settings.js';
   import TrackEditor from '../TrackEditor.svelte';
+  import Icon from '../Icon.svelte';
 
   let editingTrack = $state(null);
   let expandedMixId = $state(null);
   let addingToPlaylistTrackId = $state(null);
   let confirmDeleteId = $state(null);
+  let statsOpen = $state(false);
+
+  let topArtists = $derived(aggregateByField($tracks, 'artist').slice(0, 8));
+  let topAlbums = $derived(aggregateByField($tracks, 'album').slice(0, 8));
 
   function play(index) {
     playFromContext($tracks.map((t) => t.id), index);
@@ -42,7 +49,7 @@
 
   {#if $tracks.length === 0}
     <div class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400">
-      No tracks yet. Head to <strong>Upload</strong> to add MP3s.
+      No tracks yet. Head to <strong>Upload</strong> to add audio files.
     </div>
   {:else}
     <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900" data-testid="track-list">
@@ -54,7 +61,7 @@
               onclick={() => play(i)}
               aria-label="Play {track.title}"
               data-testid="play-track-{track.id}"
-            >▶</button>
+            ><Icon name="play" size={16} /></button>
 
             <button
               class="min-w-0 flex-1 py-1 text-left"
@@ -68,12 +75,16 @@
                   <span class="ml-1.5 rounded bg-surface-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-400">Mix</span>
                 {/if}
                 {#if track.source?.kind === 'folder' || track.source?.kind === 'tauri'}
-                  <span class="ml-1" title="Plays from a linked folder on disk" aria-label="Linked from folder">📁</span>
+                  <Icon name="folder" size={12} label="Plays from a linked folder on disk" class="ml-1 opacity-70" />
                 {/if}
               </p>
               <p class="truncate text-xs text-zinc-500">
                 {track.artist || 'Unknown artist'}{track.album ? ` · ${track.album}` : ''}
                 · {formatTime(track.duration)}
+                {#if $statsEnabled}
+                  · {track.playCount || 0} play{(track.playCount || 0) === 1 ? '' : 's'}
+                  {#if track.listenSeconds}· {formatListenDuration(track.listenSeconds)} listened{/if}
+                {/if}
               </p>
             </button>
 
@@ -84,21 +95,21 @@
                 title="Add to playlist"
                 aria-label="Add {track.title} to playlist"
                 data-testid="add-to-playlist-{track.id}"
-              >➕</button>
+              ><Icon name="add" size={16} /></button>
               <button
                 class="grid h-10 w-10 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
                 onclick={() => (editingTrack = track)}
                 title="Edit metadata"
                 aria-label="Edit {track.title}"
                 data-testid="edit-track-{track.id}"
-              >✏️</button>
+              ><Icon name="edit" size={16} /></button>
               <button
                 class="grid h-10 w-10 place-items-center rounded-full text-zinc-400 hover:bg-surface-700 hover:text-red-400"
                 onclick={() => (confirmDeleteId = track.id)}
                 title="Delete track"
                 aria-label="Delete {track.title}"
                 data-testid="delete-track-{track.id}"
-              >🗑️</button>
+              ><Icon name="delete" size={16} /></button>
             </div>
           </div>
 
@@ -172,7 +183,7 @@
                       <span class="block truncate text-sm">{entry.songName}</span>
                       <span class="block truncate text-xs text-zinc-500">{entry.artist}</span>
                     </span>
-                    {#if active}<span class="text-xs">▶</span>{/if}
+                    {#if active}<Icon name="play" size={12} />{/if}
                   </button>
                 </li>
               {/each}
@@ -181,6 +192,48 @@
         </li>
       {/each}
     </ul>
+
+    {#if $statsEnabled}
+      <div class="mt-6 rounded-xl bg-surface-900" data-testid="listening-stats">
+        <button
+          class="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold"
+          onclick={() => (statsOpen = !statsOpen)}
+        >
+          Listening stats
+          <span class="text-xs font-normal text-zinc-500">{statsOpen ? 'Hide' : 'Show'}</span>
+        </button>
+        {#if statsOpen}
+          <div class="grid gap-4 border-t border-surface-800 p-4 sm:grid-cols-2">
+            <div>
+              <p class="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">Top artists</p>
+              <ul class="space-y-1.5">
+                {#each topArtists as row (row.name)}
+                  <li class="flex items-center justify-between gap-2 text-sm">
+                    <span class="truncate">{row.name}</span>
+                    <span class="shrink-0 text-xs tabular-nums text-zinc-500">
+                      {row.playCount} plays · {formatListenDuration(row.listenSeconds)}
+                    </span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+            <div>
+              <p class="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">Top albums</p>
+              <ul class="space-y-1.5">
+                {#each topAlbums as row (row.name)}
+                  <li class="flex items-center justify-between gap-2 text-sm">
+                    <span class="truncate">{row.name}</span>
+                    <span class="shrink-0 text-xs tabular-nums text-zinc-500">
+                      {row.playCount} plays · {formatListenDuration(row.listenSeconds)}
+                    </span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          </div>
+        {/if}
+      </div>
+    {/if}
   {/if}
 </section>
 

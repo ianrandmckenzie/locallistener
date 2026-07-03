@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
 
-/** Active main view: 'library' | 'playlists' | 'upload'. */
+/** Active main view: 'library' | 'playlists' | 'upload' | 'settings'. */
 export const activeView = writable('library');
 
 /** Playlist currently open in the playlists view, or null for the list. */

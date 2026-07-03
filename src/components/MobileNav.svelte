@@ -1,10 +1,12 @@
 <script>
   import { activeView, navigate } from '../lib/stores/ui.js';
+  import Icon from './Icon.svelte';
 
   const items = [
-    { id: 'library', label: 'Library', icon: '🎵' },
-    { id: 'playlists', label: 'Playlists', icon: '🗂️' },
-    { id: 'upload', label: 'Upload', icon: '⬆️' },
+    { id: 'library', label: 'Library', icon: 'library' },
+    { id: 'playlists', label: 'Playlists', icon: 'playlists' },
+    { id: 'upload', label: 'Upload', icon: 'upload' },
+    { id: 'settings', label: 'Settings', icon: 'settings' },
   ];
 </script>
 
@@ -20,7 +22,7 @@
       onclick={() => navigate(item.id)}
       data-testid="mobile-nav-{item.id}"
     >
-      <span class="text-base" aria-hidden="true">{item.icon}</span>
+      <Icon name={item.icon} size={18} />
       {item.label}
     </button>
   {/each}

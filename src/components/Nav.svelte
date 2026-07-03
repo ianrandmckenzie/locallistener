@@ -1,9 +1,11 @@
 <script>
   import { activeView, navigate } from '../lib/stores/ui.js';
+  import Icon from './Icon.svelte';
+
   const items = [
-    { id: 'library', label: 'Library', icon: '🎵' },
-    { id: 'playlists', label: 'Playlists', icon: '🗂️' },
-    { id: 'upload', label: 'Upload', icon: '⬆️' },
+    { id: 'library', label: 'Library', icon: 'library' },
+    { id: 'playlists', label: 'Playlists', icon: 'playlists' },
+    { id: 'upload', label: 'Upload', icon: 'upload' },
   ];
 </script>
 
@@ -24,8 +26,23 @@
       onclick={() => navigate(item.id)}
       data-testid="nav-{item.id}"
     >
-      <span aria-hidden="true">{item.icon}</span>
+      <Icon name={item.icon} size={18} />
       {item.label}
     </button>
   {/each}
+
+  <!-- Settings pinned to the bottom of the sidebar, separated from the main views -->
+  <div class="mt-auto border-t border-surface-800 pt-3">
+    <button
+      class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors
+        {$activeView === 'settings'
+        ? 'bg-surface-700 text-white'
+        : 'text-zinc-400 hover:bg-surface-800 hover:text-zinc-200'}"
+      onclick={() => navigate('settings')}
+      data-testid="nav-settings"
+    >
+      <Icon name="settings" size={18} />
+      Settings
+    </button>
+  </div>
 </nav>

@@ -2,6 +2,7 @@ import { writable, get } from 'svelte/store';
 import * as db from '../db.js';
 import { tracks, refreshTracks, removeTrack } from './library.js';
 import { probeDurationFromBlob, probeDurationFromUrl } from '../storage/probe.js';
+import { isAudioFileName } from '../utils/audioTypes.js';
 
 /** All linked folders (File System Access handles or Tauri paths). */
 export const folders = writable([]);
@@ -18,13 +19,13 @@ function titleFromPath(path) {
   return name.replace(/\.[^.]+$/, '');
 }
 
-/** Recursively collects MP3 files from a directory handle. Exported for tests. */
-export async function collectMp3Files(dirHandle, prefix = '') {
+/** Recursively collects audio files from a directory handle. Exported for tests. */
+export async function collectAudioFiles(dirHandle, prefix = '') {
   const results = [];
   for await (const entry of dirHandle.values()) {
     if (entry.kind === 'directory') {
-      results.push(...(await collectMp3Files(entry, `${prefix}${entry.name}/`)));
-    } else if (/\.mp3$/i.test(entry.name)) {
+      results.push(...(await collectAudioFiles(entry, `${prefix}${entry.name}/`)));
+    } else if (isAudioFileName(entry.name)) {
       results.push({ path: `${prefix}${entry.name}`, file: await entry.getFile() });
     }
   }
@@ -70,7 +71,7 @@ export async function linkBrowserFolder() {
 
   scanProgress.set({ name: handle.name, added: 0, total: null });
   try {
-    const files = await collectMp3Files(handle);
+    const files = await collectAudioFiles(handle);
     scanProgress.set({ name: handle.name, added: 0, total: files.length });
     const folderId = await db.addFolder({ kind: 'fsa', name: handle.name, handle });
     const added = await addLinkedTracks(
@@ -86,8 +87,8 @@ export async function linkBrowserFolder() {
   }
 }
 
-/** Recursively collects MP3 paths under a Tauri directory. */
-async function collectTauriMp3s(dir) {
+/** Recursively collects audio file paths under a Tauri directory. */
+async function collectTauriAudioFiles(dir) {
   const { readDir } = await import('@tauri-apps/plugin-fs');
   const { join } = await import('@tauri-apps/api/path');
   const results = [];
@@ -95,8 +96,8 @@ async function collectTauriMp3s(dir) {
   for (const entry of entries) {
     const path = await join(dir, entry.name);
     if (entry.isDirectory) {
-      results.push(...(await collectTauriMp3s(path)));
-    } else if (entry.isFile && /\.mp3$/i.test(entry.name)) {
+      results.push(...(await collectTauriAudioFiles(path)));
+    } else if (entry.isFile && isAudioFileName(entry.name)) {
       results.push({ path });
     }
   }
@@ -117,7 +118,7 @@ export async function linkTauriFolder() {
   scanProgress.set({ name, added: 0, total: null });
   try {
     const { convertFileSrc } = await import('@tauri-apps/api/core');
-    const files = await collectTauriMp3s(dir);
+    const files = await collectTauriAudioFiles(dir);
     scanProgress.set({ name, added: 0, total: files.length });
     const folderId = await db.addFolder({ kind: 'tauri', name, path: dir });
     const added = await addLinkedTracks(

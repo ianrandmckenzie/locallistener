@@ -6,16 +6,23 @@
   import LibraryView from './components/views/LibraryView.svelte';
   import PlaylistsView from './components/views/PlaylistsView.svelte';
   import UploadView from './components/views/UploadView.svelte';
+  import SettingsView from './components/views/SettingsView.svelte';
   import { activeView } from './lib/stores/ui.js';
   import { initAudio } from './lib/stores/audio.js';
   import { refreshTracks } from './lib/stores/library.js';
   import { refreshPlaylists } from './lib/stores/playlists.js';
   import { refreshFolders } from './lib/stores/folders.js';
+  import { initSettings } from './lib/stores/settings.js';
 
   let ready = $state(false);
 
   onMount(async () => {
-    await Promise.all([refreshTracks(), refreshPlaylists(), refreshFolders()]);
+    await Promise.all([
+      refreshTracks(),
+      refreshPlaylists(),
+      refreshFolders(),
+      initSettings(),
+    ]);
     await initAudio();
     ready = true;
   });
@@ -37,6 +44,8 @@
           <PlaylistsView />
         {:else if $activeView === 'upload'}
           <UploadView />
+        {:else if $activeView === 'settings'}
+          <SettingsView />
         {/if}
       {:else}
         <div class="grid h-full place-items-center text-sm text-zinc-500">

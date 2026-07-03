@@ -1,12 +1,13 @@
 import { openDB } from 'idb';
 
 const DB_NAME = 'LocalAudioPlayerDB';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 export const TRACKS = 'tracks';
 export const PLAYLISTS = 'playlists';
 export const PLAYBACK_STATE = 'playback_state';
 export const FOLDERS = 'folders';
+export const SETTINGS = 'settings';
 
 /** Single key under which the playback state snapshot is stored. */
 const STATE_KEY = 'current';
@@ -29,6 +30,10 @@ export function getDB() {
         // v2: linked audio sources (FileSystemDirectoryHandles / Tauri paths)
         if (!db.objectStoreNames.contains(FOLDERS)) {
           db.createObjectStore(FOLDERS, { keyPath: 'id', autoIncrement: true });
+        }
+        // v3: app-wide preferences (e.g. play/listen stats visibility)
+        if (!db.objectStoreNames.contains(SETTINGS)) {
+          db.createObjectStore(SETTINGS);
         }
       },
     });
@@ -165,4 +170,17 @@ export async function savePlaybackState(state) {
 export async function loadPlaybackState() {
   const db = await getDB();
   return db.get(PLAYBACK_STATE, STATE_KEY);
+}
+
+/* ------------------------------- settings ------------------------------- */
+
+/** @param {{ statsEnabled: boolean }} settings */
+export async function saveSettings(settings) {
+  const db = await getDB();
+  return db.put(SETTINGS, settings, STATE_KEY);
+}
+
+export async function loadSettings() {
+  const db = await getDB();
+  return db.get(SETTINGS, STATE_KEY);
 }

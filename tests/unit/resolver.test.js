@@ -6,7 +6,7 @@ import {
   ensureHandlePermission,
   getFileFromDirectoryHandle,
 } from '../../src/lib/storage/resolver.js';
-import { collectMp3Files } from '../../src/lib/stores/folders.js';
+import { collectAudioFiles } from '../../src/lib/stores/folders.js';
 
 /* ------------------- fakes for File System Access API ------------------ */
 
@@ -148,19 +148,33 @@ describe('getFileFromDirectoryHandle', () => {
   });
 });
 
-describe('collectMp3Files', () => {
-  it('recursively finds MP3s and records relative paths', async () => {
+describe('collectAudioFiles', () => {
+  it('recursively finds audio files across formats and records relative paths', async () => {
     const root = fakeDir('Music', {
       'a.mp3': fakeFileHandle('a.mp3'),
       'notes.txt': fakeFileHandle('notes.txt'),
       'B.MP3': fakeFileHandle('B.MP3'),
+      'c.flac': fakeFileHandle('c.flac'),
+      'd.WAV': fakeFileHandle('d.WAV'),
+      'e.m4a': fakeFileHandle('e.m4a'),
+      'cover.jpg': fakeFileHandle('cover.jpg'),
       Sets: fakeDir('Sets', {
         'mix.mp3': fakeFileHandle('mix.mp3'),
+        'live.ogg': fakeFileHandle('live.ogg'),
         Deep: fakeDir('Deep', { 'deep.mp3': fakeFileHandle('deep.mp3') }),
       }),
     });
-    const files = await collectMp3Files(root);
+    const files = await collectAudioFiles(root);
     const paths = files.map((f) => f.path).sort();
-    expect(paths).toEqual(['B.MP3', 'Sets/Deep/deep.mp3', 'Sets/mix.mp3', 'a.mp3']);
+    expect(paths).toEqual([
+      'B.MP3',
+      'Sets/Deep/deep.mp3',
+      'Sets/live.ogg',
+      'Sets/mix.mp3',
+      'a.mp3',
+      'c.flac',
+      'd.WAV',
+      'e.m4a',
+    ]);
   });
 });

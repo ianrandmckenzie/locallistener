@@ -2,6 +2,15 @@ import { writable, derived, get } from 'svelte/store';
 import { getTrack, savePlaybackState, loadPlaybackState, getAllTracks } from '../db.js';
 import { currentMixEntry } from '../utils/time.js';
 import { resolveTrackSrc } from '../storage/resolver.js';
+import {
+  beginPlaybackSession,
+  samplePlayback,
+  flushPlaybackSession,
+  markLoopRestart,
+  clearPlaybackSession,
+  onStatsUpdate,
+  __resetPlaybackStatsForTesting,
+} from './playbackStats.js';
 
 /* ----------------------------- mode cycles ----------------------------- */
 
@@ -83,6 +92,7 @@ function ensureAudio() {
 
   audio.addEventListener('timeupdate', () => {
     currentTime.set(audio.currentTime);
+    samplePlayback(audio.currentTime, audio.duration);
     // Persist position occasionally so a refresh resumes close to where
     // playback was, without hammering IndexedDB on every timeupdate.
     if (Math.abs(audio.currentTime - lastPersistedTime) >= 5) {
@@ -100,10 +110,21 @@ function ensureAudio() {
   audio.addEventListener('pause', () => {
     isPlaying.set(false);
     persistState();
+    flushPlaybackSession();
   });
   audio.addEventListener('ended', handleEnded);
+  if (typeof window !== 'undefined') {
+    // Best-effort: capture listening time even if the tab closes mid-track.
+    window.addEventListener('pagehide', () => flushPlaybackSession());
+  }
   return audio;
 }
+
+// Keep the "now playing" track reflecting freshly-persisted play count /
+// listen time so the player bar and any future now-playing UI stay live.
+onStatsUpdate((updated) => {
+  currentTrack.update((t) => (t && t.id === updated.id ? updated : t));
+});
 
 /** Test hook: inject a fake media element. */
 export function __setAudioElementForTesting(el) {
@@ -176,6 +197,7 @@ async function loadTrack(track, { autoplay = true, startTime = 0 } = {}) {
     return;
   }
   playbackError.set(null);
+  beginPlaybackSession(track.id);
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = src.transient ? src.url : null;
   el.src = src.url;
@@ -289,6 +311,7 @@ export async function previous() {
 
 async function handleEnded() {
   if (get(repeatMode) === 'song') {
+    markLoopRestart(); // a fresh play, counted again once 80% is heard
     seek(0);
     try {
       await audio.play();
@@ -366,6 +389,7 @@ export function removeFromQueue(trackId) {
       URL.revokeObjectURL(objectUrl);
       objectUrl = null;
     }
+    clearPlaybackSession();
     currentTrack.set(null);
     currentTime.set(0);
     duration.set(0);
@@ -390,4 +414,5 @@ export function __resetForTesting() {
   audio = null;
   objectUrl = null;
   lastPersistedTime = 0;
+  __resetPlaybackStatsForTesting();
 }
