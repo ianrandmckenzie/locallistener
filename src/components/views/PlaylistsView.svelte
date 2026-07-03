@@ -7,14 +7,18 @@
     addTrackToPlaylist,
     removeTrackFromPlaylist,
     moveTrackInPlaylist,
+    setPlaylistBlurred,
+    setPlaylistArtwork,
   } from '../../lib/stores/playlists.js';
   import { tracks } from '../../lib/stores/library.js';
   import { playFromContext, currentTrack } from '../../lib/stores/audio.js';
   import { openPlaylistId } from '../../lib/stores/ui.js';
   import { formatTime } from '../../lib/utils/time.js';
   import { formatListenDuration, totalStats } from '../../lib/utils/stats.js';
-  import { statsEnabled } from '../../lib/stores/settings.js';
+  import { statsEnabled, blurPlaylistNames, blurTrackMeta } from '../../lib/stores/settings.js';
+  import { imageFileToWebP } from '../../lib/utils/image.js';
   import Icon from '../Icon.svelte';
+  import Artwork from '../Artwork.svelte';
 
   let newName = $state('');
   let renamingId = $state(null);
@@ -48,6 +52,13 @@
     if (playlistTracks.length === 0) return;
     playFromContext(playlistTracks.map((t) => t.id), startIndex);
   }
+
+  async function onArtworkPicked(e) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file || !openPlaylist) return;
+    await setPlaylistArtwork(openPlaylist.id, await imageFileToWebP(file));
+  }
 </script>
 
 <section class="p-4 sm:p-6" data-testid="playlists-view">
@@ -69,7 +80,7 @@
       />
       <button
         type="submit"
-        class="shrink-0 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-surface-950 hover:bg-accent-400 disabled:opacity-40"
+        class="btn-solid shrink-0 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40"
         disabled={!newName.trim()}
         data-testid="create-playlist"
       >Create</button>
@@ -96,20 +107,33 @@
                   bind:value={renameValue}
                   data-testid="rename-input"
                 />
-                <button type="submit" class="rounded-lg bg-accent-500 px-3 py-2 text-xs font-semibold text-surface-950" data-testid="rename-save">Save</button>
+                <button type="submit" class="btn-solid rounded-lg bg-accent-500 px-3 py-2 text-xs font-semibold text-on-accent" data-testid="rename-save">Save</button>
                 <button type="button" class="rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-surface-700" onclick={() => (renamingId = null)}>Cancel</button>
               </form>
             {:else}
               <button
-                class="min-w-0 flex-1 py-2 text-left"
+                class="flex min-w-0 flex-1 items-center gap-2.5 py-2 text-left"
                 onclick={() => openPlaylistId.set(pl.id)}
                 data-testid="open-playlist-{pl.id}"
               >
-                <p class="truncate text-sm font-medium">{pl.name}</p>
-                <p class="text-xs text-zinc-500">
-                  {pl.trackIds.length} track{pl.trackIds.length === 1 ? '' : 's'}
-                </p>
+                {#if pl.artwork}
+                  <Artwork blob={pl.artwork} alt="" size={40} class="shrink-0 rounded {pl.blurred || $blurPlaylistNames ? 'privacy-blur' : ''}" />
+                {/if}
+                <span class="min-w-0">
+                  <span class="block truncate text-sm font-medium {pl.blurred || $blurPlaylistNames ? 'privacy-blur' : ''}">{pl.name}</span>
+                  <span class="block text-xs text-zinc-500">
+                    {pl.trackIds.length} track{pl.trackIds.length === 1 ? '' : 's'}
+                  </span>
+                </span>
               </button>
+              <button
+                class="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-surface-700 {pl.blurred ? 'text-accent-400' : 'text-zinc-400'}"
+                onclick={() => setPlaylistBlurred(pl.id, !pl.blurred)}
+                title={pl.blurred ? 'Show playlist name' : 'Blur playlist name'}
+                aria-label="{pl.blurred ? 'Unblur' : 'Blur'} {pl.name}"
+                aria-pressed={!!pl.blurred}
+                data-testid="blur-playlist-{pl.id}"
+              ><Icon name={pl.blurred ? 'eye-low-vision' : 'eye'} size={16} /></button>
               <button
                 class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
                 onclick={() => {
@@ -144,9 +168,19 @@
         aria-label="Back to playlists"
         data-testid="back-to-playlists"
       ><Icon name="back" size={18} /></button>
-      <h1 class="min-w-0 flex-1 truncate text-xl font-bold">{openPlaylist.name}</h1>
+      {#if openPlaylist.artwork}
+        <Artwork blob={openPlaylist.artwork} alt="" size={44} class="shrink-0 rounded-lg {openPlaylist.blurred || $blurPlaylistNames ? 'privacy-blur' : ''}" />
+      {/if}
+      <h1 class="min-w-0 flex-1 truncate text-xl font-bold {openPlaylist.blurred || $blurPlaylistNames ? 'privacy-blur' : ''}">{openPlaylist.name}</h1>
+      <label
+        class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
+        title="Set playlist artwork"
+      >
+        <Icon name="upload" size={16} label="Set playlist artwork" />
+        <input type="file" accept="image/*" class="hidden" onchange={onArtworkPicked} data-testid="playlist-artwork-input" />
+      </label>
       <button
-        class="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-surface-950 hover:bg-accent-400 disabled:opacity-40"
+        class="btn-solid flex shrink-0 items-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40"
         disabled={playlistTracks.length === 0}
         onclick={() => playPlaylist(0)}
         data-testid="play-playlist"
@@ -170,16 +204,16 @@
         {#each playlistTracks as track, i (track.id)}
           <li class="flex items-center gap-1.5 px-2 py-1.5 sm:px-3">
             <button
-              class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-700 text-xs hover:bg-accent-500 hover:text-surface-950"
+              class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-700 text-xs hover:bg-accent-500 hover:text-on-accent"
               onclick={() => playPlaylist(i)}
               aria-label="Play {track.title}"
             ><Icon name="play" size={14} /></button>
             <div class="min-w-0 flex-1 py-1">
               <p class="truncate text-sm font-medium {$currentTrack?.id === track.id ? 'text-accent-400' : ''}">
-                {track.title}
+                <span class={track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}>{track.title}</span>
               </p>
               <p class="truncate text-xs text-zinc-500">
-                {track.artist || 'Unknown artist'} · {formatTime(track.duration)}
+                <span class={track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}>{track.artist || 'Unknown artist'}</span> · {formatTime(track.duration)}
                 {#if $statsEnabled}
                   · {track.playCount || 0} play{(track.playCount || 0) === 1 ? '' : 's'}
                 {/if}
@@ -233,7 +267,7 @@
                 <p class="truncate text-xs text-zinc-500">{track.artist || 'Unknown artist'}</p>
               </div>
               <button
-                class="flex shrink-0 items-center gap-1 rounded-full bg-surface-700 px-3.5 py-2 text-xs font-semibold hover:bg-accent-500 hover:text-surface-950"
+                class="flex shrink-0 items-center gap-1 rounded-full bg-surface-700 px-3.5 py-2 text-xs font-semibold hover:bg-accent-500 hover:text-on-accent"
                 onclick={() => addTrackToPlaylist(openPlaylist.id, track.id)}
                 data-testid="add-track-{track.id}"
               ><Icon name="add" size={12} /> Add</button>

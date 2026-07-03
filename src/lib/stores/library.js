@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store';
-import * as db from '../db.js';
+import * as db from '../data.js';
 import { removeFromQueue } from './audio.js';
 import { probeDurationFromBlob } from '../storage/probe.js';
 import { onStatsUpdate } from './playbackStats.js';

@@ -5,7 +5,7 @@ import {
   createPlaylist,
   getPlaylist,
   updatePlaylist,
-} from './db.js';
+} from './data.js';
 import { resolveTrackBlob } from './storage/resolver.js';
 
 /**
@@ -14,16 +14,20 @@ import { resolveTrackBlob } from './storage/resolver.js';
  * File layout (.lap):
  *   bytes 0-7    ASCII magic "LAPEXP01"
  *   bytes 8-11   little-endian uint32: manifest byte length
- *   manifest     UTF-8 JSON (metadata for tracks/playlists, no audio)
- *   audio data   each track's bytes concatenated in manifest order
+ *   manifest     UTF-8 JSON (metadata for tracks/playlists, no binary data)
+ *   binary data  per track: audio bytes, then artwork bytes (v2);
+ *                then each playlist's artwork bytes (v2), in manifest order
  *
  * The container is deliberately not JSON/base64 or zip: composing the export
  * Blob from the stored audio Blobs is copy-free, and importing slices the
  * File lazily, so libraries of large DJ sets never sit in memory.
+ *
+ * v2 adds artwork, per-item blur flags, and metadataComplete. v1 files
+ * import cleanly (the new manifest fields are simply absent).
  */
 
 export const EXPORT_MAGIC = 'LAPEXP01';
-export const EXPORT_VERSION = 1;
+export const EXPORT_VERSION = 2;
 const HEADER_BYTES = EXPORT_MAGIC.length + 4;
 
 /**
@@ -35,11 +39,13 @@ const HEADER_BYTES = EXPORT_MAGIC.length + 4;
 export async function exportLibrary() {
   const [tracks, playlists] = await Promise.all([getAllTracks(), getAllPlaylists()]);
 
-  const audioParts = [];
+  const binaryParts = [];
   const manifestTracks = [];
   for (const track of tracks) {
     const blob = await resolveTrackBlob(track);
-    audioParts.push(blob);
+    const art = toImageBlob(track.artwork);
+    binaryParts.push(blob);
+    if (art) binaryParts.push(art);
     manifestTracks.push({
       title: track.title,
       artist: track.artist,
@@ -47,20 +53,31 @@ export async function exportLibrary() {
       duration: track.duration,
       type: track.type,
       timestamps: track.timestamps,
+      blurred: !!track.blurred,
+      metadataComplete: !!track.metadataComplete,
       mimeType: blob.type || 'audio/mpeg',
       byteLength: blob.size,
+      artworkByteLength: art ? art.size : 0,
+      artworkMimeType: art ? art.type || 'image/webp' : undefined,
     });
   }
 
   // Playlists reference tracks by position in the manifest so ids can be
   // freshly assigned on the importing device.
   const idToIndex = new Map(tracks.map((track, i) => [track.id, i]));
-  const manifestPlaylists = playlists.map((playlist) => ({
-    name: playlist.name,
-    trackIndexes: playlist.trackIds
-      .map((id) => idToIndex.get(id))
-      .filter((i) => i !== undefined),
-  }));
+  const manifestPlaylists = playlists.map((playlist) => {
+    const art = toImageBlob(playlist.artwork);
+    if (art) binaryParts.push(art);
+    return {
+      name: playlist.name,
+      blurred: !!playlist.blurred,
+      trackIndexes: playlist.trackIds
+        .map((id) => idToIndex.get(id))
+        .filter((i) => i !== undefined),
+      artworkByteLength: art ? art.size : 0,
+      artworkMimeType: art ? art.type || 'image/webp' : undefined,
+    };
+  });
 
   const manifestBytes = new TextEncoder().encode(
     JSON.stringify({
@@ -76,9 +93,16 @@ export async function exportLibrary() {
   for (let i = 0; i < EXPORT_MAGIC.length; i++) header[i] = EXPORT_MAGIC.charCodeAt(i);
   new DataView(header.buffer).setUint32(EXPORT_MAGIC.length, manifestBytes.length, true);
 
-  return new Blob([header, manifestBytes, ...audioParts], {
+  return new Blob([header, manifestBytes, ...binaryParts], {
     type: 'application/octet-stream',
   });
+}
+
+/** Normalizes stored artwork (Blob or raw bytes) to a Blob, or null. */
+function toImageBlob(artwork) {
+  if (!artwork) return null;
+  if (artwork instanceof Blob) return artwork;
+  return new Blob([artwork], { type: 'image/webp' });
 }
 
 async function readManifest(file) {
@@ -131,20 +155,32 @@ export async function importLibrary(file) {
   let offset =
     HEADER_BYTES + new DataView(head.buffer).getUint32(EXPORT_MAGIC.length, true);
 
-  const newIds = [];
-  for (const entry of manifest.tracks) {
-    const byteLength = Number(entry.byteLength);
+  // Reads a length-prefixed binary segment at the current offset, or throws.
+  // A zero length yields null (used for "no artwork") unless allowEmpty.
+  function sliceSegment(rawLength, mimeType, allowEmpty = false) {
+    const byteLength = Number(rawLength ?? 0);
     if (!Number.isInteger(byteLength) || byteLength < 0 || offset + byteLength > file.size) {
       throw new Error('Export file is truncated or corrupt.');
     }
-    const fileBlob = file.slice(offset, offset + byteLength, entry.mimeType || 'audio/mpeg');
+    if (byteLength === 0 && !allowEmpty) return null;
+    const blob = file.slice(offset, offset + byteLength, mimeType);
     offset += byteLength;
+    return blob;
+  }
+
+  const newIds = [];
+  for (const entry of manifest.tracks) {
+    const fileBlob = sliceSegment(entry.byteLength, entry.mimeType || 'audio/mpeg', true);
+    const artwork = sliceSegment(entry.artworkByteLength, entry.artworkMimeType || 'image/webp');
     const id = await addTrack({
       title: typeof entry.title === 'string' && entry.title ? entry.title : 'Untitled',
       artist: typeof entry.artist === 'string' ? entry.artist : '',
       album: typeof entry.album === 'string' ? entry.album : '',
       duration: Number.isFinite(entry.duration) ? entry.duration : 0,
       fileBlob,
+      artwork,
+      blurred: entry.blurred === true,
+      metadataComplete: entry.metadataComplete === true,
       type: entry.type === 'mix' ? 'mix' : 'single',
       timestamps: Array.isArray(entry.timestamps) ? entry.timestamps : [],
       source: { kind: 'idb' },
@@ -154,12 +190,15 @@ export async function importLibrary(file) {
 
   let playlistCount = 0;
   for (const entry of manifest.playlists) {
+    const artwork = sliceSegment(entry.artworkByteLength, entry.artworkMimeType || 'image/webp');
     if (typeof entry.name !== 'string' || !entry.name) continue;
     const id = await createPlaylist(entry.name);
     const playlist = await getPlaylist(id);
     playlist.trackIds = (Array.isArray(entry.trackIndexes) ? entry.trackIndexes : [])
       .map((i) => newIds[i])
       .filter((trackId) => trackId !== undefined);
+    playlist.blurred = entry.blurred === true;
+    playlist.artwork = artwork;
     await updatePlaylist(playlist);
     playlistCount++;
   }

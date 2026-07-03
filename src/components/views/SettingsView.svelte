@@ -2,10 +2,43 @@
   import { tracks } from '../../lib/stores/library.js';
   import { playlists } from '../../lib/stores/playlists.js';
   import { exportLibrary, exportFilename } from '../../lib/backup.js';
-  import { statsEnabled, setStatsEnabled } from '../../lib/stores/settings.js';
+  import {
+    statsEnabled,
+    setStatsEnabled,
+    blurTrackMeta,
+    blurPlaylistNames,
+    blurNowPlaying,
+    setSetting,
+  } from '../../lib/stores/settings.js';
   import StoragePanel from '../StoragePanel.svelte';
   import LinkedFolders from '../LinkedFolders.svelte';
+  import AppearanceSettings from '../AppearanceSettings.svelte';
+  import AdvancedSettings from '../AdvancedSettings.svelte';
   import Icon from '../Icon.svelte';
+
+  const blurToggles = [
+    {
+      key: 'blurTrackMeta',
+      label: 'Blur track title, artist, and album names',
+      hint: 'Track metadata is blurred in the Library and Playlists views.',
+    },
+    {
+      key: 'blurPlaylistNames',
+      label: 'Blur playlist names',
+      hint: 'Playlist names are blurred everywhere they appear.',
+    },
+    {
+      key: 'blurNowPlaying',
+      label: 'Blur currently playing title and artist',
+      hint: 'The player bar hides what is playing right now.',
+    },
+  ];
+
+  let blurValues = $derived({
+    blurTrackMeta: $blurTrackMeta,
+    blurPlaylistNames: $blurPlaylistNames,
+    blurNowPlaying: $blurNowPlaying,
+  });
 
   let exporting = $state(false);
   let exportStatus = $state(null); // { ok, message }
@@ -48,7 +81,7 @@
       </p>
 
       <button
-        class="mt-4 flex items-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-surface-950 hover:bg-accent-400 disabled:opacity-40"
+        class="btn-solid mt-4 flex items-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40"
         disabled={exporting || $tracks.length === 0}
         onclick={doExport}
         data-testid="export-library"
@@ -87,6 +120,29 @@
           </span>
         </span>
       </label>
+
+      {#each blurToggles as toggle (toggle.key)}
+        <label class="mt-3 flex items-start gap-3">
+          <input
+            type="checkbox"
+            class="mt-0.5 h-5 w-5 accent-[var(--color-accent-500)]"
+            checked={blurValues[toggle.key]}
+            onchange={(e) => setSetting(toggle.key, e.currentTarget.checked)}
+            data-testid="{toggle.key}-toggle"
+          />
+          <span class="text-sm">
+            {toggle.label}
+            <span class="block text-xs text-zinc-500">{toggle.hint}</span>
+          </span>
+        </label>
+      {/each}
+      <p class="mt-3 text-xs text-zinc-500">
+        Individual tracks and playlists can also be blurred with the
+        <Icon name="eye" size={12} class="mx-0.5 inline" /> button next to each item.
+      </p>
     </div>
+
+    <AppearanceSettings />
+    <AdvancedSettings />
   </div>
 </section>

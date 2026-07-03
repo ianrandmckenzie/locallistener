@@ -1,0 +1,16 @@
+[package]
+name = "localplayer-backend"
+version = "0.1.0"
+edition = "2021"
+description = "Off-the-shelf remote backend for LocalPlayer (Settings → Advanced → Third-party backend)"
+license = "MIT"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }
+tower-http = { version = "0.6", features = ["cors", "limit"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[profile.release]
+lto = true

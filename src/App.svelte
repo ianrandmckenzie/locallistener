@@ -7,14 +7,27 @@
   import PlaylistsView from './components/views/PlaylistsView.svelte';
   import UploadView from './components/views/UploadView.svelte';
   import SettingsView from './components/views/SettingsView.svelte';
-  import { activeView } from './lib/stores/ui.js';
+  import AssistantView from './components/views/AssistantView.svelte';
+  import { activeView, navigate } from './lib/stores/ui.js';
+  import { incompleteTracks } from './lib/assistant.js';
   import { initAudio } from './lib/stores/audio.js';
   import { refreshTracks } from './lib/stores/library.js';
   import { refreshPlaylists } from './lib/stores/playlists.js';
   import { refreshFolders } from './lib/stores/folders.js';
-  import { initSettings } from './lib/stores/settings.js';
+  import { initSettings, theme } from './lib/stores/settings.js';
+  import { applyTheme } from './lib/theme.js';
 
   let ready = $state(false);
+
+  $effect(() => applyTheme($theme));
+
+  // The assistant view only exists while tracks are missing metadata; if the
+  // last one is resolved while the view is open, fall back to the library.
+  $effect(() => {
+    if ($activeView === 'assistant' && ready && $incompleteTracks.length === 0) {
+      navigate('library');
+    }
+  });
 
   onMount(async () => {
     await Promise.all([
@@ -31,7 +44,7 @@
 <div class="flex h-full flex-col">
   <div class="flex min-h-0 flex-1">
     <Nav />
-    <main class="min-w-0 flex-1 overflow-y-auto" data-testid="main">
+    <main class="pattern-app min-w-0 flex-1 overflow-y-auto" data-testid="main">
       <!-- Mobile header -->
       <header class="sticky top-0 z-20 border-b border-surface-700 bg-surface-950/95 px-4 py-3 backdrop-blur md:hidden">
         <p class="text-base font-bold tracking-tight text-accent-400">LocalPlayer</p>
@@ -44,6 +57,8 @@
           <PlaylistsView />
         {:else if $activeView === 'upload'}
           <UploadView />
+        {:else if $activeView === 'assistant'}
+          <AssistantView />
         {:else if $activeView === 'settings'}
           <SettingsView />
         {/if}

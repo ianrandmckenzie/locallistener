@@ -1,5 +1,5 @@
 <script>
-  import { tracks, removeTrack } from '../../lib/stores/library.js';
+  import { tracks, removeTrack, saveTrack } from '../../lib/stores/library.js';
   import { playlists, addTrackToPlaylist } from '../../lib/stores/playlists.js';
   import {
     currentTrack,
@@ -9,9 +9,10 @@
   } from '../../lib/stores/audio.js';
   import { formatTime, currentMixEntry } from '../../lib/utils/time.js';
   import { formatListenDuration, aggregateByField } from '../../lib/utils/stats.js';
-  import { statsEnabled } from '../../lib/stores/settings.js';
+  import { statsEnabled, blurTrackMeta } from '../../lib/stores/settings.js';
   import TrackEditor from '../TrackEditor.svelte';
   import Icon from '../Icon.svelte';
+  import Artwork from '../Artwork.svelte';
 
   let editingTrack = $state(null);
   let expandedMixId = $state(null);
@@ -42,6 +43,10 @@
     await removeTrack(id);
     confirmDeleteId = null;
   }
+
+  function toggleBlur(track) {
+    saveTrack({ ...track, blurred: !track.blurred });
+  }
 </script>
 
 <section class="p-4 sm:p-6" data-testid="library-view">
@@ -57,11 +62,18 @@
         <li>
           <div class="flex items-center gap-2 px-3 py-2.5 sm:px-4">
             <button
-              class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-700 text-sm hover:bg-accent-500 hover:text-surface-950"
+              class="group relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-700 text-sm hover:bg-accent-500 hover:text-on-accent"
               onclick={() => play(i)}
               aria-label="Play {track.title}"
               data-testid="play-track-{track.id}"
-            ><Icon name="play" size={16} /></button>
+            >
+              {#if track.artwork}
+                <Artwork blob={track.artwork} alt="" size={44} class="absolute inset-0 h-full w-full {track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}" />
+                <span class="relative grid h-full w-full place-items-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100"><Icon name="play" size={16} /></span>
+              {:else}
+                <Icon name="play" size={16} />
+              {/if}
+            </button>
 
             <button
               class="min-w-0 flex-1 py-1 text-left"
@@ -70,7 +82,7 @@
                 : play(i)}
             >
               <p class="truncate text-sm font-medium {$currentTrack?.id === track.id ? 'text-accent-400' : ''}">
-                {track.title}
+                <span class={track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}>{track.title}</span>
                 {#if track.type === 'mix'}
                   <span class="ml-1.5 rounded bg-surface-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-400">Mix</span>
                 {/if}
@@ -79,7 +91,7 @@
                 {/if}
               </p>
               <p class="truncate text-xs text-zinc-500">
-                {track.artist || 'Unknown artist'}{track.album ? ` · ${track.album}` : ''}
+                <span class={track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}>{track.artist || 'Unknown artist'}{track.album ? ` · ${track.album}` : ''}</span>
                 · {formatTime(track.duration)}
                 {#if $statsEnabled}
                   · {track.playCount || 0} play{(track.playCount || 0) === 1 ? '' : 's'}
@@ -89,6 +101,14 @@
             </button>
 
             <div class="flex shrink-0 items-center">
+              <button
+                class="grid h-10 w-10 place-items-center rounded-full hover:bg-surface-700 {track.blurred ? 'text-accent-400' : 'text-zinc-400'}"
+                onclick={() => toggleBlur(track)}
+                title={track.blurred ? 'Show title and artist' : 'Blur title and artist'}
+                aria-label="{track.blurred ? 'Unblur' : 'Blur'} {track.title}"
+                aria-pressed={!!track.blurred}
+                data-testid="blur-track-{track.id}"
+              ><Icon name={track.blurred ? 'eye-low-vision' : 'eye'} size={16} /></button>
               <button
                 class="grid h-10 w-10 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
                 onclick={() => (addingToPlaylistTrackId = addingToPlaylistTrackId === track.id ? null : track.id)}
@@ -179,7 +199,7 @@
                     <span class="w-16 shrink-0 text-xs tabular-nums text-zinc-500">
                       {formatTime(entry.timeInSeconds)}
                     </span>
-                    <span class="min-w-0 flex-1">
+                    <span class="min-w-0 flex-1 {track.blurred || $blurTrackMeta ? 'privacy-blur' : ''}">
                       <span class="block truncate text-sm">{entry.songName}</span>
                       <span class="block truncate text-xs text-zinc-500">{entry.artist}</span>
                     </span>

@@ -1,0 +1,220 @@
+<script>
+  import { theme, setSetting } from '../lib/stores/settings.js';
+  import {
+    PALETTE,
+    COLOR_FAMILIES,
+    ICON_SETS,
+    PRESETS,
+    PATTERN_TYPES,
+    SHADOW_OPTIONS,
+    BUTTON_STYLES,
+    presetTheme,
+    extractEmojis,
+  } from '../lib/theme.js';
+  import { CURATED_FONTS, canQueryLocalFonts, listSystemFonts } from '../lib/fonts.js';
+
+  let fonts = $state(CURATED_FONTS);
+  let fontsLoaded = $state(false);
+
+  async function loadFonts() {
+    fonts = await listSystemFonts();
+    fontsLoaded = true;
+  }
+
+  /** Applies a partial update and flags the theme as hand-tuned. */
+  function update(patch) {
+    setSetting('theme', { ...$theme, ...patch, preset: 'custom' });
+  }
+
+  function applyPreset(id) {
+    setSetting('theme', presetTheme(id));
+  }
+
+  function updatePattern(key, patch) {
+    update({ [key]: { ...$theme[key], ...patch } });
+  }
+
+  const shadowLabels = {
+    none: 'None (default)',
+    shadow: 'Shadow',
+    heavy: 'Heavy shadow',
+    brutal: 'Neo-brutalist',
+  };
+  const buttonStyleLabels = {
+    default: 'Mixed (default)',
+    sharp: 'Sharp',
+    pill: 'Pills & circles',
+    rounded: 'Rounded',
+  };
+  const patternLabels = {
+    none: 'None',
+    dots: 'Dots',
+    rosette: 'Rosette dots',
+    squares: 'Squares',
+    diamonds: 'Diamonds',
+    pluses: 'Pluses',
+    minuses: 'Minuses',
+    plusminus: 'Pluses + minuses',
+    emoji: 'Emojis',
+  };
+  const patternRegions = [
+    { key: 'patternApp', label: 'App background' },
+    { key: 'patternSidebar', label: 'Sidebar background' },
+    { key: 'patternPlayer', label: 'Player background' },
+  ];
+</script>
+
+{#snippet colorPicker(label, key, extra = [])}
+  <div>
+    <p class="mb-1.5 text-xs font-medium text-zinc-400">{label}</p>
+    <div class="flex flex-wrap gap-1.5">
+      {#each extra as option (option)}
+        <button
+          class="rounded-md border px-2 py-1 text-[11px] font-medium
+            {$theme[key] === option
+            ? 'border-accent-500 text-accent-400'
+            : 'border-surface-600 text-zinc-400 hover:border-zinc-500'}"
+          onclick={() => update({ [key]: option })}
+        >{option}</button>
+      {/each}
+      {#each COLOR_FAMILIES as family (family)}
+        <button
+          class="h-6 w-6 rounded-md border-2 {$theme[key] === family
+            ? 'border-accent-400 ring-2 ring-accent-500/50'
+            : 'border-surface-600'}"
+          style="background-color: {PALETTE[family][500]}"
+          title={family}
+          aria-label="{label}: {family}"
+          aria-pressed={$theme[key] === family}
+          data-testid="{key}-{family}"
+        onclick={() => update({ [key]: family })}
+        ></button>
+      {/each}
+    </div>
+  </div>
+{/snippet}
+
+{#snippet selectRow(label, key, options, labels)}
+  <label class="block">
+    <span class="mb-1 block text-xs font-medium text-zinc-400">{label}</span>
+    <select
+      class="w-full rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+      value={$theme[key]}
+      onchange={(e) => update({ [key]: e.currentTarget.value })}
+      data-testid="theme-{key}"
+    >
+      {#each options as option (option)}
+        <option value={option}>{labels ? labels[option] : option}</option>
+      {/each}
+    </select>
+  </label>
+{/snippet}
+
+{#snippet fontRow(label, key)}
+  <label class="block">
+    <span class="mb-1 block text-xs font-medium text-zinc-400">{label}</span>
+    <input
+      class="w-full rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+      list="appearance-fonts"
+      placeholder="System default"
+      value={$theme[key]}
+      onchange={(e) => update({ [key]: e.currentTarget.value.trim() })}
+      data-testid="theme-{key}"
+    />
+  </label>
+{/snippet}
+
+<div class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5" data-testid="appearance-section">
+  <h2 class="text-base font-semibold">Appearance</h2>
+  <p class="mt-1 text-xs leading-relaxed text-zinc-500">
+    Start from a preset, then fine-tune colors, fonts, buttons, and background
+    patterns. Everything is saved on this device.
+  </p>
+
+  <!-- Presets -->
+  <div class="mt-4 flex flex-wrap gap-2">
+    {#each PRESETS as preset (preset.id)}
+      <button
+        class="rounded-lg border px-3 py-2 text-xs font-semibold
+          {$theme.preset === preset.id
+          ? 'border-accent-500 bg-surface-700 text-accent-400'
+          : 'border-surface-600 text-zinc-300 hover:bg-surface-800'}"
+        onclick={() => applyPreset(preset.id)}
+        data-testid="preset-{preset.id}"
+      >{preset.label}</button>
+    {/each}
+  </div>
+
+  <div class="mt-5 space-y-4">
+    <label class="flex items-center gap-3">
+      <input
+        type="checkbox"
+        class="h-5 w-5 accent-[var(--color-accent-500)]"
+        checked={$theme.darkMode}
+        onchange={(e) => update({ darkMode: e.currentTarget.checked })}
+        data-testid="theme-darkMode"
+      />
+      <span class="text-sm">Dark mode</span>
+    </label>
+
+    {@render colorPicker('Text color', 'textColor')}
+    {@render colorPicker('Background color', 'bgColor')}
+    {@render colorPicker('Button color', 'buttonColor')}
+    {@render colorPicker('Icon color', 'iconColor', ['auto'])}
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      {@render selectRow('Icon type', 'iconSet', ICON_SETS, null)}
+      {@render selectRow('Button style', 'buttonStyle', BUTTON_STYLES, buttonStyleLabels)}
+      {@render fontRow('Heading font', 'headingFont')}
+      {@render fontRow('Body font', 'bodyFont')}
+      {@render selectRow('Heading shadow', 'headingShadow', SHADOW_OPTIONS, shadowLabels)}
+      {@render selectRow('Button shadow', 'buttonShadow', SHADOW_OPTIONS, shadowLabels)}
+    </div>
+
+    <datalist id="appearance-fonts">
+      {#each fonts as font (font)}
+        <option value={font}></option>
+      {/each}
+    </datalist>
+
+    {#if canQueryLocalFonts() && !fontsLoaded}
+      <button
+        class="rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
+        onclick={loadFonts}
+      >Load fonts installed on this system</button>
+    {:else if fontsLoaded}
+      <p class="text-xs text-zinc-500">{fonts.length} system fonts available in the pickers.</p>
+    {/if}
+
+    <!-- Background patterns -->
+    <div class="grid gap-4 sm:grid-cols-3">
+      {#each patternRegions as region (region.key)}
+        <div>
+          <span class="mb-1 block text-xs font-medium text-zinc-400">{region.label}</span>
+          <select
+            class="w-full rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+            value={$theme[region.key]?.type ?? 'none'}
+            onchange={(e) => updatePattern(region.key, { type: e.currentTarget.value })}
+            data-testid="{region.key}-type"
+          >
+            {#each PATTERN_TYPES as type (type)}
+              <option value={type}>{patternLabels[type]}</option>
+            {/each}
+          </select>
+          {#if $theme[region.key]?.type === 'emoji'}
+            <input
+              class="mt-2 w-full rounded-lg border border-surface-600 bg-surface-900 px-3 py-2 text-sm outline-none focus:border-accent-500"
+              placeholder="Up to 5 emojis, e.g. 🎧🎵"
+              value={$theme[region.key]?.emojis ?? ''}
+              onchange={(e) =>
+                updatePattern(region.key, {
+                  emojis: extractEmojis(e.currentTarget.value).join(''),
+                })}
+              data-testid="{region.key}-emojis"
+            />
+          {/if}
+        </div>
+      {/each}
+    </div>
+  </div>
+</div>

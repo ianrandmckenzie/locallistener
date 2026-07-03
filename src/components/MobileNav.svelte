@@ -1,18 +1,22 @@
 <script>
   import { activeView, navigate } from '../lib/stores/ui.js';
+  import { incompleteTracks } from '../lib/assistant.js';
   import Icon from './Icon.svelte';
 
-  const items = [
+  let items = $derived([
     { id: 'library', label: 'Library', icon: 'library' },
     { id: 'playlists', label: 'Playlists', icon: 'playlists' },
     { id: 'upload', label: 'Upload', icon: 'upload' },
+    ...($incompleteTracks.length > 0
+      ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones' }]
+      : []),
     { id: 'settings', label: 'Settings', icon: 'settings' },
-  ];
+  ]);
 </script>
 
 <!-- Mobile bottom tab bar, rendered below the player bar in the app shell -->
 <nav
-  class="flex border-t border-surface-700 bg-surface-900 md:hidden"
+  class="pattern-sidebar flex border-t border-surface-700 bg-surface-900 md:hidden"
   aria-label="Main"
 >
   {#each items as item (item.id)}

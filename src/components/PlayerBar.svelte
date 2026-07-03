@@ -20,7 +20,9 @@
     cycleRepeat,
   } from '../lib/stores/audio.js';
   import { formatTime } from '../lib/utils/time.js';
+  import { blurNowPlaying } from '../lib/stores/settings.js';
   import Icon from './Icon.svelte';
+  import Artwork from './Artwork.svelte';
 
   const shuffleLabels = {
     off: 'Shuffle off',
@@ -33,6 +35,7 @@
     off: "Don't repeat",
   };
 
+  let blurred = $derived($blurNowPlaying || !!$currentTrack?.blurred);
   let seekPct = $derived($duration > 0 ? ($currentTime / $duration) * 100 : 0);
   let volumePct = $derived($muted ? 0 : $volume * 100);
 
@@ -45,7 +48,7 @@
 </script>
 
 <footer
-  class="border-t border-surface-700 bg-surface-900/95 backdrop-blur"
+  class="pattern-player border-t border-surface-700 bg-surface-900/95 backdrop-blur"
   data-testid="player-bar"
 >
   <!-- Seek bar spans the full width, flush with the top edge -->
@@ -66,36 +69,41 @@
 
   <div class="mx-auto flex max-w-5xl items-center gap-3 px-3 pb-2 sm:gap-4 sm:px-4">
     <!-- Track / mix info -->
-    <div class="min-w-0 flex-1 py-1" data-testid="now-playing">
-      {#if $playbackError}
-        <p class="flex items-center gap-1 truncate text-xs text-red-400" data-testid="playback-error" title={$playbackError}>
-          <Icon name="warning" size={12} />
-          {$playbackError}
-        </p>
+    <div class="flex min-w-0 flex-1 items-center gap-2.5 py-1" data-testid="now-playing">
+      {#if $currentTrack?.artwork}
+        <Artwork blob={$currentTrack.artwork} alt="" size={40} class="hidden shrink-0 rounded sm:block" />
       {/if}
-      {#if $currentTrack}
-        {#if $currentMixSong}
-          <p class="truncate text-sm font-semibold" data-testid="now-playing-title">
-            {$currentMixSong.songName}
-          </p>
-          <p class="truncate text-xs text-zinc-400">
-            {$currentMixSong.artist}
-            <span class="text-zinc-500"> · {$currentTrack.title}</span>
-          </p>
-        {:else}
-          <p class="truncate text-sm font-semibold" data-testid="now-playing-title">
-            {$currentTrack.title}
-          </p>
-          <p class="truncate text-xs text-zinc-400">
-            {$currentTrack.artist || 'Unknown artist'}
+      <div class="min-w-0 flex-1">
+        {#if $playbackError}
+          <p class="flex items-center gap-1 truncate text-xs text-red-400" data-testid="playback-error" title={$playbackError}>
+            <Icon name="warning" size={12} />
+            {$playbackError}
           </p>
         {/if}
-        <p class="text-[11px] tabular-nums text-zinc-500">
-          {formatTime($currentTime)} / {formatTime($duration)}
-        </p>
-      {:else}
-        <p class="text-sm text-zinc-500">Nothing playing</p>
-      {/if}
+        {#if $currentTrack}
+          {#if $currentMixSong}
+            <p class="truncate text-sm font-semibold {blurred ? 'privacy-blur' : ''}" data-testid="now-playing-title">
+              {$currentMixSong.songName}
+            </p>
+            <p class="truncate text-xs text-zinc-400 {blurred ? 'privacy-blur' : ''}">
+              {$currentMixSong.artist}
+              <span class="text-zinc-500"> · {$currentTrack.title}</span>
+            </p>
+          {:else}
+            <p class="truncate text-sm font-semibold {blurred ? 'privacy-blur' : ''}" data-testid="now-playing-title">
+              {$currentTrack.title}
+            </p>
+            <p class="truncate text-xs text-zinc-400 {blurred ? 'privacy-blur' : ''}">
+              {$currentTrack.artist || 'Unknown artist'}
+            </p>
+          {/if}
+          <p class="text-[11px] tabular-nums text-zinc-500">
+            {formatTime($currentTime)} / {formatTime($duration)}
+          </p>
+        {:else}
+          <p class="text-sm text-zinc-500">Nothing playing</p>
+        {/if}
+      </div>
     </div>
 
     <!-- Transport controls -->
@@ -123,7 +131,7 @@
       ><Icon name="previous" size={20} /></button>
 
       <button
-        class="grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-surface-950 transition-colors hover:bg-accent-400"
+        class="btn-solid grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-on-accent transition-colors hover:bg-accent-400"
         onclick={togglePlay}
         aria-label={$isPlaying ? 'Pause' : 'Play'}
         data-testid="play-btn"

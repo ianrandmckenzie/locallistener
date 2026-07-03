@@ -5,6 +5,7 @@ import { getFolder } from '../db.js';
  *   - { kind: 'idb' } (or no source): Blob/ArrayBuffer stored in IndexedDB
  *   - { kind: 'folder', folderId, path }: File System Access API handle
  *   - { kind: 'tauri', path }: native file served over Tauri's asset protocol
+ *   - { kind: 'remote' }: fetched from the configured third-party backend
  */
 
 export function trackSource(track) {
@@ -79,6 +80,10 @@ export async function resolveTrackBlob(track) {
       return folderBlob(source);
     case 'tauri':
       return tauriBlob(source);
+    case 'remote': {
+      const { fetchAudioBlob } = await import('../remote.js');
+      return fetchAudioBlob(track);
+    }
     default:
       throw new Error(`Unknown track source "${source.kind}".`);
   }

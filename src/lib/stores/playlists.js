@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store';
-import * as db from '../db.js';
+import * as db from '../data.js';
 
 /** All playlists, kept in sync with IndexedDB. */
 export const playlists = writable([]);
@@ -18,6 +18,24 @@ export async function renamePlaylist(id, name) {
   const playlist = await db.getPlaylist(id);
   if (!playlist) return;
   playlist.name = name;
+  await db.updatePlaylist(playlist);
+  await refreshPlaylists();
+}
+
+/** Toggles the per-playlist name blur used by the privacy features. */
+export async function setPlaylistBlurred(id, blurred) {
+  const playlist = await db.getPlaylist(id);
+  if (!playlist) return;
+  playlist.blurred = blurred;
+  await db.updatePlaylist(playlist);
+  await refreshPlaylists();
+}
+
+/** @param {Blob|null} artwork square webp image, or null to clear */
+export async function setPlaylistArtwork(id, artwork) {
+  const playlist = await db.getPlaylist(id);
+  if (!playlist) return;
+  playlist.artwork = artwork;
   await db.updatePlaylist(playlist);
   await refreshPlaylists();
 }

@@ -9,18 +9,77 @@
   --color-accent-400: #34d399;
   --color-accent-500: #10b981;
   --color-accent-600: #059669;
+  /* Text color used on top of accent-colored buttons; retargeted by themes. */
+  --color-on-accent: #09090b;
 }
 
 html,
 body {
   height: 100%;
   background-color: var(--color-surface-950);
-  color: #e4e4e7;
+  color: var(--color-text-body, #e4e4e7);
+  font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
   -webkit-tap-highlight-color: transparent;
 }
 
 #app {
   height: 100%;
+}
+
+/* ------------------------------- theming ------------------------------- */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading, inherit);
+  text-shadow: var(--heading-shadow, none);
+}
+
+/* Button shape override (Settings → Appearance → Button style). The
+   attribute selector out-specifies the per-button rounded-* utilities. */
+[data-btn-style='sharp'] button {
+  border-radius: 0;
+}
+[data-btn-style='pill'] button {
+  border-radius: 9999px;
+}
+[data-btn-style='rounded'] button {
+  border-radius: 0.5rem;
+}
+
+/* Shadows apply only to "solid" call-to-action buttons, marked btn-solid in
+   the markup, so quiet inline/list buttons stay flat. */
+button.btn-solid {
+  box-shadow: var(--btn-shadow, none);
+}
+[data-btn-shadow='brutal'] button.btn-solid {
+  border: 2px solid #000;
+}
+
+/* Icons are masked spans so themes can tint them (see Icon.svelte). */
+.icon {
+  background-color: var(--color-icon, currentColor);
+  -webkit-mask: var(--icon-url) no-repeat center / contain;
+  mask: var(--icon-url) no-repeat center / contain;
+}
+
+/* Region background patterns (Settings → Appearance). */
+.pattern-app {
+  background-image: var(--pattern-app, none);
+}
+.pattern-sidebar {
+  background-image: var(--pattern-sidebar, none);
+}
+.pattern-player {
+  background-image: var(--pattern-player, none);
+}
+
+/* -------------------------------- privacy ------------------------------ */
+
+/* Obscures sensitive names (privacy settings / per-item blur toggles). */
+.privacy-blur {
+  filter: blur(4px);
+  user-select: none;
 }
 
 /* Consistent styling for range inputs (volume / seek) */

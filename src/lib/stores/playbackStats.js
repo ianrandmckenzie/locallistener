@@ -1,5 +1,5 @@
 import { get } from 'svelte/store';
-import { getTrack, updateTrack } from '../db.js';
+import { getTrack, updateTrack } from '../data.js';
 import { statsEnabled } from './settings.js';
 
 /**

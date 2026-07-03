@@ -1,18 +1,20 @@
 <script>
   /**
-   * Renders one of the icons in public/icons/duotone-sharp-light/.
-   * The files are placeholders (blank SVGs) pending FontAwesome Pro assets —
-   * every icon usage in the app should go through this component so the
-   * real artwork can be dropped in later without touching markup.
+   * Renders one of the icons in public/icons/<set>/. The active set comes
+   * from the theme (Settings → Appearance → Icon type), and the artwork is
+   * applied as a CSS mask so themes can tint it via --color-icon.
    */
+  import { theme } from '../lib/stores/settings.js';
+
   let { name, size = 20, label = '', class: className = '' } = $props();
+  let src = $derived(`/icons/${$theme.iconSet}/${name}.svg`);
 </script>
 
-<img
-  src="/icons/duotone-sharp-light/{name}.svg"
-  alt={label}
+<span
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
   aria-hidden={label ? undefined : 'true'}
-  width={size}
-  height={size}
-  class="inline-block shrink-0 {className}"
-/>
+  title={label || undefined}
+  class="icon inline-block shrink-0 align-middle {className}"
+  style="width:{size}px;height:{size}px;--icon-url:url('{src}')"
+></span>

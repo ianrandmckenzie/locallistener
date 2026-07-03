@@ -1,13 +1,21 @@
 <script>
-  import { saveTrack } from '../lib/stores/library.js';
+  import { get } from 'svelte/store';
+  import { tracks, saveTrack } from '../lib/stores/library.js';
   import { parseTimestamp, formatTime } from '../lib/utils/time.js';
+  import { suggestTrackMetadata, aiAvailable } from '../lib/assistant.js';
+  import { imageFileToWebP } from '../lib/utils/image.js';
   import Icon from './Icon.svelte';
+  import Artwork from './Artwork.svelte';
 
   let { track, onclose } = $props();
 
   let title = $state(track.title);
   let artist = $state(track.artist);
   let album = $state(track.album);
+  let artwork = $state(track.artwork ?? null);
+  let applyArtToAlbum = $state(false);
+  let suggesting = $state(false);
+  let suggestError = $state('');
   let isMix = $state(track.type === 'mix');
   // Editable rows keep the timestamp as raw text until save-time parsing.
   let rows = $state(
@@ -25,6 +33,32 @@
 
   function removeRow(index) {
     rows.splice(index, 1);
+  }
+
+  async function onArtworkPicked(e) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file) return;
+    error = '';
+    try {
+      artwork = await imageFileToWebP(file);
+    } catch (err) {
+      error = `Artwork failed: ${err.message}`;
+    }
+  }
+
+  async function suggest() {
+    suggesting = true;
+    suggestError = '';
+    try {
+      const s = await suggestTrackMetadata({ ...track, title, artist, album });
+      title = s.title || title;
+      artist = s.artist || artist;
+      album = s.album || album;
+    } catch (err) {
+      suggestError = err.message;
+    }
+    suggesting = false;
   }
 
   async function save() {
@@ -56,9 +90,21 @@
       title: title.trim() || track.title,
       artist: artist.trim(),
       album: album.trim(),
+      artwork,
       type: isMix ? 'mix' : 'single',
       timestamps,
     });
+
+    // Optionally share this artwork with every other track on the album.
+    const albumName = album.trim();
+    if (applyArtToAlbum && artwork && albumName) {
+      const albumTracks = get(tracks).filter(
+        (t) => t.id !== track.id && (t.album || '').trim() === albumName
+      );
+      for (const t of albumTracks) {
+        await saveTrack({ ...t, artwork });
+      }
+    }
     onclose();
   }
 </script>
@@ -75,12 +121,25 @@
   >
     <div class="mb-4 flex items-center justify-between">
       <h2 class="text-lg font-semibold">Edit track</h2>
-      <button
-        class="grid h-10 w-10 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
-        onclick={onclose}
-        aria-label="Close editor"
-      ><Icon name="close" size={18} /></button>
+      <div class="flex items-center gap-1">
+        <button
+          class="rounded-lg bg-surface-700 px-3 py-2 text-xs font-semibold hover:bg-surface-600 disabled:opacity-40"
+          onclick={suggest}
+          disabled={suggesting}
+          title={aiAvailable() ? 'Fill missing fields using the configured AI provider' : 'Fill missing fields by parsing the filename (configure an AI provider in the Assistant view)'}
+          data-testid="ai-suggest"
+        >{suggesting ? 'Thinking…' : '✨ AI assist'}</button>
+        <button
+          class="grid h-10 w-10 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
+          onclick={onclose}
+          aria-label="Close editor"
+        ><Icon name="close" size={18} /></button>
+      </div>
     </div>
+
+    {#if suggestError}
+      <p class="mb-3 text-sm text-red-400" role="alert">{suggestError}</p>
+    {/if}
 
     <div class="space-y-3">
       <label class="block">
@@ -108,10 +167,32 @@
         />
       </label>
 
+      <!-- Artwork -->
+      <div class="flex items-center gap-3">
+        <label class="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg border border-surface-600 bg-surface-900" title="Set artwork">
+          {#if artwork}
+            <Artwork blob={artwork} alt="Track artwork" size={80} class="absolute inset-0 h-full w-full" />
+          {:else}
+            <Icon name="upload" size={20} label="Add artwork" />
+          {/if}
+          <input type="file" accept="image/*" class="hidden" onchange={onArtworkPicked} data-testid="artwork-input" />
+        </label>
+        <div class="min-w-0 flex-1 text-xs text-zinc-500">
+          <p>Square artwork, stored as webp.</p>
+          {#if artwork}
+            <button class="mt-1 text-red-400 hover:underline" onclick={() => (artwork = null)} data-testid="artwork-remove">Remove artwork</button>
+            <label class="mt-1 flex items-center gap-2">
+              <input type="checkbox" class="h-4 w-4 accent-[var(--color-accent-500)]" bind:checked={applyArtToAlbum} data-testid="artwork-apply-album" />
+              <span>Use as album art for every track on “{album.trim() || '…'}”</span>
+            </label>
+          {/if}
+        </div>
+      </div>
+
       <label class="flex items-center gap-3 py-1">
         <input
           type="checkbox"
-          class="h-5 w-5 accent-emerald-500"
+          class="h-5 w-5 accent-[var(--color-accent-500)]"
           bind:checked={isMix}
           data-testid="mix-toggle"
         />
@@ -172,7 +253,7 @@
           onclick={onclose}
         >Cancel</button>
         <button
-          class="rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-surface-950 hover:bg-accent-400"
+          class="btn-solid rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400"
           onclick={save}
           data-testid="save-track"
         >Save</button>
