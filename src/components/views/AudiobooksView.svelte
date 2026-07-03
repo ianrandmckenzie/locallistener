@@ -95,7 +95,7 @@
     try {
       for (const file of manualFiles) {
         if (isAaxFileName(file.name)) {
-          results.push({ name: file.name, ok: false, message: 'Audible .aax files are DRM-protected and cannot be imported directly. Convert them to a DRM-free format such as .m4b or .mp3 first.' });
+          results.push({ name: file.name, ok: false, message: 'Audible .aax files are DRM-protected and cannot be imported directly. Use the Libation app to convert them to DRM-free .m4b or .mp3 files first, then import them here.' });
           continue;
         }
         if (!isAudioFile(file)) {
@@ -215,7 +215,7 @@
         <div class="flex items-start justify-between gap-3">
           <div>
             <h3 class="text-base font-semibold">Add Audiobook</h3>
-            <p class="mt-1 text-xs text-zinc-500">Import DRM-free audio files and mark them as audiobooks. Audible .aax files need to be converted first.</p>
+            <p class="mt-1 text-xs text-zinc-500">Import DRM-free audio files and mark them as audiobooks. Audible .aax files need to be converted first, and Libation can turn them into .m4b files for import here.</p>
           </div>
           <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700" onclick={closeAddDialog} aria-label="Close add audiobook">
             <Icon name="close" size={16} />
@@ -242,7 +242,7 @@
           {/if}
 
           <p class="text-xs leading-relaxed text-zinc-500">
-            Audible .aax files are DRM-protected and cannot be imported directly in the browser. Convert them to a DRM-free format such as .m4b or .mp3 before importing.
+            Audible .aax files are DRM-protected and cannot be imported directly in the browser. Use Libation to convert them to DRM-free .m4b or .mp3 files before importing.
           </p>
 
           {#if importError}<p class="text-sm text-red-400" role="alert">{importError}</p>{/if}

@@ -15,7 +15,6 @@
     ...($incompleteTracks.length > 0
       ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones', badge: $incompleteTracks.length }]
       : []),
-    { id: 'settings', label: 'Settings', icon: 'settings' },
   ]);
 
   const BLUR_MODES = ['selective', 'all', 'none'];
@@ -103,6 +102,15 @@
     >
       <Icon name="hand-holding-heart" size={18} />
       Support artists
+    </button>
+
+    <button
+      class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-400 transition-colors hover:bg-surface-800 hover:text-zinc-200"
+      onclick={() => navigate('settings')}
+      data-testid="nav-settings"
+    >
+      <Icon name="settings" size={18} />
+      Settings
     </button>
 
   </div>

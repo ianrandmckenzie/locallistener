@@ -8,14 +8,44 @@
   import Icon from '../Icon.svelte';
   import Artwork from '../Artwork.svelte';
 
-  let favoriteTracks = $derived($tracks.filter((track) => track.favorite));
+  function favoriteOrderValue(track) {
+    return Number.isFinite(track.favoriteOrder) ? track.favoriteOrder : track.id;
+  }
+
+  let favoriteTracks = $derived(
+    $tracks
+      .filter((track) => track.favorite)
+      .slice()
+      .sort((a, b) => favoriteOrderValue(a) - favoriteOrderValue(b) || a.id - b.id)
+  );
 
   function play(index) {
     playFromContext(favoriteTracks.map((track) => track.id), index);
   }
 
   async function toggleFavorite(track) {
-    await saveTrack({ ...track, favorite: !track.favorite });
+    await saveTrack({
+      ...track,
+      favorite: !track.favorite,
+      favoriteOrder: track.favorite ? null : Math.max(0, ...favoriteTracks.map((item) => favoriteOrderValue(item))) + 1,
+    });
+  }
+
+  async function moveFavoriteTrack(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= favoriteTracks.length) return;
+
+    const ordered = favoriteTracks.map((track, i) => ({
+      ...track,
+      favoriteOrder: Number.isFinite(track.favoriteOrder) ? track.favoriteOrder : i,
+    }));
+
+    [ordered[index].favoriteOrder, ordered[target].favoriteOrder] = [
+      ordered[target].favoriteOrder,
+      ordered[index].favoriteOrder,
+    ];
+
+    await Promise.all(ordered.map((track) => saveTrack(track)));
   }
 </script>
 
@@ -75,6 +105,20 @@
                 title={track.blurred ? 'Show title and artist' : 'Blur title and artist'}
                 aria-label="{track.blurred ? 'Unblur' : 'Blur'} {track.title}"
               ><Icon name={track.blurred ? 'eye-low-vision' : 'eye'} size={16} /></button>
+              <button
+                class="grid h-10 w-9 place-items-center rounded-lg text-zinc-400 hover:bg-surface-700 disabled:opacity-25"
+                disabled={i === 0}
+                onclick={() => moveFavoriteTrack(i, -1)}
+                aria-label="Move {track.title} up"
+                data-testid="favorite-move-up-{i}"
+              ><Icon name="arrow-up" size={16} /></button>
+              <button
+                class="grid h-10 w-9 place-items-center rounded-lg text-zinc-400 hover:bg-surface-700 disabled:opacity-25"
+                disabled={i === favoriteTracks.length - 1}
+                onclick={() => moveFavoriteTrack(i, 1)}
+                aria-label="Move {track.title} down"
+                data-testid="favorite-move-down-{i}"
+              ><Icon name="arrow-down" size={16} /></button>
             </div>
           </div>
         </li>

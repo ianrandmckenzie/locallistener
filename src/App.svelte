@@ -63,11 +63,6 @@
   <div class="flex min-h-0 flex-1">
     <Nav />
     <main class="pattern-app min-w-0 flex-1 overflow-y-auto" data-testid="main">
-      <!-- Mobile header -->
-      <header class="sticky top-0 z-20 hidden border-b border-surface-700 bg-surface-950/95 px-4 py-3 backdrop-blur md:block">
-        <p class="text-base font-bold tracking-tight text-accent-400">LocalListener</p>
-      </header>
-
       {#if ready}
         {#if $activeView === 'library'}
           <LibraryView />

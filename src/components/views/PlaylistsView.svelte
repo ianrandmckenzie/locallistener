@@ -64,6 +64,11 @@
     playFromContext(playlistTracks.map((t) => t.id), startIndex);
   }
 
+  function playPlaylistItems(trackIds, startIndex = 0) {
+    if (trackIds.length === 0) return;
+    playFromContext(trackIds, startIndex);
+  }
+
   function toggleSelectMode() {
     selectMode = !selectMode;
     if (!selectMode) {
@@ -178,6 +183,14 @@
                   </span>
                 </span>
               </button>
+              <button
+                class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
+                onclick={() => playPlaylistItems(pl.trackIds, 0)}
+                title="Play playlist"
+                aria-label="Play {pl.name}"
+                disabled={pl.trackIds.length === 0}
+                data-testid="play-playlist-{pl.id}"
+              ><Icon name="play" size={16} /></button>
               <button
                 class="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-surface-700 {pl.blurred ? 'text-accent-400' : 'text-zinc-400'}"
                 onclick={() => setPlaylistBlurred(pl.id, !pl.blurred)}

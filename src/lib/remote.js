@@ -83,6 +83,7 @@ const TRACK_FIELDS = [
   'type',
   'timestamps',
   'favorite',
+  'favoriteOrder',
   'paid',
   'supportLink',
   'blurred',

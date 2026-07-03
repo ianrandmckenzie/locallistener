@@ -482,43 +482,15 @@
     {#if bulkPlaylistOpen && selectedTracks.length > 0}
       <BulkAddToPlaylistModal tracks={selectedTracks} onclose={() => (bulkPlaylistOpen = false)} />
     {/if}
-   </section>
-
-   {#if editingTrack}
+   {#if false}
      <TrackEditor track={editingTrack} onclose={() => (editingTrack = null)} />
    {/if}
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="flex items-center gap-2 text-sm text-zinc-300">
-          <input type="checkbox" class="h-4 w-4 accent-[var(--color-accent-500)]" checked={allSelected} onclick={toggleAllSelected} />
-          <span>Select all</span>
-        </label>
-        <span class="ml-auto text-xs text-zinc-500">{selectedCount} selected</span>
-        {#if selectedCount > 0}
-          <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={bulkBlur} title="Blur selected" aria-label="Blur selected">
-            <Icon name="eye" size={16} />
-          </button>
-          <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => (bulkPlaylistOpen = true)} title="Add selected to playlist" aria-label="Add selected to playlist">
-            <Icon name="add" size={16} />
-          </button>
-          <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => (bulkEditOpen = true)} title="Edit selected" aria-label="Edit selected">
-            <Icon name="edit" size={16} />
-          </button>
-          <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={() => selectedTracks.forEach((track) => enqueueToQueue(track.id))} title="Add selected to queue" aria-label="Add selected to queue">
-            <Icon name="album-circle-plus" size={16} />
-          </button>
-          <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800" onclick={openBulkArtworkPicker} title="Set thumbnail image" aria-label="Set thumbnail image">
-            <Icon name="image" size={16} />
-          </button>
-        {/if}
-      </div>
-    </div>
-  {/if}
 
-  {#if musicTracks.length === 0}
+  {#if false}
     <div class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400">
       No music yet. Use <strong>Add Music</strong> to add audio files.
     </div>
-  {:else}
+  {:else if false}
     <ul class="divide-y divide-surface-800 rounded-xl bg-surface-900 edge-surface" data-testid="track-list">
       {#each musicTracks as track, i (track.id)}
         <li>

@@ -14,6 +14,7 @@
     ...($incompleteTracks.length > 0
       ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones' }]
       : []),
+    { id: 'support', label: 'Support artists', icon: 'hand-holding-heart' },
     { id: 'settings', label: 'Settings', icon: 'settings' },
   ]);
 </script>

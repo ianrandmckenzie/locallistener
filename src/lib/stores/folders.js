@@ -34,9 +34,19 @@ export async function collectAudioFiles(dirHandle, prefix = '') {
 }
 
 async function addLinkedTracks(entries, folderId, makeSource, probe) {
+  const tauriReadFile = async (path) => {
+    try {
+      const { readFile } = await import('@tauri-apps/plugin-fs');
+      return new Blob([await readFile(path)]);
+    } catch {
+      return null;
+    }
+  };
+
   let added = 0;
   for (const entry of entries) {
-    const metadata = await readAudioMetadata(entry.file);
+    const file = entry.file ?? (entry.path ? await tauriReadFile(entry.path) : null);
+    const metadata = file ? await readAudioMetadata(file) : { title: titleFromPath(entry.path), artist: '', album: '', duration: 0 };
     await db.addTrack({
       title: metadata.title || titleFromPath(entry.path),
       artist: metadata.artist,

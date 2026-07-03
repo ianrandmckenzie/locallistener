@@ -13,6 +13,7 @@ export const AUDIO_EXTENSIONS = [
   'weba',
   'webm',
   'm4a',
+  'm4b',
   'mp4',
   'aac',
   'flac',
