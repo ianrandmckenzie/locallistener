@@ -1,0 +1,179 @@
+<script>
+  import {
+    currentTrack,
+    currentMixSong,
+    isPlaying,
+    currentTime,
+    duration,
+    volume,
+    muted,
+    shuffleMode,
+    repeatMode,
+    playbackError,
+    togglePlay,
+    next,
+    previous,
+    seek,
+    setVolume,
+    toggleMute,
+    cycleShuffle,
+    cycleRepeat,
+  } from '../lib/stores/audio.js';
+  import { formatTime } from '../lib/utils/time.js';
+
+  const shuffleLabels = {
+    off: 'Shuffle off',
+    playlist: 'Shuffle playlist',
+    all: 'Shuffle all',
+  };
+  const repeatLabels = {
+    all: 'Repeat all',
+    song: 'Repeat song',
+    off: "Don't repeat",
+  };
+
+  let seekPct = $derived($duration > 0 ? ($currentTime / $duration) * 100 : 0);
+  let volumePct = $derived($muted ? 0 : $volume * 100);
+
+  function onSeekInput(e) {
+    if ($duration > 0) seek((e.currentTarget.value / 100) * $duration);
+  }
+  function onVolumeInput(e) {
+    setVolume(e.currentTarget.value / 100);
+  }
+</script>
+
+<footer
+  class="border-t border-surface-700 bg-surface-900/95 backdrop-blur"
+  data-testid="player-bar"
+>
+  <!-- Seek bar spans the full width, flush with the top edge -->
+  <div class="px-3 pt-1">
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="0.1"
+      value={seekPct}
+      style="--fill: {seekPct}%"
+      class="block h-4 w-full"
+      aria-label="Seek"
+      disabled={!$currentTrack}
+      oninput={onSeekInput}
+    />
+  </div>
+
+  <div class="mx-auto flex max-w-5xl items-center gap-3 px-3 pb-2 sm:gap-4 sm:px-4">
+    <!-- Track / mix info -->
+    <div class="min-w-0 flex-1 py-1" data-testid="now-playing">
+      {#if $playbackError}
+        <p class="truncate text-xs text-red-400" data-testid="playback-error" title={$playbackError}>
+          ⚠️ {$playbackError}
+        </p>
+      {/if}
+      {#if $currentTrack}
+        {#if $currentMixSong}
+          <p class="truncate text-sm font-semibold" data-testid="now-playing-title">
+            {$currentMixSong.songName}
+          </p>
+          <p class="truncate text-xs text-zinc-400">
+            {$currentMixSong.artist}
+            <span class="text-zinc-500"> · {$currentTrack.title}</span>
+          </p>
+        {:else}
+          <p class="truncate text-sm font-semibold" data-testid="now-playing-title">
+            {$currentTrack.title}
+          </p>
+          <p class="truncate text-xs text-zinc-400">
+            {$currentTrack.artist || 'Unknown artist'}
+          </p>
+        {/if}
+        <p class="text-[11px] tabular-nums text-zinc-500">
+          {formatTime($currentTime)} / {formatTime($duration)}
+        </p>
+      {:else}
+        <p class="text-sm text-zinc-500">Nothing playing</p>
+      {/if}
+    </div>
+
+    <!-- Transport controls -->
+    <div class="flex items-center gap-1 sm:gap-2">
+      <button
+        class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$shuffleMode !== 'off' ? 'text-accent-400' : 'text-zinc-400'}"
+        onclick={cycleShuffle}
+        title={shuffleLabels[$shuffleMode]}
+        aria-label={shuffleLabels[$shuffleMode]}
+        data-testid="shuffle-btn"
+      >
+        🔀
+        {#if $shuffleMode === 'playlist'}
+          <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">P</span>
+        {:else if $shuffleMode === 'all'}
+          <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">A</span>
+        {/if}
+      </button>
+
+      <button
+        class="grid h-11 w-11 place-items-center rounded-full text-xl text-zinc-200 transition-colors hover:bg-surface-700"
+        onclick={previous}
+        aria-label="Previous track"
+        data-testid="prev-btn"
+      >⏮</button>
+
+      <button
+        class="grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-surface-950 transition-colors hover:bg-accent-400"
+        onclick={togglePlay}
+        aria-label={$isPlaying ? 'Pause' : 'Play'}
+        data-testid="play-btn"
+      >{$isPlaying ? '⏸' : '▶'}</button>
+
+      <button
+        class="grid h-11 w-11 place-items-center rounded-full text-xl text-zinc-200 transition-colors hover:bg-surface-700"
+        onclick={next}
+        aria-label="Next track"
+        data-testid="next-btn"
+      >⏭</button>
+
+      <button
+        class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$repeatMode !== 'off' ? 'text-accent-400' : 'text-zinc-400'}"
+        onclick={cycleRepeat}
+        title={repeatLabels[$repeatMode]}
+        aria-label={repeatLabels[$repeatMode]}
+        data-testid="repeat-btn"
+      >
+        🔁
+        {#if $repeatMode === 'song'}
+          <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">1</span>
+        {:else if $repeatMode === 'off'}
+          <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">✕</span>
+        {/if}
+      </button>
+    </div>
+
+    <!-- Volume: hidden on the smallest screens, mute always reachable -->
+    <div class="hidden items-center gap-2 sm:flex">
+      <button
+        class="grid h-11 w-11 place-items-center rounded-full text-lg text-zinc-300 transition-colors hover:bg-surface-700"
+        onclick={toggleMute}
+        aria-label={$muted ? 'Unmute' : 'Mute'}
+        data-testid="mute-btn"
+      >{$muted || $volume === 0 ? '🔇' : '🔊'}</button>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value={volumePct}
+        style="--fill: {volumePct}%"
+        class="h-4 w-24"
+        aria-label="Volume"
+        oninput={onVolumeInput}
+        data-testid="volume-slider"
+      />
+    </div>
+    <button
+      class="grid h-11 w-11 place-items-center rounded-full text-lg text-zinc-300 transition-colors hover:bg-surface-700 sm:hidden"
+      onclick={toggleMute}
+      aria-label={$muted ? 'Unmute' : 'Mute'}
+    >{$muted || $volume === 0 ? '🔇' : '🔊'}</button>
+  </div>
+</footer>

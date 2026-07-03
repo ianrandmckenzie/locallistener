@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-surface-950: #09090b;
+  --color-surface-900: #101013;
+  --color-surface-800: #18181d;
+  --color-surface-700: #232329;
+  --color-surface-600: #2f2f38;
+  --color-accent-400: #34d399;
+  --color-accent-500: #10b981;
+  --color-accent-600: #059669;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--color-surface-950);
+  color: #e4e4e7;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  height: 100%;
+}
+
+/* Consistent styling for range inputs (volume / seek) */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--color-accent-500) 0%,
+    var(--color-accent-500) var(--fill, 0%),
+    var(--color-surface-600) var(--fill, 0%),
+    var(--color-surface-600) 100%
+  );
+}
+input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-surface-600);
+}
+input[type='range']::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-accent-500);
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #fafafa;
+  border: none;
+}
+input[type='range']::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #fafafa;
+  border: none;
+}

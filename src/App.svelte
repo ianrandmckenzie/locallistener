@@ -1,0 +1,54 @@
+<script>
+  import { onMount } from 'svelte';
+  import Nav from './components/Nav.svelte';
+  import MobileNav from './components/MobileNav.svelte';
+  import PlayerBar from './components/PlayerBar.svelte';
+  import LibraryView from './components/views/LibraryView.svelte';
+  import PlaylistsView from './components/views/PlaylistsView.svelte';
+  import UploadView from './components/views/UploadView.svelte';
+  import { activeView } from './lib/stores/ui.js';
+  import { initAudio } from './lib/stores/audio.js';
+  import { refreshTracks } from './lib/stores/library.js';
+  import { refreshPlaylists } from './lib/stores/playlists.js';
+  import { refreshFolders } from './lib/stores/folders.js';
+
+  let ready = $state(false);
+
+  onMount(async () => {
+    await Promise.all([refreshTracks(), refreshPlaylists(), refreshFolders()]);
+    await initAudio();
+    ready = true;
+  });
+</script>
+
+<div class="flex h-full flex-col">
+  <div class="flex min-h-0 flex-1">
+    <Nav />
+    <main class="min-w-0 flex-1 overflow-y-auto" data-testid="main">
+      <!-- Mobile header -->
+      <header class="sticky top-0 z-20 border-b border-surface-700 bg-surface-950/95 px-4 py-3 backdrop-blur md:hidden">
+        <p class="text-base font-bold tracking-tight text-accent-400">LocalPlayer</p>
+      </header>
+
+      {#if ready}
+        {#if $activeView === 'library'}
+          <LibraryView />
+        {:else if $activeView === 'playlists'}
+          <PlaylistsView />
+        {:else if $activeView === 'upload'}
+          <UploadView />
+        {/if}
+      {:else}
+        <div class="grid h-full place-items-center text-sm text-zinc-500">
+          Loading…
+        </div>
+      {/if}
+    </main>
+  </div>
+
+  <!-- Persistent bottom area: player bar always visible, tab bar on mobile -->
+  <div class="shrink-0 bg-surface-900 pb-[env(safe-area-inset-bottom)]">
+    <PlayerBar />
+    <MobileNav />
+  </div>
+</div>
