@@ -7,6 +7,7 @@
     { id: 'library', label: 'Library', icon: 'library' },
     { id: 'playlists', label: 'Playlists', icon: 'playlists' },
     { id: 'upload', label: 'Upload', icon: 'upload' },
+    { id: 'support', label: 'Support', icon: 'heart' },
     ...($incompleteTracks.length > 0
       ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones' }]
       : []),

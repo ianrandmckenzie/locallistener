@@ -20,13 +20,27 @@
   const blurIcon = { selective: 'eye-low-vision', all: 'eye-closed', none: 'eye' };
   const blurLabel = { selective: 'Selective blur', all: 'Blur all', none: 'Blur none' };
 
+  const themeModes = ['dark', 'light', 'system'];
+  const themeLabels = { dark: 'Dark mode', light: 'Light mode', system: 'System mode' };
+
+  function currentThemeMode(value) {
+    if (value === 'system') return 'system';
+    return value ? 'dark' : 'light';
+  }
+
+  function nextThemeMode(value) {
+    const current = currentThemeMode(value);
+    const index = themeModes.indexOf(current);
+    return themeModes[(index + 1) % themeModes.length];
+  }
+
   function cycleBlurMode() {
     const i = BLUR_MODES.indexOf($blurMode);
     setSetting('blurMode', BLUR_MODES[(i + 1) % BLUR_MODES.length]);
   }
 
   function toggleDarkMode() {
-    setSetting('theme', { ...$theme, darkMode: !$theme.darkMode });
+    setSetting('theme', { ...$theme, darkMode: nextThemeMode($theme.darkMode) });
   }
 </script>
 
@@ -70,16 +84,20 @@
     <button
       class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-400 transition-colors hover:bg-surface-800 hover:text-zinc-200"
       onclick={toggleDarkMode}
-      title={$theme.darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={themeLabels[currentThemeMode($theme.darkMode)]}
       data-testid="nav-dark-mode"
     >
-      {#if $theme.darkMode}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
-        Dark mode
-      {:else}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-        Light mode
-      {/if}
+      <Icon name={currentThemeMode($theme.darkMode) === 'dark' ? 'sun' : currentThemeMode($theme.darkMode) === 'light' ? 'moon' : 'system'} size={18} />
+      {themeLabels[currentThemeMode($theme.darkMode)]}
+    </button>
+
+    <button
+      class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-400 transition-colors hover:bg-surface-800 hover:text-zinc-200"
+      onclick={() => navigate('support')}
+      data-testid="nav-support"
+    >
+      <Icon name="heart" size={18} />
+      Support artists
     </button>
 
     <button

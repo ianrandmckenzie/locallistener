@@ -82,6 +82,8 @@ const TRACK_FIELDS = [
   'duration',
   'type',
   'timestamps',
+  'paid',
+  'supportLink',
   'blurred',
   'metadataComplete',
   'playCount',

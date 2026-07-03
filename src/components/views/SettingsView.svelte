@@ -11,6 +11,7 @@
     blurMode,
     setSetting,
   } from '../../lib/stores/settings.js';
+  import { clearTrackStats } from '../../lib/stores/playbackStats.js';
   import StoragePanel from '../StoragePanel.svelte';
   import LinkedFolders from '../LinkedFolders.svelte';
   import AppearanceSettings from '../AppearanceSettings.svelte';
@@ -49,6 +50,7 @@
 
   let exporting = $state(false);
   let exportStatus = $state(null); // { ok, message }
+  let confirmClearStats = $state(false);
 
   async function doExport() {
     exporting = true;
@@ -69,6 +71,11 @@
       exportStatus = { ok: false, message: `Export failed: ${err.message}` };
     }
     exporting = false;
+  }
+
+  async function clearStats() {
+    confirmClearStats = false;
+    await clearTrackStats();
   }
 </script>
 
@@ -128,6 +135,17 @@
         </span>
       </label>
 
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          class="rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
+          onclick={() => (confirmClearStats = true)}
+          data-testid="clear-stats"
+        >Delete play counts and listening time</button>
+        <span class="text-xs text-zinc-500">
+          Removes the stored play-count and listen-time history from every track.
+        </span>
+      </div>
+
       <div class="mt-4">
         <p class="mb-1.5 text-sm">
           Blur mode
@@ -178,3 +196,25 @@
     <AdvancedSettings />
   </div>
 </section>
+
+{#if confirmClearStats}
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Delete play history">
+    <div class="w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl">
+      <h3 class="text-base font-semibold">Delete play history?</h3>
+      <p class="mt-1 text-xs leading-relaxed text-zinc-500">
+        This will clear play counts and listening time from every track in the library. The audio files and metadata stay intact.
+      </p>
+      <div class="mt-4 flex gap-2">
+        <button
+          class="flex-1 rounded-lg bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-400"
+          onclick={clearStats}
+          data-testid="confirm-clear-stats"
+        >Delete history</button>
+        <button
+          class="flex-1 rounded-lg bg-surface-700 px-3 py-2 text-sm font-semibold text-zinc-200 hover:bg-surface-600"
+          onclick={() => (confirmClearStats = false)}
+        >Cancel</button>
+      </div>
+    </div>
+  </div>
+{/if}

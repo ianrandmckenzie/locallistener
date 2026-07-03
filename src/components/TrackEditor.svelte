@@ -15,6 +15,8 @@
   let artist = $state(track.artist);
   let album = $state(track.album);
   let artwork = $state(track.artwork ?? null);
+  let paid = $state(!!track.paid);
+  let supportLink = $state(track.supportLink ?? '');
   let applyArtToAlbum = $state(false);
   let suggesting = $state(false);
   let suggestError = $state('');
@@ -31,6 +33,7 @@
   let showPaste = $state(false);
   let pasteText = $state('');
   let parsingPaste = $state(false);
+  let aiAssistOpen = $state(false);
 
   function addRow() {
     rows.push({ songName: '', artist: '', time: '' });
@@ -93,7 +96,11 @@
     }
   }
 
-  async function suggest() {
+  function openAiAssist() {
+    aiAssistOpen = true;
+  }
+
+  async function suggestTrackMetadataOnly() {
     suggesting = true;
     suggestError = '';
     try {
@@ -106,6 +113,22 @@
       suggestError = err.message;
     }
     suggesting = false;
+    aiAssistOpen = false;
+  }
+
+  async function assistMixMetadata() {
+    aiAssistOpen = false;
+    isMix = true;
+    showPaste = true;
+    if (!pasteText.trim()) {
+      showToast('Paste a mix tracklist below, then use Parse tracklist or Parse with AI.');
+      return;
+    }
+    if (aiAvailable()) {
+      await parsePasteWithAi();
+      return;
+    }
+    parsePasteLocally();
   }
 
   async function save() {
@@ -138,6 +161,8 @@
       artist: artist.trim(),
       album: album.trim(),
       artwork,
+      paid,
+      supportLink: supportLink.trim(),
       type: isMix ? 'mix' : 'single',
       timestamps,
     });
@@ -172,7 +197,7 @@
       <div class="flex items-center gap-1">
         <button
           class="rounded-lg bg-surface-700 px-3 py-2 text-xs font-semibold hover:bg-surface-600 disabled:opacity-40"
-          onclick={suggest}
+          onclick={openAiAssist}
           disabled={suggesting}
           title={aiAvailable() ? 'Fill missing fields using the configured AI provider' : 'Fill missing fields by parsing the filename (configure an AI provider in the Assistant view)'}
           data-testid="ai-suggest"
@@ -236,6 +261,28 @@
           {/if}
         </div>
       </div>
+
+      <label class="flex items-center gap-3 py-1">
+        <input
+          type="checkbox"
+          class="h-5 w-5 accent-[var(--color-accent-500)]"
+          bind:checked={paid}
+          data-testid="track-paid"
+        />
+        <span class="text-sm">Paid</span>
+      </label>
+
+      {#if !paid}
+        <label class="block">
+          <span class="mb-1 block text-xs font-medium text-zinc-400">Donation / Purchase Link</span>
+          <input
+            class="w-full rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+            bind:value={supportLink}
+            placeholder="https://…"
+            data-testid="track-support-link"
+          />
+        </label>
+      {/if}
 
       <label class="flex items-center gap-3 py-1">
         <input
@@ -348,3 +395,28 @@
     </div>
   </div>
 </div>
+
+{#if aiAssistOpen}
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="AI assist options">
+    <div class="w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl">
+      <h3 class="text-base font-semibold">How should AI help?</h3>
+      <p class="mt-1 text-xs leading-relaxed text-zinc-500">
+        Pick track metadata for title/artist/album, or mix metadata to work on the timestamped tracklist.
+      </p>
+      <div class="mt-4 grid gap-2 sm:grid-cols-2">
+        <button
+          class="rounded-lg bg-accent-500 px-3 py-2 text-sm font-semibold text-on-accent hover:bg-accent-400"
+          onclick={suggestTrackMetadataOnly}
+        >Track metadata</button>
+        <button
+          class="rounded-lg bg-surface-700 px-3 py-2 text-sm font-semibold text-zinc-200 hover:bg-surface-600"
+          onclick={assistMixMetadata}
+        >Mix metadata</button>
+      </div>
+      <button
+        class="mt-3 w-full rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-surface-700"
+        onclick={() => (aiAssistOpen = false)}
+      >Cancel</button>
+    </div>
+  </div>
+{/if}

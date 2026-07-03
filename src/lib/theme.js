@@ -389,6 +389,16 @@ function readableOn(hex) {
   return white >= black ? '#ffffff' : '#111111';
 }
 
+function systemPrefersDark() {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+}
+
+/** Resolves the theme mode selector into a concrete dark/light choice. */
+export function resolveDarkMode(mode, systemDark = systemPrefersDark()) {
+  if (mode === 'system') return !!systemDark;
+  return !!mode;
+}
+
 function fontStack(name, fallback) {
   return name ? `"${name.replace(/"/g, '')}", ${fallback}` : fallback;
 }
@@ -398,9 +408,9 @@ function fontStack(name, fallback) {
  * classes resolve to. Safe to call repeatedly; unknown values fall back to
  * the defaults.
  */
-export function applyTheme(t, root = document.documentElement) {
+export function applyTheme(t, root = document.documentElement, systemDark = systemPrefersDark()) {
   const theme = { ...DEFAULT_THEME, ...t };
-  const dark = !!theme.darkMode;
+  const dark = resolveDarkMode(theme.darkMode, systemDark);
   const bg = PALETTE[theme.bgColor] || PALETTE.zinc;
   const text = PALETTE[theme.textColor] || PALETTE.zinc;
   const btn = PALETTE[theme.buttonColor] || PALETTE.emerald;

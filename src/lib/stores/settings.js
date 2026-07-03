@@ -28,17 +28,13 @@ export const theme = writable(structuredClone(DEFAULT_THEME));
 /** Third-party backend integration (Advanced settings). */
 export const remote = writable({ enabled: false, baseUrl: '', apiToken: '' });
 
-/** Anthropic API key for the AI metadata assistant (optional). */
-export const anthropicApiKey = writable('');
-
 /**
  * Which backend powers the AI metadata assistant:
- *   'anthropic' — calls the Anthropic API directly from this browser
  *   'ollama'    — calls a locally hosted Ollama server
  *   'remote'    — proxies through the configured third-party backend
  *                 (Advanced settings), which owns its own AI credentials
  */
-export const aiProvider = writable('anthropic');
+export const aiProvider = writable('ollama');
 
 /** Base URL of a locally hosted Ollama server. */
 export const ollamaUrl = writable('http://localhost:11434');
@@ -55,7 +51,6 @@ const persisted = {
   blurMode,
   theme,
   remote,
-  anthropicApiKey,
   aiProvider,
   ollamaUrl,
   ollamaModel,
@@ -76,10 +71,9 @@ export async function initSettings() {
   if (saved.remote && typeof saved.remote === 'object') {
     remote.set({ enabled: false, baseUrl: '', apiToken: '', ...saved.remote });
   }
-  if (typeof saved.anthropicApiKey === 'string') {
-    anthropicApiKey.set(saved.anthropicApiKey);
+  if (typeof saved.aiProvider === 'string' && ['ollama', 'remote'].includes(saved.aiProvider)) {
+    aiProvider.set(saved.aiProvider);
   }
-  if (typeof saved.aiProvider === 'string') aiProvider.set(saved.aiProvider);
   if (typeof saved.ollamaUrl === 'string') ollamaUrl.set(saved.ollamaUrl);
   if (typeof saved.ollamaModel === 'string') ollamaModel.set(saved.ollamaModel);
   if (['all', 'selective', 'none'].includes(saved.blurMode)) blurMode.set(saved.blurMode);
@@ -109,8 +103,7 @@ export function __resetSettingsForTesting() {
   blurMode.set('selective');
   theme.set(structuredClone(DEFAULT_THEME));
   remote.set({ enabled: false, baseUrl: '', apiToken: '' });
-  anthropicApiKey.set('');
-  aiProvider.set('anthropic');
+  aiProvider.set('ollama');
   ollamaUrl.set('http://localhost:11434');
   ollamaModel.set('llama3.2');
 }

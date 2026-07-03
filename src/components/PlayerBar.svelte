@@ -39,6 +39,11 @@
   let blurred = $derived(isBlurred($blurMode, $blurNowPlaying, $currentTrack?.blurred));
   let seekPct = $derived($duration > 0 ? ($currentTime / $duration) * 100 : 0);
   let volumePct = $derived($muted ? 0 : $volume * 100);
+  let mixDisplaySong = $derived(
+    $currentTrack?.type === 'mix' && Array.isArray($currentTrack.timestamps) && $currentTrack.timestamps.length > 0
+      ? $currentMixSong ?? $currentTrack.timestamps[0]
+      : null
+  );
 
   function onSeekInput(e) {
     if ($duration > 0) seek((e.currentTarget.value / 100) * $duration);
@@ -82,12 +87,12 @@
           </p>
         {/if}
         {#if $currentTrack}
-          {#if $currentMixSong}
+          {#if mixDisplaySong}
             <p class="truncate text-sm font-semibold {blurred ? 'privacy-blur' : ''}" data-testid="now-playing-title">
-              {$currentMixSong.songName}
+              {mixDisplaySong.songName}
             </p>
             <p class="truncate text-xs text-zinc-400 {blurred ? 'privacy-blur' : ''}">
-              {$currentMixSong.artist}
+              {mixDisplaySong.artist || $currentTrack.artist || 'Unknown artist'}
               <span class="text-zinc-500"> · {$currentTrack.title}</span>
             </p>
           {:else}
@@ -132,7 +137,7 @@
       ><Icon name="previous" size={20} /></button>
 
       <button
-        class="btn-solid grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-on-accent transition-colors hover:bg-accent-400"
+        class="btn-solid grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-surface-950 transition-colors hover:bg-accent-400"
         onclick={togglePlay}
         aria-label={$isPlaying ? 'Pause' : 'Play'}
         data-testid="play-btn"

@@ -8,6 +8,7 @@ import {
   flushPlaybackSession,
   markLoopRestart,
   clearPlaybackSession,
+  clearTrackStats,
   onStatsUpdate,
   __resetPlaybackStatsForTesting,
 } from '../../src/lib/stores/playbackStats.js';
@@ -207,5 +208,15 @@ describe('onStatsUpdate', () => {
     } finally {
       unsubscribe();
     }
+  });
+});
+
+describe('clearTrackStats', () => {
+  it('zeros play counts and listening time for every stored track', async () => {
+    const id = await addTrack(makeTrack({ playCount: 3, listenSeconds: 27 }));
+    await clearTrackStats();
+    const track = await getTrack(id);
+    expect(track.playCount ?? 0).toBe(0);
+    expect(track.listenSeconds ?? 0).toBe(0);
   });
 });

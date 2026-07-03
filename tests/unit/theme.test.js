@@ -114,6 +114,15 @@ describe('applyTheme', () => {
     expect(root.style.getPropertyValue('--color-zinc-200')).toBe(PALETTE.stone[800]);
   });
 
+  it('respects system mode when provided a dark or light preference', () => {
+    const root = document.createElement('div');
+    applyTheme({ ...DEFAULT_THEME, darkMode: 'system', bgColor: 'emerald', textColor: 'zinc' }, root, true);
+    expect(root.style.getPropertyValue('--color-surface-950')).toBe(PALETTE.emerald[950]);
+
+    applyTheme({ ...DEFAULT_THEME, darkMode: 'system', bgColor: 'emerald', textColor: 'zinc' }, root, false);
+    expect(root.style.getPropertyValue('--color-surface-950')).toBe(PALETTE.emerald[50]);
+  });
+
   it('picks a readable on-accent text color', () => {
     const root = document.createElement('div');
     applyTheme({ ...DEFAULT_THEME, buttonColor: 'yellow' }, root);

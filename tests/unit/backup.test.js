@@ -39,7 +39,12 @@ beforeEach(clearDB);
 
 describe('export/import round trip', () => {
   it('restores tracks, audio bytes, mixes, and playlist order', async () => {
-    const idA = await addTrack(makeTrack('Alpha', 'alpha-audio-bytes'));
+    const idA = await addTrack(
+      makeTrack('Alpha', 'alpha-audio-bytes', {
+        paid: true,
+        supportLink: 'https://support.example/alpha',
+      })
+    );
     const idB = await addTrack(
       makeTrack('Beta Mix', 'beta-audio-bytes-longer', {
         type: 'mix',
@@ -80,6 +85,8 @@ describe('export/import round trip', () => {
     // Audio bytes survive the container intact.
     const alpha = tracks.find((t) => t.title === 'Alpha');
     expect(await alpha.fileBlob.text()).toBe('alpha-audio-bytes');
+    expect(alpha.paid).toBe(true);
+    expect(alpha.supportLink).toBe('https://support.example/alpha');
     expect(await mix.fileBlob.text()).toBe('beta-audio-bytes-longer');
 
     // Playlist order is preserved and remapped to the new ids.

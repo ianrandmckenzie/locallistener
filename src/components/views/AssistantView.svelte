@@ -1,7 +1,6 @@
 <script>
   import { saveTrack } from '../../lib/stores/library.js';
   import {
-    anthropicApiKey,
     aiProvider,
     ollamaUrl,
     ollamaModel,
@@ -21,7 +20,6 @@
   import Artwork from '../Artwork.svelte';
 
   const providers = [
-    { id: 'anthropic', label: 'Anthropic API key' },
     { id: 'ollama', label: 'Ollama (local)' },
     { id: 'remote', label: '3rd-party backend' },
   ];
@@ -30,7 +28,6 @@
   let drafts = $state({});
   let busyId = $state(null);
   let errors = $state({});
-  let keyDraft = $state('');
   let ollamaUrlDraft = $state('');
   let ollamaModelDraft = $state('');
 
@@ -45,7 +42,6 @@
   let bulkBusy = $state(false);
 
   $effect(() => {
-    keyDraft = $anthropicApiKey;
     ollamaUrlDraft = $ollamaUrl;
     ollamaModelDraft = $ollamaModel;
   });
@@ -123,11 +119,6 @@
 
   async function selectProvider(id) {
     await setSetting('aiProvider', id);
-  }
-
-  async function saveKey() {
-    await setSetting('anthropicApiKey', keyDraft.trim());
-    showToast('Anthropic API key saved.');
   }
 
   async function saveOllama() {
@@ -215,9 +206,9 @@
   <div class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4">
     <h2 class="text-sm font-semibold">AI suggestions</h2>
     <p class="mt-1 text-xs leading-relaxed text-zinc-500">
-      Suggestions can come from the Anthropic API, a locally hosted Ollama
-      server, or your own third-party backend. Without any of these,
-      suggestions fall back to filename parsing.
+      Suggestions can come from a locally hosted Ollama server or your own
+      third-party backend. Without either, suggestions fall back to filename
+      parsing.
     </p>
 
     <div class="mt-3 flex flex-wrap gap-2" data-testid="ai-provider-picker">
@@ -233,27 +224,7 @@
       {/each}
     </div>
 
-    {#if $aiProvider === 'anthropic'}
-      <div class="mt-3">
-        <p class="mb-2 text-xs text-zinc-500">
-          Stored only on this device. Requests go directly from your browser
-          to the Anthropic API.
-        </p>
-        <div class="flex gap-2">
-          <input
-            type="password"
-            class="min-w-0 flex-1 rounded-lg border border-surface-600 bg-surface-900 px-3 py-2 text-sm outline-none focus:border-accent-500"
-            placeholder="sk-ant-…"
-            bind:value={keyDraft}
-            data-testid="anthropic-key"
-          />
-          <button
-            class="btn-solid shrink-0 rounded-lg bg-surface-700 px-4 py-2 text-sm font-medium hover:bg-surface-600"
-            onclick={saveKey}
-          >Save key</button>
-        </div>
-      </div>
-    {:else if $aiProvider === 'ollama'}
+    {#if $aiProvider === 'ollama'}
       <div class="mt-3">
         <p class="mb-2 text-xs text-zinc-500">
           Nothing leaves your machine. Point this at a running
@@ -283,7 +254,7 @@
       <div class="mt-3 text-xs text-zinc-500">
         {#if $remote.enabled && $remote.baseUrl}
           Using <code>{$remote.baseUrl}</code> — that server decides how it
-          labels tracks (its own Anthropic key, its own Ollama, etc.).
+          labels tracks and which backend credentials it uses.
         {:else}
           No backend configured yet. Set one up under
           <span class="font-medium text-zinc-300">Settings → Advanced → Third-party backend</span>.

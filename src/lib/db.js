@@ -14,6 +14,24 @@ const STATE_KEY = 'current';
 
 let dbPromise = null;
 
+function isPlainObject(value) {
+  if (!value || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+function cloneForStorage(value) {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((item) => cloneForStorage(item));
+  if (!isPlainObject(value)) return value;
+
+  const out = {};
+  for (const key of Reflect.ownKeys(value)) {
+    out[key] = cloneForStorage(value[key]);
+  }
+  return out;
+}
+
 export function getDB() {
   if (!dbPromise) {
     dbPromise = openDB(DB_NAME, DB_VERSION, {
@@ -52,13 +70,13 @@ export function getDB() {
 export async function addTrack(track) {
   const db = await getDB();
   try {
-    return await db.add(TRACKS, track);
+    return await db.add(TRACKS, cloneForStorage(track));
   } catch (err) {
     // Some WebKit builds refuse to store Blobs in IndexedDB. Fall back to
     // raw bytes; the player and export accept either representation.
     if (track.fileBlob instanceof Blob) {
       return db.add(TRACKS, {
-        ...track,
+        ...cloneForStorage(track),
         fileBlob: await track.fileBlob.arrayBuffer(),
       });
     }
@@ -68,7 +86,7 @@ export async function addTrack(track) {
 
 export async function updateTrack(track) {
   const db = await getDB();
-  return db.put(TRACKS, track);
+  return db.put(TRACKS, cloneForStorage(track));
 }
 
 export async function getTrack(id) {
@@ -109,7 +127,7 @@ export async function createPlaylist(name) {
 
 export async function updatePlaylist(playlist) {
   const db = await getDB();
-  return db.put(PLAYLISTS, playlist);
+  return db.put(PLAYLISTS, cloneForStorage(playlist));
 }
 
 export async function getPlaylist(id) {
@@ -137,7 +155,7 @@ export async function deletePlaylist(id) {
  */
 export async function addFolder(folder) {
   const db = await getDB();
-  return db.add(FOLDERS, folder);
+  return db.add(FOLDERS, cloneForStorage(folder));
 }
 
 export async function getFolder(id) {
@@ -164,7 +182,7 @@ export async function deleteFolder(id) {
  */
 export async function savePlaybackState(state) {
   const db = await getDB();
-  return db.put(PLAYBACK_STATE, state, STATE_KEY);
+  return db.put(PLAYBACK_STATE, cloneForStorage(state), STATE_KEY);
 }
 
 export async function loadPlaybackState() {
@@ -177,7 +195,7 @@ export async function loadPlaybackState() {
 /** @param {{ statsEnabled: boolean }} settings */
 export async function saveSettings(settings) {
   const db = await getDB();
-  return db.put(SETTINGS, settings, STATE_KEY);
+  return db.put(SETTINGS, cloneForStorage(settings), STATE_KEY);
 }
 
 export async function loadSettings() {

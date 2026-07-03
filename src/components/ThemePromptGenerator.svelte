@@ -28,7 +28,7 @@
 
   {#if !aiAvailable()}
     <p class="text-xs text-zinc-500">
-      Configure an AI provider in the <span class="font-medium text-zinc-300">Assistant</span> view, or a backend under
+      Configure Ollama in the <span class="font-medium text-zinc-300">Assistant</span> view, or a backend under
       <span class="font-medium text-zinc-300">Advanced → Third-party backend</span>, to use this.
     </p>
   {:else}
@@ -49,7 +49,7 @@
         disabled={busy || !prompt.trim()}
         onclick={generate}
         data-testid="theme-ai-generate"
-      >{busy ? 'Designing…' : '✨ Generate'}</button>
+      >{busy ? 'Designing…' : 'Generate'}</button>
     </div>
     {#if error}
       <p class="mt-2 text-xs text-red-400" role="alert">{error}</p>

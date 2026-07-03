@@ -7,7 +7,6 @@ import {
 } from '../../src/lib/assistant.js';
 import {
   aiProvider,
-  anthropicApiKey,
   ollamaUrl,
   remote,
   __resetSettingsForTesting,
@@ -92,15 +91,6 @@ describe('suggestFromTitle', () => {
 
 describe('aiAvailable', () => {
   beforeEach(() => __resetSettingsForTesting());
-
-  it('anthropic provider needs a non-empty key', () => {
-    aiProvider.set('anthropic');
-    expect(aiAvailable()).toBe(false);
-    anthropicApiKey.set('  ');
-    expect(aiAvailable()).toBe(false);
-    anthropicApiKey.set('sk-ant-test');
-    expect(aiAvailable()).toBe(true);
-  });
 
   it('ollama provider needs a non-empty url', () => {
     aiProvider.set('ollama');

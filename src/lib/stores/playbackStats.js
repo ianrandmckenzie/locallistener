@@ -1,5 +1,5 @@
 import { get } from 'svelte/store';
-import { getTrack, updateTrack } from '../data.js';
+import { getTrack, getAllTracks, updateTrack } from '../data.js';
 import { statsEnabled } from './settings.js';
 
 /**
@@ -115,6 +115,20 @@ export function clearPlaybackSession() {
   sessionSeconds = 0;
   lastSample = null;
   playCounted = false;
+}
+
+/** Clears play-count and listening-time history for every stored track. */
+export async function clearTrackStats() {
+  clearPlaybackSession();
+  return enqueueWrite(async () => {
+    const allTracks = await getAllTracks();
+    for (const track of allTracks) {
+      if ((track.playCount || 0) === 0 && (track.listenSeconds || 0) === 0) continue;
+      const updated = { ...track, playCount: 0, listenSeconds: 0 };
+      await updateTrack(updated);
+      notify(updated);
+    }
+  });
 }
 
 /**

@@ -55,8 +55,8 @@
       browser storage. Files stay where they are; unlinking only removes the
       references.
     {:else}
-      This browser can't link folders (Chromium and the desktop app can).
-      Uploads and imports still work — they copy audio into app storage.
+      This browser can't link folders. Folder linking needs the File System Access API, so it only works when the browser exposes <code>showDirectoryPicker</code>.
+      Brave can be chromium-based and still say no here if that API is unavailable or disabled.
     {/if}
   </p>
 

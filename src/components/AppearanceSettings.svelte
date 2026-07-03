@@ -100,6 +100,14 @@
   ];
   const headingCaseLabels = { title: 'Title case (default)', uppercase: 'UPPERCASE', lowercase: 'lowercase' };
   const bodyCaseLabels = { default: 'Default (grammar-based)', uppercase: 'UPPERCASE', lowercase: 'lowercase' };
+
+  const themeModes = ['dark', 'light', 'system'];
+  const themeModeLabels = { dark: 'Dark', light: 'Light', system: 'System' };
+
+  function themeMode(value) {
+    if (value === 'system') return 'system';
+    return value ? 'dark' : 'light';
+  }
 </script>
 
 {#snippet colorPicker(label, key, extra = [])}
@@ -184,16 +192,21 @@
   </div>
 
   <div class="mt-5 space-y-4">
-    <label class="flex items-center gap-3">
-      <input
-        type="checkbox"
-        class="h-5 w-5 accent-[var(--color-accent-500)]"
-        checked={$theme.darkMode}
-        onchange={(e) => update({ darkMode: e.currentTarget.checked })}
-        data-testid="theme-darkMode"
-      />
-      <span class="text-sm">Dark mode</span>
-    </label>
+    <div>
+      <p class="mb-1.5 text-xs font-medium text-zinc-400">Theme mode</p>
+      <div class="flex flex-wrap gap-2" data-testid="theme-darkMode">
+        {#each themeModes as mode (mode)}
+          <button
+            class="rounded-lg border px-3 py-2 text-xs font-semibold
+              {themeMode($theme.darkMode) === mode
+              ? 'border-accent-500 bg-surface-700 text-accent-400'
+              : 'border-surface-600 text-zinc-300 hover:bg-surface-800'}"
+            onclick={() => update({ darkMode: mode })}
+            aria-pressed={themeMode($theme.darkMode) === mode}
+          >{themeModeLabels[mode]}</button>
+        {/each}
+      </div>
+    </div>
 
     {@render colorPicker('Text color', 'textColor')}
     {@render colorPicker('Background color', 'bgColor')}

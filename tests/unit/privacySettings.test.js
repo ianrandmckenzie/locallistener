@@ -116,8 +116,8 @@ describe('remote backend settings', () => {
 });
 
 describe('AI provider settings', () => {
-  it('default to the Anthropic provider', () => {
-    expect(get(aiProvider)).toBe('anthropic');
+  it('default to the Ollama provider', () => {
+    expect(get(aiProvider)).toBe('ollama');
     expect(get(ollamaUrl)).toBe('http://localhost:11434');
     expect(get(ollamaModel)).toBe('llama3.2');
   });
