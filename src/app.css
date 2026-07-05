@@ -64,9 +64,14 @@ button.btn-solid {
 
 /* Icons are masked spans so themes can tint them (see Icon.svelte). */
 .icon {
-  background-color: var(--color-icon, currentColor);
-  -webkit-mask: var(--icon-url) no-repeat center / contain;
-  mask: var(--icon-url) no-repeat center / contain;
+  color: var(--color-icon, currentColor);
+}
+
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
 }
 
 /* Region background patterns (Settings → Appearance). */
