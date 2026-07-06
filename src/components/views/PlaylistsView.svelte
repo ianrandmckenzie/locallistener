@@ -232,7 +232,7 @@
         }}
         aria-label="Back to playlists"
         data-testid="back-to-playlists"
-      ><Icon name="back" size={18} /></button>
+      ><Icon name="backward-step" size={18} /></button>
       {#if openPlaylist.artwork}
         <Artwork blob={openPlaylist.artwork} alt="" size={44} class="shrink-0 rounded-lg {isBlurred($blurMode, $blurPlaylistNames, openPlaylist.blurred) ? 'privacy-blur' : ''}" />
       {/if}
@@ -340,7 +340,7 @@
               onclick={() => toggleFavorite(track)}
               title={track.favorite ? 'Remove from favorites' : 'Add to favorites'}
               aria-label={track.favorite ? 'Unfavorite {track.title}' : 'Favorite {track.title}'}
-            ><Icon name={track.favorite ? 'hearted' : 'heart'} size={16} /></button>
+            ><Icon name={track.favorite ? 'heart' : 'heart-circle-plus'} size={16} /></button>
             <button
               class="grid h-10 w-9 shrink-0 place-items-center rounded-lg text-zinc-400 hover:bg-surface-700 {track.blurred ? 'text-accent-400' : ''}"
               onclick={() => saveTrack({ ...track, blurred: !track.blurred })}

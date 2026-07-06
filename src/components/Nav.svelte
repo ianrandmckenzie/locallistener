@@ -6,12 +6,12 @@
   import Icon from './Icon.svelte';
 
   let items = $derived([
-    { id: 'library', label: 'Music', icon: 'library' },
+    { id: 'library', label: 'Music', icon: 'album-collection' },
     ...($queue.length > 0
-      ? [{ id: 'queue', label: 'Queue', icon: 'playlists' }]
+      ? [{ id: 'queue', label: 'Queue', icon: 'list-music' }]
       : []),
-    { id: 'favorites', label: 'Favorites', icon: 'heart' },
-    { id: 'playlists', label: 'Playlists', icon: 'playlists' },
+    { id: 'favorites', label: 'Favorites', icon: 'heart-circle-plus' },
+    { id: 'playlists', label: 'Playlists', icon: 'list-music' },
     { id: 'podcasts', label: 'Podcasts', icon: 'podcast' },
     { id: 'audiobooks', label: 'Audiobooks', icon: 'book' },
     ...($incompleteTracks.length > 0
@@ -143,7 +143,7 @@
       onclick={() => navigate('settings')}
       data-testid="nav-settings"
     >
-      <Icon name="settings" size={18} />
+      <Icon name="gear" size={18} />
       Settings
     </button>
   </div>

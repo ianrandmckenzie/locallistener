@@ -133,7 +133,7 @@
           : 'text-red-400'}"
         role="status"
       >
-        <Icon name={status.ok ? 'success' : 'triangle-exclamation'} size={14} />
+        <Icon name={status.ok ? 'file-circle-check' : 'triangle-exclamation'} size={14} />
         {status.message}
       </p>
     {/if}

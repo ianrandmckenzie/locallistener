@@ -4,9 +4,9 @@
   import Icon from './Icon.svelte';
 
   const iconFor = {
-    success: 'success',
+    success: 'file-circle-check',
     error: 'triangle-exclamation',
-    info: 'success',
+    info: 'file-circle-check',
   };
 </script>
 
@@ -24,7 +24,7 @@
       data-testid="toast"
     >
       <Icon
-        name={iconFor[toast.kind] || 'success'}
+        name={iconFor[toast.kind] || 'file-circle-check'}
         size={14}
         class={toast.kind === 'error' ? 'text-red-400' : 'text-accent-400'}
       />

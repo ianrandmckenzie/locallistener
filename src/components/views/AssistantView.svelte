@@ -283,7 +283,7 @@
     <div
       class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
     >
-      <Icon name="success" size={18} class="mb-2" />
+      <Icon name="file-circle-check" size={18} class="mb-2" />
       <p>Every track has full metadata. Nice library!</p>
     </div>
   {:else}

@@ -197,7 +197,7 @@
         class="grid h-11 w-11 place-items-center rounded-full text-xl text-zinc-200 transition-colors hover:bg-surface-700"
         onclick={previous}
         aria-label="Previous track"
-        data-testid="prev-btn"><Icon name="previous" size={20} /></button
+        data-testid="prev-btn"><Icon name="backward-step" size={20} /></button
       >
 
       <button
@@ -212,7 +212,7 @@
         class="grid h-11 w-11 place-items-center rounded-full text-xl text-zinc-200 transition-colors hover:bg-surface-700"
         onclick={next}
         aria-label="Next track"
-        data-testid="next-btn"><Icon name="next" size={20} /></button
+        data-testid="next-btn"><Icon name="forward-step" size={20} /></button
       >
 
       {#if podcastLike}

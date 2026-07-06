@@ -166,7 +166,9 @@
           data-testid="export-status"
         >
           <Icon
-            name={exportStatus.ok ? 'success' : 'triangle-exclamation'}
+            name={exportStatus.ok
+              ? 'file-circle-check'
+              : 'triangle-exclamation'}
             size={14}
           />
           {exportStatus.message}
@@ -182,7 +184,9 @@
           data-testid="import-status"
         >
           <Icon
-            name={importStatus.ok ? 'success' : 'triangle-exclamation'}
+            name={importStatus.ok
+              ? 'file-circle-check'
+              : 'triangle-exclamation'}
             size={14}
           />
           {importStatus.message}

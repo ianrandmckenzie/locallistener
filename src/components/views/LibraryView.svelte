@@ -257,7 +257,7 @@
             >
               <span class="flex min-w-0 items-center gap-1.5 truncate">
                 <Icon
-                  name={r.ok ? 'success' : 'triangle-exclamation'}
+                  name={r.ok ? 'file-circle-check' : 'triangle-exclamation'}
                   size={14}
                 />
                 {r.name}
@@ -457,7 +457,7 @@
                   : 'Favorite {track.title}'}
                 data-testid="favorite-track-{track.id}"
                 ><Icon
-                  name={track.favorite ? 'hearted' : 'heart'}
+                  name={track.favorite ? 'heart' : 'heart-circle-plus'}
                   size={16}
                 /></button
               >
@@ -821,7 +821,7 @@
                   : 'Favorite {track.title}'}
                 data-testid="favorite-track-{track.id}"
                 ><Icon
-                  name={track.favorite ? 'hearted' : 'heart'}
+                  name={track.favorite ? 'heart' : 'heart-circle-plus'}
                   size={16}
                 /></button
               >

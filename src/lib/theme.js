@@ -39,7 +39,7 @@ export const PALETTE = {
 export const COLOR_FAMILIES = Object.keys(PALETTE);
 
 /** Icon sets are the folders under public/icons/. */
-export const ICON_SETS = ['duotone-sharp-light', 'blank-icon-set'];
+export const ICON_SETS = ['duotone-sharp-light', 'sharp-duotone-regular', 'blank-icon-set'];
 
 export const HEADING_SHADOWS = {
   none: 'none',

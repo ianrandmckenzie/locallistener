@@ -31,7 +31,7 @@
 
   {#if pendingSupport.length === 0 && pendingPodcastSupport.length === 0}
     <div class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400">
-      <Icon name="heart" size={18} class="mx-auto mb-2" />
+      <Icon name="heart-circle-plus" size={18} class="mx-auto mb-2" />
       Every track in your library is marked paid.
     </div>
   {:else}

@@ -5,17 +5,17 @@
   import Icon from './Icon.svelte';
 
   let items = $derived([
-    { id: 'library', label: 'Music', icon: 'library' },
-    ...($queue.length > 0 ? [{ id: 'queue', label: 'Queue', icon: 'playlists' }] : []),
-    { id: 'favorites', label: 'Favorites', icon: 'heart' },
-    { id: 'playlists', label: 'Playlists', icon: 'playlists' },
+    { id: 'library', label: 'Music', icon: 'album-collection' },
+    ...($queue.length > 0 ? [{ id: 'queue', label: 'Queue', icon: 'list-music' }] : []),
+    { id: 'favorites', label: 'Favorites', icon: 'heart-circle-plus' },
+    { id: 'playlists', label: 'Playlists', icon: 'list-music' },
     { id: 'podcasts', label: 'Podcasts', icon: 'podcast' },
     { id: 'audiobooks', label: 'Audiobooks', icon: 'book' },
     ...($incompleteTracks.length > 0
       ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones' }]
       : []),
     { id: 'support', label: 'Support artists', icon: 'hand-holding-heart' },
-    { id: 'settings', label: 'Settings', icon: 'settings' },
+    { id: 'settings', label: 'Settings', icon: 'gear' },
   ]);
 </script>
 
