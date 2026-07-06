@@ -73,6 +73,8 @@ export const BUTTON_SHADOWS = {
   brutal: '3px 3px 0 0 #000',
 };
 
+export const BUTTON_FILLS = ['flat', 'gradient'];
+
 /** 'default' keeps each edge's own radius from the markup. */
 export const BUTTON_STYLES = ['default', 'sharp', 'pill', 'rounded'];
 
@@ -195,13 +197,14 @@ export const DEFAULT_THEME = {
   buttonShadowColorShade: 950,
   iconColor: 'auto', // 'auto' follows the surrounding text color
   iconColorShade: 500,
-  iconSet: 'duotone-sharp-light',
+  iconSet: 'duotone-regular',
   headingFont: '',
   bodyFont: '',
   headingShadow: 'none',
   headingCase: 'title',
   bodyCase: 'default',
   buttonStyle: 'default',
+  buttonFill: 'flat',
   buttonShadow: 'none',
   patternApp: { type: 'none', emojis: '' },
   patternSidebar: { type: 'none', emojis: '' },
@@ -223,6 +226,7 @@ export const PRESETS = [
       bgColor: 'amber',
       buttonColor: 'lime',
       iconColor: 'auto',
+      iconSet: 'sharp-duotone-solid',
       headingFont: 'Arial Black',
       bodyFont: '',
       headingShadow: 'brutal',
@@ -242,6 +246,7 @@ export const PRESETS = [
       bgColor: 'neutral',
       buttonColor: 'green',
       iconColor: 'auto',
+      iconSet: 'sharp-duotone-regular',
       headingFont: '',
       bodyFont: '',
       headingShadow: 'none',
@@ -258,6 +263,7 @@ export const PRESETS = [
       bgColor: 'slate',
       buttonColor: 'sky',
       iconColor: 'auto',
+      iconSet: 'duotone-light',
       headingFont: 'Helvetica Neue',
       bodyFont: 'Helvetica Neue',
       headingShadow: 'none',
@@ -274,12 +280,34 @@ export const PRESETS = [
       bgColor: 'zinc',
       buttonColor: 'indigo',
       iconColor: 'indigo',
+      iconSet: 'duotone-thin',
       headingFont: 'Tahoma',
       bodyFont: 'Tahoma',
       headingShadow: 'shadow',
       buttonStyle: 'sharp',
       buttonShadow: 'heavy',
       patternApp: { type: 'squares', emojis: '' },
+    },
+  },
+  {
+    id: 'nostalgia-xp',
+    label: 'Nostalgia XP',
+    theme: {
+      darkMode: false,
+      textColor: 'slate',
+      bgColor: 'sky',
+      buttonColor: 'blue',
+      buttonFill: 'gradient',
+      iconColor: 'auto',
+      iconSet: 'sharp-regular',
+      headingFont: 'Tahoma',
+      bodyFont: 'Tahoma',
+      headingShadow: 'none',
+      buttonStyle: 'rounded',
+      buttonShadow: 'shadow',
+      patternApp: { type: 'none', emojis: '' },
+      patternSidebar: { type: 'none', emojis: '' },
+      patternPlayer: { type: 'none', emojis: '' },
     },
   },
   {
@@ -291,6 +319,7 @@ export const PRESETS = [
       bgColor: 'yellow',
       buttonColor: 'yellow',
       iconColor: 'auto',
+      iconSet: 'duotone-regular',
       headingFont: 'Helvetica',
       bodyFont: 'Helvetica',
       headingShadow: 'none',
@@ -309,6 +338,7 @@ export const PRESETS = [
       bgColor: 'gray',
       buttonColor: 'cyan',
       iconColor: 'fuchsia',
+      iconSet: 'duotone-regular',
       headingFont: '',
       bodyFont: '',
       headingShadow: 'heavy',
@@ -326,6 +356,7 @@ export const PRESETS = [
       bgColor: 'neutral',
       buttonColor: 'blue',
       iconColor: 'red',
+      iconSet: 'sharp-duotone-thin',
       headingFont: '',
       bodyFont: '',
       headingShadow: 'brutal',
@@ -343,6 +374,7 @@ export const PRESETS = [
       bgColor: 'neutral',
       buttonColor: 'green',
       iconColor: 'green',
+      iconSet: 'sharp-duotone-regular',
       headingFont: 'Courier New',
       bodyFont: 'Courier New',
       headingShadow: 'none',
@@ -510,6 +542,12 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   set('--color-accent-500', btn[buttonShade]);
   set('--color-accent-600', btn[shiftShade(buttonShade, dark ? 1 : -1)]);
   set(
+    '--btn-gradient',
+    theme.buttonFill === 'gradient'
+      ? `linear-gradient(to bottom, ${btn[dark ? 300 : 200]} 0%, ${btn[buttonShade]} 34%, ${btn[dark ? 700 : 600]} 100%)`
+      : 'none'
+  );
+  set(
     '--color-on-accent',
     theme.buttonTextColor === 'auto'
       ? readableOn(btn[buttonShade])
@@ -549,6 +587,7 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   root.dataset.btnShadow = SHADOW_OPTIONS.includes(theme.buttonShadow)
     ? theme.buttonShadow
     : 'none';
+  root.dataset.btnFill = BUTTON_FILLS.includes(theme.buttonFill) ? theme.buttonFill : 'flat';
 
   // Background patterns
   set('--pattern-app', patternImage(theme.patternApp));

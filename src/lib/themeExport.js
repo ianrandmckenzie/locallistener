@@ -104,7 +104,14 @@ export function renderThemePreviewDataUrl(theme, { width = 480, height = 280 } =
   const cx = cardX + 26;
   const cy = cardY + cardH / 2;
   const r = 16;
-  ctx.fillStyle = c.accent500;
+  if (t.buttonFill === 'gradient') {
+    const grad = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+    grad.addColorStop(0, c.accent500);
+    grad.addColorStop(1, c.onAccent);
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = c.accent500;
+  }
   if (t.buttonStyle === 'sharp') {
     ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
   } else {

@@ -8,6 +8,7 @@
     PRESETS,
     PATTERN_TYPES,
     SHADOW_OPTIONS,
+    BUTTON_FILLS,
     BUTTON_STYLES,
     HEADING_CASES,
     BODY_CASES,
@@ -90,6 +91,10 @@
     sharp: 'Sharp',
     pill: 'Pills & circles',
     rounded: 'Rounded',
+  };
+  const buttonFillLabels = {
+    flat: 'Flat',
+    gradient: 'Gradient',
   };
   const patternLabels = {
     none: 'None',
@@ -247,16 +252,30 @@
       </div>
     </div>
 
-    {@render colorPicker('Text color', 'textColor', 'textColorShade')}
-    {@render colorPicker('Background color', 'bgColor', 'bgColorShade')}
-    {@render colorPicker('Button color', 'buttonColor', 'buttonColorShade')}
-    {@render colorPicker(
-      'Button text color',
-      'buttonTextColor',
-      'buttonTextColorShade',
-      ['auto']
-    )}
-    {@render colorPicker('Icon color', 'iconColor', 'iconColorShade', ['auto'])}
+    <div class="grid gap-4 sm:grid-cols-3">
+      {@render colorPicker('Text color', 'textColor', 'textColorShade')}
+      {@render colorPicker('Background color', 'bgColor', 'bgColorShade')}
+      {@render colorPicker('Button color', 'buttonColor', 'buttonColorShade')}
+      {@render colorPicker(
+        'Button text color',
+        'buttonTextColor',
+        'buttonTextColorShade',
+        ['auto']
+      )}
+      {@render colorPicker('Icon color', 'iconColor', 'iconColorShade', [
+        'auto',
+      ])}
+      {@render colorPicker(
+        'Heading shadow color',
+        'headingShadowColor',
+        'headingShadowColorShade'
+      )}
+      {@render colorPicker(
+        'Button shadow color',
+        'buttonShadowColor',
+        'buttonShadowColorShade'
+      )}
+    </div>
 
     <div class="grid gap-4 sm:grid-cols-2">
       {@render selectRow('Icon type', 'iconSet', ICON_SETS, null)}
@@ -266,6 +285,12 @@
         BUTTON_STYLES,
         edgeStyleLabels
       )}
+      {@render selectRow(
+        'Button fill',
+        'buttonFill',
+        BUTTON_FILLS,
+        buttonFillLabels
+      )}
       {@render fontRow('Heading font', 'headingFont')}
       {@render fontRow('Body font', 'bodyFont')}
       {@render selectRow(
@@ -274,21 +299,11 @@
         SHADOW_OPTIONS,
         shadowLabels
       )}
-      {@render colorPicker(
-        'Heading shadow color',
-        'headingShadowColor',
-        'headingShadowColorShade'
-      )}
       {@render selectRow(
         'Button shadow',
         'buttonShadow',
         SHADOW_OPTIONS,
         shadowLabels
-      )}
-      {@render colorPicker(
-        'Button shadow color',
-        'buttonShadowColor',
-        'buttonShadowColorShade'
       )}
       {@render selectRow(
         'Heading text case',
