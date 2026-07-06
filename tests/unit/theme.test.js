@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   PALETTE,
   COLOR_FAMILIES,
+  COLOR_SHADES,
   PRESETS,
   DEFAULT_THEME,
   HEADING_CASES,
@@ -18,7 +19,7 @@ import {
 describe('palette', () => {
   it('every family has a full shade scale', () => {
     for (const family of COLOR_FAMILIES) {
-      for (const shade of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]) {
+      for (const shade of COLOR_SHADES) {
         expect(PALETTE[family][shade], `${family}-${shade}`).toMatch(/^#[0-9a-f]{6}$/);
       }
     }
@@ -139,6 +140,41 @@ describe('applyTheme', () => {
     expect(root.style.getPropertyValue('--color-on-accent')).toBe('#ffffff');
   });
 
+  it('respects explicit shade selections when resolving theme colors', () => {
+    const root = document.createElement('div');
+    applyTheme(
+      {
+        ...DEFAULT_THEME,
+        bgColor: 'amber',
+        bgColorShade: 700,
+        buttonColor: 'rose',
+        buttonColorShade: 800,
+        buttonTextColor: 'emerald',
+        buttonTextColorShade: 200,
+        headingShadow: 'shadow',
+        buttonShadow: 'brutal',
+        headingShadowColor: 'blue',
+        headingShadowColorShade: 300,
+        buttonShadowColor: 'purple',
+        buttonShadowColorShade: 700,
+        iconColor: 'blue',
+        iconColorShade: 200,
+      },
+      root
+    );
+    expect(root.style.getPropertyValue('--color-surface-950')).toBe(PALETTE.amber[700]);
+    expect(root.style.getPropertyValue('--color-surface-900')).toBe(PALETTE.amber[600]);
+    expect(root.style.getPropertyValue('--color-accent-500')).toBe(PALETTE.rose[800]);
+    expect(root.style.getPropertyValue('--color-accent-400')).toBe(PALETTE.rose[700]);
+    expect(root.style.getPropertyValue('--color-accent-600')).toBe(PALETTE.rose[900]);
+    expect(root.style.getPropertyValue('--color-on-accent')).toBe(PALETTE.emerald[200]);
+    expect(root.style.getPropertyValue('--color-heading-shadow')).toBe(PALETTE.blue[300]);
+    expect(root.style.getPropertyValue('--color-button-shadow')).toBe(PALETTE.purple[700]);
+    expect(root.style.getPropertyValue('--heading-shadow')).toContain('var(--color-heading-shadow)');
+    expect(root.style.getPropertyValue('--btn-shadow')).toContain('var(--color-button-shadow)');
+    expect(root.style.getPropertyValue('--color-icon')).toBe(PALETTE.blue[100]);
+  });
+
   it('applies button style and shadows via data attributes and variables', () => {
     const root = document.createElement('div');
     applyTheme({ ...DEFAULT_THEME, buttonStyle: 'pill', buttonShadow: 'brutal', headingShadow: 'shadow' }, root);
@@ -146,7 +182,7 @@ describe('applyTheme', () => {
     expect(root.dataset.btnStyle).toBe('pill');
     expect(root.dataset.btnShadow).toBe('brutal');
     expect(root.style.getPropertyValue('--btn-shadow')).toContain('3px 3px 0');
-    expect(root.style.getPropertyValue('--heading-shadow')).toContain('rgba');
+    expect(root.style.getPropertyValue('--heading-shadow')).toContain('var(--color-heading-shadow)');
   });
 
   it('sets pattern variables per region', () => {
@@ -243,9 +279,15 @@ describe('heading/body case', () => {
 });
 
 describe('default LocalListener theme', () => {
-  it('is black, white, and gray only — no accent hue', () => {
+  it('defines sensible defaults for the new color controls', () => {
     expect(DEFAULT_THEME.textColor).toBe('zinc');
     expect(DEFAULT_THEME.bgColor).toBe('zinc');
     expect(DEFAULT_THEME.buttonColor).toBe('zinc');
+    expect(DEFAULT_THEME.textColorShade).toBe(500);
+    expect(DEFAULT_THEME.bgColorShade).toBe(950);
+    expect(DEFAULT_THEME.buttonColorShade).toBe(500);
+    expect(DEFAULT_THEME.buttonTextColor).toBe('auto');
+    expect(DEFAULT_THEME.headingShadowColor).toBe('zinc');
+    expect(DEFAULT_THEME.buttonShadowColor).toBe('zinc');
   });
 });

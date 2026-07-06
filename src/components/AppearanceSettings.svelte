@@ -3,6 +3,7 @@
   import {
     PALETTE,
     COLOR_FAMILIES,
+    COLOR_SHADES,
     ICON_SETS,
     PRESETS,
     PATTERN_TYPES,
@@ -41,6 +42,10 @@
 
   function updatePattern(key, patch) {
     update({ [key]: { ...$theme[key], ...patch } });
+  }
+
+  function updateColorShade(key, shade) {
+    update({ [key]: Number(shade) });
   }
 
   let importError = $state('');
@@ -128,7 +133,7 @@
   }
 </script>
 
-{#snippet colorPicker(label, key, extra = [])}
+{#snippet colorPicker(label, key, shadeKey, extra = [])}
   <div>
     <p class="mb-1.5 text-xs font-medium text-zinc-400">{label}</p>
     <div class="flex flex-wrap gap-1.5">
@@ -155,6 +160,18 @@
         ></button>
       {/each}
     </div>
+    {#if shadeKey && $theme[key] !== 'auto'}
+      <select
+        class="mt-2 w-full rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+        value={$theme[shadeKey]}
+        onchange={(e) => updateColorShade(shadeKey, e.currentTarget.value)}
+        data-testid="theme-{shadeKey}"
+      >
+        {#each COLOR_SHADES as shade (shade)}
+          <option value={shade}>{shade}</option>
+        {/each}
+      </select>
+    {/if}
   </div>
 {/snippet}
 
@@ -230,10 +247,16 @@
       </div>
     </div>
 
-    {@render colorPicker('Text color', 'textColor')}
-    {@render colorPicker('Background color', 'bgColor')}
-    {@render colorPicker('Button color', 'buttonColor')}
-    {@render colorPicker('Icon color', 'iconColor', ['auto'])}
+    {@render colorPicker('Text color', 'textColor', 'textColorShade')}
+    {@render colorPicker('Background color', 'bgColor', 'bgColorShade')}
+    {@render colorPicker('Button color', 'buttonColor', 'buttonColorShade')}
+    {@render colorPicker(
+      'Button text color',
+      'buttonTextColor',
+      'buttonTextColorShade',
+      ['auto']
+    )}
+    {@render colorPicker('Icon color', 'iconColor', 'iconColorShade', ['auto'])}
 
     <div class="grid gap-4 sm:grid-cols-2">
       {@render selectRow('Icon type', 'iconSet', ICON_SETS, null)}
@@ -251,11 +274,21 @@
         SHADOW_OPTIONS,
         shadowLabels
       )}
+      {@render colorPicker(
+        'Heading shadow color',
+        'headingShadowColor',
+        'headingShadowColorShade'
+      )}
       {@render selectRow(
         'Button shadow',
         'buttonShadow',
         SHADOW_OPTIONS,
         shadowLabels
+      )}
+      {@render colorPicker(
+        'Button shadow color',
+        'buttonShadowColor',
+        'buttonShadowColorShade'
       )}
       {@render selectRow(
         'Heading text case',

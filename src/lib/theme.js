@@ -37,6 +37,7 @@ export const PALETTE = {
 };
 
 export const COLOR_FAMILIES = Object.keys(PALETTE);
+export const COLOR_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 /** Icon sets are the folders under public/icons/. */
 export const ICON_SETS = [
@@ -181,9 +182,19 @@ export const DEFAULT_THEME = {
   darkMode: true,
   // Black, white, and as-needed grays — no built-in accent hue.
   textColor: 'zinc',
+  textColorShade: 500,
   bgColor: 'zinc',
+  bgColorShade: 950,
   buttonColor: 'zinc',
+  buttonColorShade: 500,
+  buttonTextColor: 'auto',
+  buttonTextColorShade: 500,
+  headingShadowColor: 'zinc',
+  headingShadowColorShade: 950,
+  buttonShadowColor: 'zinc',
+  buttonShadowColorShade: 950,
   iconColor: 'auto', // 'auto' follows the surrounding text color
+  iconColorShade: 500,
   iconSet: 'duotone-sharp-light',
   headingFont: '',
   bodyFont: '',
@@ -373,6 +384,8 @@ export function contrastRatio(hexA, hexB) {
 }
 
 const SHADE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const SHADE_INDEX = new Map(SHADE_STEPS.map((shade, index) => [shade, index]));
+const DEFAULT_SHADE_INDEX = SHADE_INDEX.get(500);
 
 // Minimum contrast each semantic "zinc-*" slot must hold against the surface
 // it's typically read on. Slots this app actually uses for running text
@@ -397,6 +410,35 @@ function pickAccessibleShade(family, naiveShade, bgHex, minRatio, dark) {
     if (contrastRatio(hex, bgHex) >= minRatio) return hex;
   }
   return dark ? family[50] : family[950];
+}
+
+function normalizeShade(shade, fallback) {
+  const numeric = Number(shade);
+  return SHADE_INDEX.has(numeric) ? numeric : fallback;
+}
+
+function shiftShade(shade, delta) {
+  const index = SHADE_INDEX.get(shade) ?? DEFAULT_SHADE_INDEX;
+  const nextIndex = Math.max(0, Math.min(SHADE_STEPS.length - 1, index + delta));
+  return SHADE_STEPS[nextIndex];
+}
+
+function mirrorShade(shade) {
+  const mirrored = 1000 - shade;
+  return SHADE_INDEX.has(mirrored) ? mirrored : shade;
+}
+
+function resolvePaletteColor(palette, family, shade, fallbackFamily, fallbackShade) {
+  const resolvedFamily = palette[family] || palette[fallbackFamily];
+  const resolvedShade = normalizeShade(shade, fallbackShade);
+  return resolvedFamily[resolvedShade] || palette[fallbackFamily][fallbackShade];
+}
+
+function shadowValue(kind, colorVar) {
+  if (kind === 'shadow') return `0 2px 4px ${colorVar}`;
+  if (kind === 'heavy') return `0 3px 6px ${colorVar}, 0 8px 24px ${colorVar}`;
+  if (kind === 'brutal') return `3px 3px 0 ${colorVar}`;
+  return 'none';
 }
 
 /** Whichever of black/white contrasts better against `hex` (for text drawn on top of it). */
@@ -433,41 +475,53 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   const bg = PALETTE[theme.bgColor] || PALETTE.zinc;
   const text = PALETTE[theme.textColor] || PALETTE.zinc;
   const btn = PALETTE[theme.buttonColor] || PALETTE.emerald;
+  const icon = PALETTE[theme.iconColor] || PALETTE.zinc;
   const set = (k, v) => root.style.setProperty(k, v);
+  const bgShade = normalizeShade(theme.bgColorShade, DEFAULT_THEME.bgColorShade);
+  const buttonShade = normalizeShade(theme.buttonColorShade, DEFAULT_THEME.buttonColorShade);
+  const buttonTextShade = normalizeShade(theme.buttonTextColorShade, DEFAULT_THEME.buttonTextColorShade);
+  const headingShadowShade = normalizeShade(theme.headingShadowColorShade, DEFAULT_THEME.headingShadowColorShade);
+  const buttonShadowShade = normalizeShade(theme.buttonShadowColorShade, DEFAULT_THEME.buttonShadowColorShade);
+  const iconShade = normalizeShade(theme.iconColorShade, DEFAULT_THEME.iconColorShade);
 
   // Surfaces: dark themes use the deep end of the family, light themes the
   // pale end (surface-950 stays "the page background" in both).
+  const pageBgShade = dark ? bgShade : mirrorShade(bgShade);
   const surfaceMap = dark
-    ? { 950: 950, 900: 900, 800: 800, 700: 700, 600: 600 }
-    : { 950: 50, 900: 100, 800: 200, 700: 300, 600: 400 };
+    ? { 950: 0, 900: -1, 800: -2, 700: -3, 600: -4 }
+    : { 950: 0, 900: 1, 800: 2, 700: 3, 600: 4 };
   for (const [token, shade] of Object.entries(surfaceMap)) {
-    set(`--color-surface-${token}`, bg[shade]);
+    set(`--color-surface-${token}`, bg[shiftShade(pageBgShade, shade)]);
   }
 
   // Text: components use the zinc scale, so re-point it at the chosen family
-  // (mirrored around 500 for light themes), then nudge each shade toward
-  // the accessible end of the ramp if the naive pick falls short of WCAG AA.
+  // (mirrored around 500 for light themes).
   const surfaceRef = dark ? bg[900] : bg[100];
   for (const shade of SHADE_STEPS) {
-    const naiveShade = dark ? shade : 1000 - shade;
-    const minRatio = ZINC_MIN_CONTRAST[shade] ?? 3;
-    set(`--color-zinc-${shade}`, pickAccessibleShade(text, naiveShade, surfaceRef, minRatio, dark));
+    const mappedShade = dark ? shade : 1000 - shade;
+    set(`--color-zinc-${shade}`, text[mappedShade] || text[500]);
   }
-  set('--color-text-body', pickAccessibleShade(text, dark ? 200 : 800, surfaceRef, 4.5, dark));
+  set('--color-zinc-500', pickAccessibleShade(text, dark ? 200 : 800, surfaceRef, 4.5, dark));
+  set('--color-text-body', dark ? text[200] || text[500] : text[800] || text[500]);
 
   // Buttons & highlights share the accent scale. Light themes flip the
   // hover direction (400 ↔ 600) so hovers darken instead of washing out.
-  set('--color-accent-400', dark ? btn[400] : btn[600]);
-  set('--color-accent-500', btn[500]);
-  set('--color-accent-600', dark ? btn[600] : btn[400]);
-  set('--color-on-accent', readableOn(btn[500]));
+  set('--color-accent-400', btn[shiftShade(buttonShade, dark ? -1 : 1)]);
+  set('--color-accent-500', btn[buttonShade]);
+  set('--color-accent-600', btn[shiftShade(buttonShade, dark ? 1 : -1)]);
+  set(
+    '--color-on-accent',
+    theme.buttonTextColor === 'auto'
+      ? readableOn(btn[buttonShade])
+      : resolvePaletteColor(PALETTE, theme.buttonTextColor, buttonTextShade, DEFAULT_THEME.buttonTextColor, DEFAULT_THEME.buttonTextColorShade)
+  );
 
   // Icons
   set(
     '--color-icon',
     theme.iconColor === 'auto'
       ? 'currentColor'
-      : (PALETTE[theme.iconColor] || PALETTE.zinc)[dark ? 400 : 600]
+      : icon[dark ? shiftShade(iconShade, -1) : shiftShade(iconShade, 1)]
   );
   root.dataset.iconSet = ICON_SETS.includes(theme.iconSet)
     ? theme.iconSet
@@ -476,8 +530,16 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   // Typography & shadows
   set('--font-body', fontStack(theme.bodyFont, 'ui-sans-serif, system-ui, sans-serif'));
   set('--font-heading', fontStack(theme.headingFont, 'var(--font-body)'));
-  set('--heading-shadow', HEADING_SHADOWS[theme.headingShadow] || 'none');
-  set('--btn-shadow', BUTTON_SHADOWS[theme.buttonShadow] || 'none');
+  set(
+    '--color-heading-shadow',
+    resolvePaletteColor(PALETTE, theme.headingShadowColor, headingShadowShade, DEFAULT_THEME.headingShadowColor, DEFAULT_THEME.headingShadowColorShade)
+  );
+  set(
+    '--color-button-shadow',
+    resolvePaletteColor(PALETTE, theme.buttonShadowColor, buttonShadowShade, DEFAULT_THEME.buttonShadowColor, DEFAULT_THEME.buttonShadowColorShade)
+  );
+  set('--heading-shadow', shadowValue(theme.headingShadow, 'var(--color-heading-shadow)'));
+  set('--btn-shadow', shadowValue(theme.buttonShadow, 'var(--color-button-shadow)'));
   set('--heading-case', CASE_TRANSFORM[theme.headingCase] || 'none');
   set('--body-case', CASE_TRANSFORM[theme.bodyCase] || 'none');
   root.dataset.edgeStyle = BUTTON_STYLES.includes(theme.buttonStyle)
