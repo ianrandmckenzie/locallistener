@@ -3,7 +3,11 @@
   import { toasts, dismissToast } from '../lib/toast.js';
   import Icon from './Icon.svelte';
 
-  const iconFor = { success: 'success', error: 'warning', info: 'success' };
+  const iconFor = {
+    success: 'success',
+    error: 'triangle-exclamation',
+    info: 'success',
+  };
 </script>
 
 <div
@@ -19,13 +23,17 @@
       role="status"
       data-testid="toast"
     >
-      <Icon name={iconFor[toast.kind] || 'success'} size={14} class={toast.kind === 'error' ? 'text-red-400' : 'text-accent-400'} />
+      <Icon
+        name={iconFor[toast.kind] || 'success'}
+        size={14}
+        class={toast.kind === 'error' ? 'text-red-400' : 'text-accent-400'}
+      />
       <span class="min-w-0">{toast.message}</span>
       <button
         class="ml-1 shrink-0 text-zinc-500 hover:text-zinc-300"
         onclick={() => dismissToast(toast.id)}
-        aria-label="Dismiss"
-      ><Icon name="close" size={12} /></button>
+        aria-label="Dismiss"><Icon name="close" size={12} /></button
+      >
     </div>
   {/each}
 </div>

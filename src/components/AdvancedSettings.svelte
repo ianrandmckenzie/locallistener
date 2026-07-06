@@ -127,7 +127,7 @@
 
       {#if status}
         <p class="mt-2 flex items-center gap-1.5 text-sm {status.ok ? 'text-accent-400' : 'text-red-400'}" role="status">
-          <Icon name={status.ok ? 'success' : 'warning'} size={14} />
+          <Icon name={status.ok ? 'success' : 'triangle-exclamation'} size={14} />
           {status.message}
         </p>
       {/if}

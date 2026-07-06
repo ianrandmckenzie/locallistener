@@ -1,5 +1,9 @@
 <script>
-  import { importFile, tracks, refreshTracks } from '../../lib/stores/library.js';
+  import {
+    importFile,
+    tracks,
+    refreshTracks,
+  } from '../../lib/stores/library.js';
   import { refreshPlaylists } from '../../lib/stores/playlists.js';
   import { importLibrary } from '../../lib/backup.js';
   import { navigate } from '../../lib/stores/ui.js';
@@ -39,14 +43,26 @@
     const outcome = [];
     for (const file of files) {
       if (!isAudioFile(file)) {
-        outcome.push({ name: file.name, ok: false, message: 'Not a supported audio file' });
+        outcome.push({
+          name: file.name,
+          ok: false,
+          message: 'Not a supported audio file',
+        });
         continue;
       }
       try {
         await importFile(file);
-        outcome.push({ name: file.name, ok: true, message: 'Added to library' });
+        outcome.push({
+          name: file.name,
+          ok: true,
+          message: 'Added to library',
+        });
       } catch (err) {
-        outcome.push({ name: file.name, ok: false, message: `Import failed: ${err.message}` });
+        outcome.push({
+          name: file.name,
+          ok: false,
+          message: `Import failed: ${err.message}`,
+        });
       }
     }
     results = outcome;
@@ -70,7 +86,9 @@
 
   <div
     class="grid min-h-52 place-items-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors
-      {dragging ? 'border-accent-400 bg-accent-500/10' : 'border-surface-600 bg-surface-900'}"
+      {dragging
+      ? 'border-accent-400 bg-accent-500/10'
+      : 'border-surface-600 bg-surface-900'}"
     role="button"
     tabindex="0"
     aria-label="Drop audio files here or press Enter to browse"
@@ -87,7 +105,9 @@
         {busy ? 'Importing…' : 'Drag & drop audio files here'}
       </p>
       <p class="mt-1 text-sm text-zinc-500">or tap to browse files</p>
-      <p class="mt-1 text-xs text-zinc-600">MP3, WAV, OGG, FLAC, M4A/AAC, Opus, WebM</p>
+      <p class="mt-1 text-xs text-zinc-600">
+        MP3, WAV, OGG, FLAC, M4A/AAC, Opus, WebM
+      </p>
     </div>
   </div>
 
@@ -109,10 +129,12 @@
       {#each results as r (r.name)}
         <li
           class="flex items-center justify-between rounded-lg px-3 py-2 text-sm
-            {r.ok ? 'bg-surface-800 text-zinc-200' : 'bg-red-950/50 text-red-300'}"
+            {r.ok
+            ? 'bg-surface-800 text-zinc-200'
+            : 'bg-red-950/50 text-red-300'}"
         >
           <span class="flex min-w-0 items-center gap-1.5 truncate">
-            <Icon name={r.ok ? 'success' : 'warning'} size={14} />
+            <Icon name={r.ok ? 'success' : 'triangle-exclamation'} size={14} />
             {r.name}
           </span>
           <span class="ml-3 shrink-0 text-xs text-zinc-500">{r.message}</span>
@@ -123,22 +145,26 @@
       <button
         class="mt-4 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-surface-950 hover:bg-accent-400"
         onclick={() => navigate('library')}
-      >Go to Library to edit metadata →</button>
+        >Go to Library to edit metadata →</button
+      >
     {/if}
   {/if}
 
   <p class="mt-6 text-xs leading-relaxed text-zinc-500">
     Uploaded files are stored locally in your browser (IndexedDB) — nothing is
-    uploaded to any server. Storage settings, linked folders, and library
-    export live in <strong>Settings</strong>.
+    uploaded to any server. Storage settings, linked folders, and library export
+    live in <strong>Settings</strong>.
   </p>
 
   <!-- Restore from a .lap backup; export lives in Settings -->
-  <div class="mt-6 rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5" data-testid="backup-section">
+  <div
+    class="mt-6 rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5"
+    data-testid="backup-section"
+  >
     <h2 class="text-base font-semibold">Restore from a backup</h2>
     <p class="mt-1 text-xs leading-relaxed text-zinc-500">
-      Import a <code>.lap</code> file exported from another device. Importing
-      adds to the existing library; nothing is overwritten.
+      Import a <code>.lap</code> file exported from another device. Importing adds
+      to the existing library; nothing is overwritten.
     </p>
 
     <div class="mt-4">
@@ -167,11 +193,16 @@
 
     {#if backupStatus}
       <p
-        class="mt-3 flex items-center gap-1.5 text-sm {backupStatus.ok ? 'text-accent-400' : 'text-red-400'}"
+        class="mt-3 flex items-center gap-1.5 text-sm {backupStatus.ok
+          ? 'text-accent-400'
+          : 'text-red-400'}"
         role="status"
         data-testid="backup-status"
       >
-        <Icon name={backupStatus.ok ? 'success' : 'warning'} size={14} />
+        <Icon
+          name={backupStatus.ok ? 'success' : 'triangle-exclamation'}
+          size={14}
+        />
         {backupStatus.message}
       </p>
     {/if}

@@ -13,7 +13,11 @@
     presetTheme,
     extractEmojis,
   } from '../lib/theme.js';
-  import { CURATED_FONTS, canQueryLocalFonts, listSystemFonts } from '../lib/fonts.js';
+  import {
+    CURATED_FONTS,
+    canQueryLocalFonts,
+    listSystemFonts,
+  } from '../lib/fonts.js';
   import { downloadThemeFile, readThemeFile } from '../lib/themeExport.js';
   import { showToast } from '../lib/toast.js';
   import ThemePromptGenerator from './ThemePromptGenerator.svelte';
@@ -98,8 +102,16 @@
     { key: 'patternSidebar', label: 'Sidebar background' },
     { key: 'patternPlayer', label: 'Player background' },
   ];
-  const headingCaseLabels = { title: 'Title case (default)', uppercase: 'UPPERCASE', lowercase: 'lowercase' };
-  const bodyCaseLabels = { default: 'Default (grammar-based)', uppercase: 'UPPERCASE', lowercase: 'lowercase' };
+  const headingCaseLabels = {
+    title: 'Title case (default)',
+    uppercase: 'UPPERCASE',
+    lowercase: 'lowercase',
+  };
+  const bodyCaseLabels = {
+    default: 'Default (grammar-based)',
+    uppercase: 'UPPERCASE',
+    lowercase: 'lowercase',
+  };
 
   const themeModes = ['dark', 'light', 'system'];
   const themeModeLabels = { dark: 'Dark', light: 'Light', system: 'System' };
@@ -126,8 +138,8 @@
             {$theme[key] === option
             ? 'border-accent-500 text-accent-400'
             : 'border-surface-600 text-zinc-400 hover:border-zinc-500'}"
-          onclick={() => update({ [key]: option })}
-        >{option}</button>
+          onclick={() => update({ [key]: option })}>{option}</button
+        >
       {/each}
       {#each COLOR_FAMILIES as family (family)}
         <button
@@ -139,7 +151,7 @@
           aria-label="{label}: {family}"
           aria-pressed={$theme[key] === family}
           data-testid="{key}-{family}"
-        onclick={() => update({ [key]: family })}
+          onclick={() => update({ [key]: family })}
         ></button>
       {/each}
     </div>
@@ -176,7 +188,10 @@
   </label>
 {/snippet}
 
-<div class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5" data-testid="appearance-section">
+<div
+  class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5"
+  data-testid="appearance-section"
+>
   <h2 class="text-base font-semibold">Appearance</h2>
   <p class="mt-1 text-xs leading-relaxed text-zinc-500">
     Start from a preset, then fine-tune colors, fonts, buttons, and background
@@ -192,8 +207,8 @@
           ? 'border-accent-500 bg-surface-700 text-accent-400'
           : 'border-surface-600 text-zinc-300 hover:bg-surface-800'}"
         onclick={() => applyPreset(preset.id)}
-        data-testid="preset-{preset.id}"
-      >{preset.label}</button>
+        data-testid="preset-{preset.id}">{preset.label}</button
+      >
     {/each}
   </div>
 
@@ -209,7 +224,8 @@
               : 'border-surface-600 text-zinc-300 hover:bg-surface-800'}"
             onclick={() => setThemeMode(mode)}
             aria-pressed={themeMode($theme.darkMode) === mode}
-          >{themeModeLabels[mode]}</button>
+            >{themeModeLabels[mode]}</button
+          >
         {/each}
       </div>
     </div>
@@ -221,13 +237,38 @@
 
     <div class="grid gap-4 sm:grid-cols-2">
       {@render selectRow('Icon type', 'iconSet', ICON_SETS, null)}
-      {@render selectRow('Edge style', 'buttonStyle', BUTTON_STYLES, edgeStyleLabels)}
+      {@render selectRow(
+        'Edge style',
+        'buttonStyle',
+        BUTTON_STYLES,
+        edgeStyleLabels
+      )}
       {@render fontRow('Heading font', 'headingFont')}
       {@render fontRow('Body font', 'bodyFont')}
-      {@render selectRow('Heading shadow', 'headingShadow', SHADOW_OPTIONS, shadowLabels)}
-      {@render selectRow('Button shadow', 'buttonShadow', SHADOW_OPTIONS, shadowLabels)}
-      {@render selectRow('Heading text case', 'headingCase', HEADING_CASES, headingCaseLabels)}
-      {@render selectRow('Body text case', 'bodyCase', BODY_CASES, bodyCaseLabels)}
+      {@render selectRow(
+        'Heading shadow',
+        'headingShadow',
+        SHADOW_OPTIONS,
+        shadowLabels
+      )}
+      {@render selectRow(
+        'Button shadow',
+        'buttonShadow',
+        SHADOW_OPTIONS,
+        shadowLabels
+      )}
+      {@render selectRow(
+        'Heading text case',
+        'headingCase',
+        HEADING_CASES,
+        headingCaseLabels
+      )}
+      {@render selectRow(
+        'Body text case',
+        'bodyCase',
+        BODY_CASES,
+        bodyCaseLabels
+      )}
     </div>
 
     <datalist id="appearance-fonts">
@@ -239,21 +280,26 @@
     {#if canQueryLocalFonts() && !fontsLoaded}
       <button
         class="rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
-        onclick={loadFonts}
-      >Load fonts installed on this system</button>
+        onclick={loadFonts}>Load fonts installed on this system</button
+      >
     {:else if fontsLoaded}
-      <p class="text-xs text-zinc-500">{fonts.length} system fonts available in the pickers.</p>
+      <p class="text-xs text-zinc-500">
+        {fonts.length} system fonts available in the pickers.
+      </p>
     {/if}
 
     <!-- Background patterns -->
     <div class="grid gap-4 sm:grid-cols-3">
       {#each patternRegions as region (region.key)}
         <div>
-          <span class="mb-1 block text-xs font-medium text-zinc-400">{region.label}</span>
+          <span class="mb-1 block text-xs font-medium text-zinc-400"
+            >{region.label}</span
+          >
           <select
             class="w-full rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
             value={$theme[region.key]?.type ?? 'none'}
-            onchange={(e) => updatePattern(region.key, { type: e.currentTarget.value })}
+            onchange={(e) =>
+              updatePattern(region.key, { type: e.currentTarget.value })}
             data-testid="{region.key}-type"
           >
             {#each PATTERN_TYPES as type (type)}
@@ -283,11 +329,19 @@
         <button
           class="btn-solid rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
           onclick={exportTheme}
-          data-testid="export-theme"
-        >Export theme</button>
-        <label class="btn-solid cursor-pointer rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600">
+          data-testid="export-theme">Export theme</button
+        >
+        <label
+          class="btn-solid cursor-pointer rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
+        >
           Import theme
-          <input type="file" accept="application/json" class="hidden" onchange={onImportPicked} data-testid="import-theme-input" />
+          <input
+            type="file"
+            accept="application/json"
+            class="hidden"
+            onchange={onImportPicked}
+            data-testid="import-theme-input"
+          />
         </label>
       </div>
       <p class="mt-2 text-xs text-zinc-500">
@@ -300,20 +354,27 @@
       {/if}
 
       {#if importPreview}
-        <div class="mt-3 rounded-lg border border-surface-600 bg-surface-900 p-2.5 edge-surface" data-testid="import-preview">
+        <div
+          class="mt-3 rounded-lg border border-surface-600 bg-surface-900 p-2.5 edge-surface"
+          data-testid="import-preview"
+        >
           {#if importPreview.preview}
-            <img src={importPreview.preview} alt="Theme preview" class="w-full rounded-md" />
+            <img
+              src={importPreview.preview}
+              alt="Theme preview"
+              class="w-full rounded-md"
+            />
           {/if}
           <div class="mt-2 flex gap-2">
             <button
               class="btn-solid rounded-lg bg-accent-500 px-3 py-2 text-xs font-semibold text-on-accent hover:bg-accent-400"
               onclick={confirmImport}
-              data-testid="apply-imported-theme"
-            >Apply this theme</button>
+              data-testid="apply-imported-theme">Apply this theme</button
+            >
             <button
               class="rounded-lg px-3 py-2 text-xs text-zinc-400 hover:bg-surface-700"
-              onclick={cancelImport}
-            >Cancel</button>
+              onclick={cancelImport}>Cancel</button
+            >
           </div>
         </div>
       {/if}

@@ -7,22 +7,43 @@
 
   let items = $derived([
     { id: 'library', label: 'Music', icon: 'library' },
-    ...($queue.length > 0 ? [{ id: 'queue', label: 'Queue', icon: 'playlists' }] : []),
+    ...($queue.length > 0
+      ? [{ id: 'queue', label: 'Queue', icon: 'playlists' }]
+      : []),
     { id: 'favorites', label: 'Favorites', icon: 'heart' },
     { id: 'playlists', label: 'Playlists', icon: 'playlists' },
     { id: 'podcasts', label: 'Podcasts', icon: 'podcast' },
     { id: 'audiobooks', label: 'Audiobooks', icon: 'book' },
     ...($incompleteTracks.length > 0
-      ? [{ id: 'assistant', label: 'Assistant', icon: 'headphones', badge: $incompleteTracks.length }]
+      ? [
+          {
+            id: 'assistant',
+            label: 'Assistant',
+            icon: 'headphones',
+            badge: $incompleteTracks.length,
+          },
+        ]
       : []),
   ]);
 
   const BLUR_MODES = ['selective', 'all', 'none'];
-  const blurIcon = { selective: 'eye-low-vision', all: 'eye-closed', none: 'eye' };
-  const blurLabel = { selective: 'Selective blur', all: 'Blur all', none: 'Blur none' };
+  const blurIcon = {
+    selective: 'eye-low-vision',
+    all: 'eye-closed',
+    none: 'eye',
+  };
+  const blurLabel = {
+    selective: 'Selective blur',
+    all: 'Blur all',
+    none: 'Blur none',
+  };
 
   const themeModes = ['dark', 'light', 'system'];
-  const themeLabels = { dark: 'Dark mode', light: 'Light mode', system: 'System mode' };
+  const themeLabels = {
+    dark: 'Dark mode',
+    light: 'Light mode',
+    system: 'System mode',
+  };
 
   function currentThemeMode(value) {
     if (value === 'system') return 'system';
@@ -44,7 +65,10 @@
 
   function toggleDarkMode() {
     const mode = nextThemeMode($theme.darkMode);
-    setSetting('theme', { ...$theme, darkMode: mode === 'system' ? 'system' : mode === 'dark' });
+    setSetting('theme', {
+      ...$theme,
+      darkMode: mode === 'system' ? 'system' : mode === 'dark',
+    });
   }
 </script>
 
@@ -68,7 +92,10 @@
       <Icon name={item.icon} size={18} />
       {item.label}
       {#if item.badge}
-        <span class="ml-auto rounded-full bg-accent-500 px-2 py-0.5 text-[10px] font-bold text-on-accent">{item.badge}</span>
+        <span
+          class="ml-auto rounded-full bg-accent-500 px-2 py-0.5 text-[10px] font-bold text-on-accent"
+          >{item.badge}</span
+        >
       {/if}
     </button>
   {/each}
@@ -91,7 +118,14 @@
       title={themeLabels[currentThemeMode($theme.darkMode)]}
       data-testid="nav-dark-mode"
     >
-      <Icon name={currentThemeMode($theme.darkMode) === 'dark' ? 'sun' : currentThemeMode($theme.darkMode) === 'light' ? 'moon' : 'system'} size={18} />
+      <Icon
+        name={currentThemeMode($theme.darkMode) === 'dark'
+          ? 'sun'
+          : currentThemeMode($theme.darkMode) === 'light'
+            ? 'moon'
+            : 'computer'}
+        size={18}
+      />
       {themeLabels[currentThemeMode($theme.darkMode)]}
     </button>
 
@@ -112,6 +146,5 @@
       <Icon name="settings" size={18} />
       Settings
     </button>
-
   </div>
 </nav>

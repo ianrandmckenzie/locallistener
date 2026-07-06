@@ -1,7 +1,11 @@
 <script>
   import { tracks, refreshTracks } from '../../lib/stores/library.js';
   import { playlists } from '../../lib/stores/playlists.js';
-  import { exportLibrary, exportFilename, importLibrary } from '../../lib/backup.js';
+  import {
+    exportLibrary,
+    exportFilename,
+    importLibrary,
+  } from '../../lib/backup.js';
   import {
     statsEnabled,
     setStatsEnabled,
@@ -107,18 +111,35 @@
     <StoragePanel />
     <LinkedFolders />
 
-    <div class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5 edge-surface" data-testid="backup-section">
+    <div
+      class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5 edge-surface"
+      data-testid="backup-section"
+    >
       <h2 class="text-base font-semibold">Backup</h2>
       <p class="mt-1 text-xs leading-relaxed text-zinc-500">
-        Export bundles your whole library — audio, metadata, mixes, and playlists — into a single <code>.lap</code> file. Import restores one exported library into this device.
+        Export bundles your whole library — audio, metadata, mixes, and
+        playlists — into a single <code>.lap</code> file. Import restores one exported
+        library into this device.
       </p>
 
       <div class="mt-4 flex flex-wrap gap-2">
-        <button class="btn-solid flex items-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40" disabled={exporting || $tracks.length === 0} onclick={doExport} data-testid="export-library">
+        <button
+          class="btn-solid flex items-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40"
+          disabled={exporting || $tracks.length === 0}
+          onclick={doExport}
+          data-testid="export-library"
+        >
           <Icon name="download" size={16} />
-          {exporting ? 'Exporting…' : `Export library (${$tracks.length} track${$tracks.length === 1 ? '' : 's'})`}
+          {exporting
+            ? 'Exporting…'
+            : `Export library (${$tracks.length} track${$tracks.length === 1 ? '' : 's'})`}
         </button>
-        <button class="rounded-lg bg-surface-700 px-4 py-2.5 text-sm font-medium hover:bg-surface-600 disabled:opacity-40" disabled={importing} onclick={() => backupInput.click()} data-testid="import-library">
+        <button
+          class="rounded-lg bg-surface-700 px-4 py-2.5 text-sm font-medium hover:bg-surface-600 disabled:opacity-40"
+          disabled={importing}
+          onclick={() => backupInput.click()}
+          data-testid="import-library"
+        >
           <Icon name="upload" size={16} class="mr-1.5 -mt-0.5" />
           {importing ? 'Importing…' : 'Import a .lap file'}
         </button>
@@ -137,21 +158,41 @@
       />
 
       {#if exportStatus}
-        <p class="mt-3 flex items-center gap-1.5 text-sm {exportStatus.ok ? 'text-accent-400' : 'text-red-400'}" role="status" data-testid="export-status">
-          <Icon name={exportStatus.ok ? 'success' : 'warning'} size={14} />
+        <p
+          class="mt-3 flex items-center gap-1.5 text-sm {exportStatus.ok
+            ? 'text-accent-400'
+            : 'text-red-400'}"
+          role="status"
+          data-testid="export-status"
+        >
+          <Icon
+            name={exportStatus.ok ? 'success' : 'triangle-exclamation'}
+            size={14}
+          />
           {exportStatus.message}
         </p>
       {/if}
 
       {#if importStatus}
-        <p class="mt-3 flex items-center gap-1.5 text-sm {importStatus.ok ? 'text-accent-400' : 'text-red-400'}" role="status" data-testid="import-status">
-          <Icon name={importStatus.ok ? 'success' : 'warning'} size={14} />
+        <p
+          class="mt-3 flex items-center gap-1.5 text-sm {importStatus.ok
+            ? 'text-accent-400'
+            : 'text-red-400'}"
+          role="status"
+          data-testid="import-status"
+        >
+          <Icon
+            name={importStatus.ok ? 'success' : 'triangle-exclamation'}
+            size={14}
+          />
           {importStatus.message}
         </p>
       {/if}
     </div>
 
-    <div class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5 edge-surface">
+    <div
+      class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5 edge-surface"
+    >
       <h2 class="text-base font-semibold">Privacy</h2>
       <label class="mt-3 flex items-start gap-3">
         <input
@@ -164,8 +205,8 @@
         <span class="text-sm">
           Track play counts and listening time
           <span class="block text-xs text-zinc-500">
-            When off, no new plays or listening time are recorded, and
-            existing counts are hidden from the Library and Playlists views.
+            When off, no new plays or listening time are recorded, and existing
+            counts are hidden from the Library and Playlists views.
           </span>
         </span>
       </label>
@@ -175,9 +216,11 @@
           class="rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
           onclick={() => (confirmClearStats = true)}
           data-testid="clear-stats"
-        >Delete play counts and listening time</button>
+          >Delete play counts and listening time</button
+        >
         <span class="text-xs text-zinc-500">
-          Removes the stored play-count and listen-time history from every track.
+          Removes the stored play-count and listen-time history from every
+          track.
         </span>
       </div>
 
@@ -185,8 +228,8 @@
         <p class="mb-1.5 text-sm">
           Blur mode
           <span class="block text-xs text-zinc-500">
-            Also available as a quick toggle in the sidebar. Selective blur
-            uses the settings below and any per-item blur toggles.
+            Also available as a quick toggle in the sidebar. Selective blur uses
+            the settings below and any per-item blur toggles.
           </span>
         </p>
         <div class="flex flex-wrap gap-2">
@@ -197,15 +240,19 @@
                 ? 'border-accent-500 bg-surface-700 text-accent-400'
                 : 'border-surface-600 text-zinc-300 hover:bg-surface-800'}"
               onclick={() => setSetting('blurMode', mode.id)}
-              data-testid="blur-mode-{mode.id}"
-            >{mode.label}</button>
+              data-testid="blur-mode-{mode.id}">{mode.label}</button
+            >
           {/each}
         </div>
       </div>
 
       <fieldset class="mt-3" disabled={$blurMode !== 'selective'}>
         {#each blurToggles as toggle (toggle.key)}
-          <label class="mt-3 flex items-start gap-3 {$blurMode !== 'selective' ? 'opacity-40' : ''}">
+          <label
+            class="mt-3 flex items-start gap-3 {$blurMode !== 'selective'
+              ? 'opacity-40'
+              : ''}"
+          >
             <input
               type="checkbox"
               class="mt-0.5 h-5 w-5 accent-[var(--color-accent-500)]"
@@ -233,22 +280,31 @@
 </section>
 
 {#if confirmClearStats}
-  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Delete play history" onclick={(e) => e.currentTarget === e.target && (confirmClearStats = false)}>
-    <div class="w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl edge-surface">
+  <div
+    class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Delete play history"
+    onclick={(e) => e.currentTarget === e.target && (confirmClearStats = false)}
+  >
+    <div
+      class="w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl edge-surface"
+    >
       <h3 class="text-base font-semibold">Delete play history?</h3>
       <p class="mt-1 text-xs leading-relaxed text-zinc-500">
-        This will clear play counts and listening time from every track in the library. The audio files and metadata stay intact.
+        This will clear play counts and listening time from every track in the
+        library. The audio files and metadata stay intact.
       </p>
       <div class="mt-4 flex gap-2">
         <button
           class="flex-1 rounded-lg bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-400"
           onclick={clearStats}
-          data-testid="confirm-clear-stats"
-        >Delete history</button>
+          data-testid="confirm-clear-stats">Delete history</button
+        >
         <button
           class="flex-1 rounded-lg bg-surface-700 px-3 py-2 text-sm font-semibold text-zinc-200 hover:bg-surface-600"
-          onclick={() => (confirmClearStats = false)}
-        >Cancel</button>
+          onclick={() => (confirmClearStats = false)}>Cancel</button
+        >
       </div>
     </div>
   </div>

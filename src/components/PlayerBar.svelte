@@ -37,20 +37,23 @@
     off: "Don't repeat",
   };
 
-  let blurred = $derived(isBlurred($blurMode, $blurNowPlaying, $currentTrack?.blurred));
+  let blurred = $derived(
+    isBlurred($blurMode, $blurNowPlaying, $currentTrack?.blurred)
+  );
   let seekPct = $derived($duration > 0 ? ($currentTime / $duration) * 100 : 0);
   let volumePct = $derived($muted ? 0 : $volume * 100);
   let mixDisplaySong = $derived(
-    $currentTrack?.type === 'mix' && Array.isArray($currentTrack.timestamps) && $currentTrack.timestamps.length > 0
-      ? $currentMixSong ?? $currentTrack.timestamps[0]
+    $currentTrack?.type === 'mix' &&
+      Array.isArray($currentTrack.timestamps) &&
+      $currentTrack.timestamps.length > 0
+      ? ($currentMixSong ?? $currentTrack.timestamps[0])
       : null
   );
   let podcastLike = $derived(
-    !!$currentTrack && (
-      $currentTrack.source?.kind === 'podcast-episode' ||
-      !!$currentTrack.podcastFeedUrl ||
-      $currentTrack.libraryKind === 'audiobook'
-    )
+    !!$currentTrack &&
+      ($currentTrack.source?.kind === 'podcast-episode' ||
+        !!$currentTrack.podcastFeedUrl ||
+        $currentTrack.libraryKind === 'audiobook')
   );
 
   function onSeekInput(e) {
@@ -81,33 +84,67 @@
     />
   </div>
 
-  <div class="mx-auto flex max-w-5xl items-center gap-3 px-3 pb-2 sm:gap-4 sm:px-4">
+  <div
+    class="mx-auto flex max-w-5xl items-center gap-3 px-3 pb-2 sm:gap-4 sm:px-4"
+  >
     <!-- Track / mix info -->
-    <div class="flex min-w-0 flex-1 items-center gap-2.5 py-1" data-testid="now-playing">
+    <div
+      class="flex min-w-0 flex-1 items-center gap-2.5 py-1"
+      data-testid="now-playing"
+    >
       {#if $currentTrack?.artwork}
-        <Artwork blob={$currentTrack.artwork} alt="" size={40} class="hidden shrink-0 rounded sm:block" />
+        <Artwork
+          blob={$currentTrack.artwork}
+          alt=""
+          size={40}
+          class="hidden shrink-0 rounded sm:block"
+        />
       {/if}
       <div class="min-w-0 flex-1">
         {#if $playbackError}
-          <p class="flex items-center gap-1 truncate text-xs text-red-400" data-testid="playback-error" title={$playbackError}>
-            <Icon name="warning" size={12} />
+          <p
+            class="flex items-center gap-1 truncate text-xs text-red-400"
+            data-testid="playback-error"
+            title={$playbackError}
+          >
+            <Icon name="triangle-exclamation" size={12} />
             {$playbackError}
           </p>
         {/if}
         {#if $currentTrack}
           {#if mixDisplaySong}
-            <p class="truncate text-sm font-semibold {blurred ? 'privacy-blur' : ''}" data-testid="now-playing-title">
+            <p
+              class="truncate text-sm font-semibold {blurred
+                ? 'privacy-blur'
+                : ''}"
+              data-testid="now-playing-title"
+            >
               {mixDisplaySong.songName}
             </p>
-            <p class="truncate text-xs text-zinc-400 {blurred ? 'privacy-blur' : ''}">
-              {mixDisplaySong.artist || $currentTrack.artist || 'Unknown artist'}
+            <p
+              class="truncate text-xs text-zinc-400 {blurred
+                ? 'privacy-blur'
+                : ''}"
+            >
+              {mixDisplaySong.artist ||
+                $currentTrack.artist ||
+                'Unknown artist'}
               <span class="text-zinc-500"> · {$currentTrack.title}</span>
             </p>
           {:else}
-            <p class="truncate text-sm font-semibold {blurred ? 'privacy-blur' : ''}" data-testid="now-playing-title">
+            <p
+              class="truncate text-sm font-semibold {blurred
+                ? 'privacy-blur'
+                : ''}"
+              data-testid="now-playing-title"
+            >
               {$currentTrack.title}
             </p>
-            <p class="truncate text-xs text-zinc-400 {blurred ? 'privacy-blur' : ''}">
+            <p
+              class="truncate text-xs text-zinc-400 {blurred
+                ? 'privacy-blur'
+                : ''}"
+            >
               {$currentTrack.artist || 'Unknown artist'}
             </p>
           {/if}
@@ -128,11 +165,15 @@
           onclick={() => skipBy(-10)}
           aria-label="Back 10 seconds"
           data-testid="skip-back-10-btn"
-        ><Icon name="arrow-rotate-left-10" size={20} /></button>
+          ><Icon name="arrow-rotate-left-10" size={20} /></button
+        >
       {/if}
 
       <button
-        class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$shuffleMode !== 'off' ? 'text-accent-400' : 'text-zinc-400'}"
+        class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$shuffleMode !==
+        'off'
+          ? 'text-accent-400'
+          : 'text-zinc-400'}"
         onclick={cycleShuffle}
         title={shuffleLabels[$shuffleMode]}
         aria-label={shuffleLabels[$shuffleMode]}
@@ -140,9 +181,15 @@
       >
         <Icon name="shuffle" size={20} />
         {#if $shuffleMode === 'playlist'}
-          <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">P</span>
+          <span
+            class="absolute right-1 top-1 text-[9px] font-bold"
+            aria-hidden="true">P</span
+          >
         {:else if $shuffleMode === 'all'}
-          <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">A</span>
+          <span
+            class="absolute right-1 top-1 text-[9px] font-bold"
+            aria-hidden="true">A</span
+          >
         {/if}
       </button>
 
@@ -150,22 +197,23 @@
         class="grid h-11 w-11 place-items-center rounded-full text-xl text-zinc-200 transition-colors hover:bg-surface-700"
         onclick={previous}
         aria-label="Previous track"
-        data-testid="prev-btn"
-      ><Icon name="previous" size={20} /></button>
+        data-testid="prev-btn"><Icon name="previous" size={20} /></button
+      >
 
       <button
         class="btn-solid grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-surface-950 transition-colors hover:bg-accent-400"
         onclick={togglePlay}
         aria-label={$isPlaying ? 'Pause' : 'Play'}
         data-testid="play-btn"
-      ><Icon name={$isPlaying ? 'pause' : 'play'} size={22} /></button>
+        ><Icon name={$isPlaying ? 'pause' : 'play'} size={22} /></button
+      >
 
       <button
         class="grid h-11 w-11 place-items-center rounded-full text-xl text-zinc-200 transition-colors hover:bg-surface-700"
         onclick={next}
         aria-label="Next track"
-        data-testid="next-btn"
-      ><Icon name="next" size={20} /></button>
+        data-testid="next-btn"><Icon name="next" size={20} /></button
+      >
 
       {#if podcastLike}
         <button
@@ -173,11 +221,15 @@
           onclick={() => skipBy(10)}
           aria-label="Forward 10 seconds"
           data-testid="skip-forward-10-btn"
-        ><Icon name="arrow-rotate-right-10" size={20} /></button>
+          ><Icon name="arrow-rotate-right-10" size={20} /></button
+        >
       {/if}
 
       <button
-        class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$repeatMode !== 'off' ? 'text-accent-400' : 'text-zinc-400'}"
+        class="relative grid h-11 w-11 place-items-center rounded-full text-lg transition-colors hover:bg-surface-700 {$repeatMode !==
+        'off'
+          ? 'text-accent-400'
+          : 'text-zinc-400'}"
         onclick={cycleRepeat}
         title={repeatLabels[$repeatMode]}
         aria-label={repeatLabels[$repeatMode]}
@@ -185,9 +237,15 @@
       >
         <Icon name="repeat" size={20} />
         {#if $repeatMode === 'song'}
-          <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">1</span>
+          <span
+            class="absolute right-1 top-1 text-[9px] font-bold"
+            aria-hidden="true">1</span
+          >
         {:else if $repeatMode === 'off'}
-          <span class="absolute right-1 top-1 text-[9px] font-bold" aria-hidden="true">✕</span>
+          <span
+            class="absolute right-1 top-1 text-[9px] font-bold"
+            aria-hidden="true">✕</span
+          >
         {/if}
       </button>
     </div>
@@ -199,7 +257,11 @@
         onclick={toggleMute}
         aria-label={$muted ? 'Unmute' : 'Mute'}
         data-testid="mute-btn"
-      ><Icon name={$muted || $volume === 0 ? 'volume-mute' : 'volume'} size={18} /></button>
+        ><Icon
+          name={$muted || $volume === 0 ? 'volume-slash' : 'volume'}
+          size={18}
+        /></button
+      >
       <input
         type="range"
         min="0"
@@ -216,6 +278,10 @@
       class="grid h-11 w-11 place-items-center rounded-full text-lg text-zinc-300 transition-colors hover:bg-surface-700 sm:hidden"
       onclick={toggleMute}
       aria-label={$muted ? 'Unmute' : 'Mute'}
-    ><Icon name={$muted || $volume === 0 ? 'volume-mute' : 'volume'} size={18} /></button>
+      ><Icon
+        name={$muted || $volume === 0 ? 'volume-slash' : 'volume'}
+        size={18}
+      /></button
+    >
   </div>
 </footer>

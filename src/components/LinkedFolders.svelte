@@ -7,7 +7,10 @@
     unlinkFolder,
   } from '../lib/stores/folders.js';
   import { tracks } from '../lib/stores/library.js';
-  import { isTauri, supportsFolderLinking } from '../lib/storage/capabilities.js';
+  import {
+    isTauri,
+    supportsFolderLinking,
+  } from '../lib/storage/capabilities.js';
   import Icon from './Icon.svelte';
 
   const available = isTauri() || supportsFolderLinking();
@@ -27,7 +30,9 @@
   async function link() {
     status = null;
     try {
-      const result = isTauri() ? await linkTauriFolder() : await linkBrowserFolder();
+      const result = isTauri()
+        ? await linkTauriFolder()
+        : await linkBrowserFolder();
       if (!result) return; // picker cancelled
       status = {
         ok: true,
@@ -55,8 +60,11 @@
       browser storage. Files stay where they are; unlinking only removes the
       references.
     {:else}
-      This browser can't link folders. Folder linking needs the File System Access API, so it only works when the browser exposes <code>showDirectoryPicker</code>.
-      Brave can be chromium-based and still say no here if that API is unavailable or disabled.
+      This browser can't link folders. Folder linking needs the File System
+      Access API, so it only works when the browser exposes <code
+        >showDirectoryPicker</code
+      >. Brave can be chromium-based and still say no here if that API is
+      unavailable or disabled.
     {/if}
   </p>
 
@@ -69,26 +77,32 @@
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{folder.name}</p>
               <p class="text-xs text-zinc-500">
-                {trackCounts.get(folder.id) ?? 0} track{(trackCounts.get(folder.id) ?? 0) === 1 ? '' : 's'}
-                · {folder.kind === 'tauri' ? folder.path : 'browser folder link'}
+                {trackCounts.get(folder.id) ?? 0} track{(trackCounts.get(
+                  folder.id
+                ) ?? 0) === 1
+                  ? ''
+                  : 's'}
+                · {folder.kind === 'tauri'
+                  ? folder.path
+                  : 'browser folder link'}
               </p>
             </div>
             {#if confirmUnlinkId === folder.id}
               <button
                 class="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-400"
                 onclick={() => unlink(folder.id)}
-                data-testid="confirm-unlink"
-              >Unlink</button>
+                data-testid="confirm-unlink">Unlink</button
+              >
               <button
                 class="rounded-lg px-2 py-1.5 text-xs text-zinc-300 hover:bg-surface-700"
-                onclick={() => (confirmUnlinkId = null)}
-              >Keep</button>
+                onclick={() => (confirmUnlinkId = null)}>Keep</button
+              >
             {:else}
               <button
                 class="rounded-lg px-3 py-1.5 text-xs text-zinc-400 hover:bg-surface-700 hover:text-red-400"
                 onclick={() => (confirmUnlinkId = folder.id)}
-                data-testid="unlink-folder-{folder.id}"
-              >Unlink</button>
+                data-testid="unlink-folder-{folder.id}">Unlink</button
+              >
             {/if}
           </li>
         {/each}
@@ -103,7 +117,9 @@
     >
       {#if $scanProgress}
         Scanning "{$scanProgress.name}"…
-        {$scanProgress.total !== null ? `${$scanProgress.added}/${$scanProgress.total}` : ''}
+        {$scanProgress.total !== null
+          ? `${$scanProgress.added}/${$scanProgress.total}`
+          : ''}
       {:else}
         <Icon name="folder" size={16} />
         Link a music folder
@@ -112,10 +128,12 @@
 
     {#if status}
       <p
-        class="mt-2 flex items-center gap-1.5 text-sm {status.ok ? 'text-accent-400' : 'text-red-400'}"
+        class="mt-2 flex items-center gap-1.5 text-sm {status.ok
+          ? 'text-accent-400'
+          : 'text-red-400'}"
         role="status"
       >
-        <Icon name={status.ok ? 'success' : 'warning'} size={14} />
+        <Icon name={status.ok ? 'success' : 'triangle-exclamation'} size={14} />
         {status.message}
       </p>
     {/if}
