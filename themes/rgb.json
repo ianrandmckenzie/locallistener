@@ -33,7 +33,7 @@
     "buttonFill": "flat",
     "buttonShadow": "heavy",
     "patternApp": {
-      "type": "diamonds",
+      "type": "squares",
       "emojis": ""
     },
     "patternSidebar": {
@@ -41,7 +41,7 @@
       "emojis": ""
     },
     "patternPlayer": {
-      "type": "none",
+      "type": "rosette",
       "emojis": ""
     },
     "themeName": "RGB",

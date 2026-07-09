@@ -5,11 +5,11 @@
   "label": "name absent©",
   "theme": {
     "preset": "custom",
-    "darkMode": false,
-    "textColor": "black",
+    "darkMode": true,
+    "textColor": "white",
     "textColorShade": 950,
-    "bgColor": "yellow",
-    "bgColorShade": 800,
+    "bgColor": "neutral",
+    "bgColorShade": 950,
     "borderColor": "black",
     "borderColorShade": 500,
     "buttonColor": "yellow",
@@ -20,8 +20,8 @@
     "headingShadowColorShade": 950,
     "buttonShadowColor": "black",
     "buttonShadowColorShade": 950,
-    "iconColor": "black",
-    "iconColorShade": 800,
+    "iconColor": "yellow",
+    "iconColorShade": 300,
     "iconSet": "duotone-regular",
     "headingFont": "Helvetica",
     "bodyFont": "Helvetica",
@@ -46,7 +46,7 @@
     },
     "colors": {
       "dark": {
-        "textColor": "yellow",
+        "textColor": "white",
         "textColorShade": 950,
         "bgColor": "neutral",
         "bgColorShade": 950,
@@ -61,6 +61,7 @@
         "iconColor": "black",
         "iconColorShade": 800
       }
-    }
+    },
+    "themeName": "name absent©"
   }
 }
