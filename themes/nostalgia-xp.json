@@ -4,17 +4,33 @@
   "id": "nostalgia-xp",
   "label": "Nostalgia XP",
   "theme": {
+    "preset": "custom",
     "darkMode": false,
     "textColor": "slate",
+    "textColorShade": 500,
     "bgColor": "sky",
-    "buttonColor": "blue",
-    "buttonFill": "gradient",
+    "bgColorShade": 950,
+    "borderColor": "auto",
+    "borderColorShade": 500,
+    "buttonColor": "lime",
+    "buttonColorShade": 400,
+    "buttonTextColor": "white",
+    "buttonTextColorShade": 500,
+    "headingShadowColor": "zinc",
+    "headingShadowColorShade": 950,
+    "buttonShadowColor": "zinc",
+    "buttonShadowColorShade": 950,
     "iconColor": "auto",
+    "iconColorShade": 500,
     "iconSet": "sharp-regular",
     "headingFont": "Tahoma",
     "bodyFont": "Tahoma",
     "headingShadow": "none",
+    "headingCase": "title",
+    "bodyCase": "default",
     "buttonStyle": "rounded",
+    "sectionStyle": "default",
+    "buttonFill": "gradient",
     "buttonShadow": "shadow",
     "patternApp": {
       "type": "none",
@@ -27,6 +43,13 @@
     "patternPlayer": {
       "type": "none",
       "emojis": ""
+    },
+    "colors": {
+      "light": {
+        "buttonColor": "lime",
+        "buttonColorShade": 400,
+        "buttonTextColor": "white"
+      }
     }
   }
 }

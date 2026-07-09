@@ -4,20 +4,68 @@
   "id": "nostalgia-95",
   "label": "Nostalgia 95",
   "theme": {
+    "preset": "custom",
     "darkMode": false,
-    "textColor": "stone",
-    "bgColor": "zinc",
-    "buttonColor": "indigo",
-    "iconColor": "indigo",
-    "iconSet": "duotone-thin",
+    "textColor": "black",
+    "textColorShade": 50,
+    "bgColor": "neutral",
+    "bgColorShade": 800,
+    "borderColor": "black",
+    "borderColorShade": 950,
+    "buttonColor": "neutral",
+    "buttonColorShade": 200,
+    "buttonTextColor": "black",
+    "buttonTextColorShade": 500,
+    "headingShadowColor": "neutral",
+    "headingShadowColorShade": 950,
+    "buttonShadowColor": "zinc",
+    "buttonShadowColorShade": 400,
+    "iconColor": "neutral",
+    "iconColorShade": 700,
+    "iconSet": "sharp-regular",
     "headingFont": "Tahoma",
     "bodyFont": "Tahoma",
-    "headingShadow": "shadow",
+    "headingShadow": "none",
+    "headingCase": "title",
+    "bodyCase": "default",
     "buttonStyle": "sharp",
-    "buttonShadow": "heavy",
+    "sectionStyle": "sharp",
+    "buttonFill": "flat",
+    "buttonShadow": "brutal",
     "patternApp": {
-      "type": "squares",
+      "type": "none",
       "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "none",
+      "emojis": ""
+    },
+    "colors": {
+      "dark": {
+        "textColor": "white",
+        "textColorShade": 50,
+        "bgColorShade": 800,
+        "borderColor": "black",
+        "buttonColorShade": 400,
+        "buttonTextColor": "white",
+        "headingShadowColor": "neutral",
+        "buttonShadowColorShade": 500,
+        "iconColor": "neutral",
+        "iconColorShade": 400
+      },
+      "light": {
+        "textColor": "black",
+        "buttonColor": "neutral",
+        "buttonColorShade": 200,
+        "buttonTextColor": "black",
+        "buttonShadowColorShade": 400,
+        "iconColor": "neutral",
+        "iconColorShade": 700
+      }
     }
   }
 }

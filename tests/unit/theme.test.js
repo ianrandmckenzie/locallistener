@@ -39,6 +39,7 @@ describe('presets', () => {
         expect(theme, `${preset.id}.${key}`).toHaveProperty(key);
       }
       expect(theme.preset).toBe(preset.id);
+      expect(theme.themeName).toBe(preset.label);
     }
   });
 
@@ -144,6 +145,7 @@ describe('explicit color themes', () => {
     expect(imported.preview).toMatch(/^data:image\/(png|svg\+xml)/);
     expect(imported.id).toBe(exported.id);
     expect(imported.label).toBe('Explicit Colors');
+    expect(imported.theme.themeName).toBe('Explicit Colors');
     expect(imported.theme.colors.dark.bgColor).toBe('white');
     expect(imported.theme.colors.light.borderColor).toBe('white');
     expect(imported.theme.colors.light.iconColor).toBe('black');
@@ -169,6 +171,18 @@ describe('patternImage', () => {
     const uri = patternImage({ type: 'emoji', emojis: '🎧🎵🎸🥁🎹🎺🎻' });
     const svg = decodeURIComponent(uri.slice('url("data:image/svg+xml,'.length, -2));
     expect((svg.match(/<text/g) || []).length).toBe(5);
+    expect(svg).toContain('rgba(0,0,0,0.2)');
+  });
+
+  it('uses a light overlay for emoji and rosette tiles in light mode', () => {
+    const emojiSvg = decodeURIComponent(
+      patternImage({ type: 'emoji', emojis: '🎧' }, 1, 1, false).slice('url("data:image/svg+xml,'.length, -2)
+    );
+    const rosetteSvg = decodeURIComponent(
+      patternImage({ type: 'rosette' }, 1, 1, false).slice('url("data:image/svg+xml,'.length, -2)
+    );
+    expect(emojiSvg).toContain('rgba(255,255,255,0.2)');
+    expect(rosetteSvg).toContain('rgba(255,255,255,0.2)');
   });
 
   it('emoji pattern without emojis is none', () => {

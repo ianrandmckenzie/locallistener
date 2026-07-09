@@ -234,7 +234,7 @@ export async function readThemeFile(file) {
   return {
     id: typeof data.id === 'string' && data.id.trim() ? data.id.trim() : generateThemeId(label),
     label,
-    theme: normalizeTheme({ ...structuredClone(DEFAULT_THEME), ...data.theme, preset: 'custom' }),
+    theme: normalizeTheme({ ...structuredClone(DEFAULT_THEME), ...data.theme, preset: 'custom', themeName: label }),
     preview: typeof data.preview === 'string' ? data.preview : null,
   };
 }

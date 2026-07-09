@@ -182,11 +182,15 @@ function svgTile(size, content, height = size) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+function patternOverlay(dark) {
+  return dark ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.65)';
+}
+
 /**
  * Returns a CSS background-image value for a pattern config, or 'none'.
  * @param {{ type: string, emojis?: string }} pattern
  */
-export function patternImage(pattern, scale = 1, spacingScale = 1) {
+export function patternImage(pattern, scale = 1, spacingScale = 1, dark = true) {
   if (!pattern || !pattern.type || pattern.type === 'none') return 'none';
   const f = PATTERN_FILL;
   const size = (value) => value * scale;
@@ -232,7 +236,10 @@ export function patternImage(pattern, scale = 1, spacingScale = 1) {
           });
         })
         .join('');
-      return svgTile(tileScale * 48, petals);
+      return svgTile(
+        tileScale * 48,
+        `${petals}<rect width="100%" height="100%" fill="${patternOverlay(dark)}"/>`
+      );
     }
     case 'squares':
       return svgTile(
@@ -269,7 +276,11 @@ export function patternImage(pattern, scale = 1, spacingScale = 1) {
             `<text x="${i * cell + cell / 2}" y="${cell / 2}" font-size="20" text-anchor="middle" dominant-baseline="central" opacity="0.35">${escapeXml(e)}</text>`
         )
         .join('');
-      return svgTile(cell * emojis.length, glyphs, cell);
+      return svgTile(
+        cell * emojis.length,
+        `${glyphs}<rect width="100%" height="100%" fill="${patternOverlay(dark)}"/>`,
+        cell
+      );
     }
     default:
       return 'none';
@@ -358,7 +369,12 @@ export const PRESETS = Object.values(PRESET_THEME_FILES)
 export function presetTheme(id) {
   const preset = PRESETS.find((p) => p.id === id);
   if (!preset) return normalizeTheme(DEFAULT_THEME);
-  return normalizeTheme({ ...cloneThemeValue(DEFAULT_THEME), ...cloneThemeValue(preset.theme), preset: id });
+  return normalizeTheme({
+    ...cloneThemeValue(DEFAULT_THEME),
+    ...cloneThemeValue(preset.theme),
+    preset: id,
+    themeName: preset.label,
+  });
 }
 
 /* ----------------------------- application ----------------------------- */
@@ -574,9 +590,9 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   root.dataset.btnFill = BUTTON_FILLS.includes(themed.buttonFill) ? themed.buttonFill : 'flat';
 
   // Background patterns
-  set('--pattern-app', patternImage(themed.patternApp, 0.5));
-  set('--pattern-sidebar', patternImage(themed.patternSidebar));
-  set('--pattern-player', patternImage(themed.patternPlayer));
+  set('--pattern-app', patternImage(themed.patternApp, 0.5, 1, dark));
+  set('--pattern-sidebar', patternImage(themed.patternSidebar, 1, 1, dark));
+  set('--pattern-player', patternImage(themed.patternPlayer, 1, 1, dark));
 
   // Keep the browser UI (mobile status bar) in step with the page background.
   document
