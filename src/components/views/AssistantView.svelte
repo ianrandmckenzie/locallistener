@@ -344,7 +344,7 @@
       >
         <input
           type="checkbox"
-          class="h-4 w-4 accent-[var(--color-accent-500)]"
+          class="h-4 w-4 accent-accent-500"
           bind:checked={bulkGuessTitles}
           disabled={!aiAvailable()}
           data-testid="bulk-guess-titles"
@@ -373,14 +373,14 @@
           <div class="flex items-start gap-3">
             <input
               type="checkbox"
-              class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent-500)]"
+              class="mt-1 h-4 w-4 shrink-0 accent-accent-500"
               checked={selected.has(track.id)}
               onchange={() => toggleSelected(track.id)}
               aria-label="Select {track.title || 'track'} for bulk edit"
               data-testid="bulk-select-{track.id}"
             />
             <label
-              class="group relative grid h-16 w-16 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg bg-surface-700"
+              class="btn-solid group relative grid h-16 w-16 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg bg-surface-700"
               title="Set artwork"
             >
               {#if track.artwork}

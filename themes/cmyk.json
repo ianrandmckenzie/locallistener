@@ -1,0 +1,23 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "cmyk",
+  "label": "CMYK",
+  "theme": {
+    "darkMode": false,
+    "textColor": "gray",
+    "bgColor": "gray",
+    "buttonColor": "cyan",
+    "iconColor": "fuchsia",
+    "iconSet": "duotone-regular",
+    "headingFont": "",
+    "bodyFont": "",
+    "headingShadow": "heavy",
+    "buttonStyle": "rounded",
+    "buttonShadow": "shadow",
+    "patternApp": {
+      "type": "dots",
+      "emojis": ""
+    }
+  }
+}

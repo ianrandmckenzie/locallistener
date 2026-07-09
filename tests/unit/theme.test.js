@@ -3,10 +3,14 @@ import {
   PALETTE,
   COLOR_FAMILIES,
   COLOR_SHADES,
+  NO_SHADE_COLOR_FAMILIES,
   PRESETS,
   DEFAULT_THEME,
   HEADING_CASES,
   BODY_CASES,
+  hasColorShade,
+  normalizeTheme,
+  resolveThemeColors,
   presetTheme,
   patternImage,
   extractEmojis,
@@ -15,6 +19,7 @@ import {
   contrastRatio,
   relativeLuminance,
 } from '../../src/lib/theme.js';
+import { buildThemeExport, readThemeFile, THEME_FILE_VERSION } from '../../src/lib/themeExport.js';
 
 describe('palette', () => {
   it('every family has a full shade scale', () => {
@@ -37,6 +42,14 @@ describe('presets', () => {
     }
   });
 
+  it('loads preset records from JSON files', () => {
+    for (const preset of PRESETS) {
+      expect(typeof preset.id).toBe('string');
+      expect(typeof preset.label).toBe('string');
+      expect(preset.theme).toBeTypeOf('object');
+    }
+  });
+
   it('unknown preset falls back to the default theme', () => {
     expect(presetTheme('nope')).toEqual(DEFAULT_THEME);
   });
@@ -51,6 +64,92 @@ describe('presets', () => {
         expect(COLOR_FAMILIES).toContain(theme.iconColor);
       }
     }
+  });
+
+  it('includes plain black and white families without shades', () => {
+    expect(NO_SHADE_COLOR_FAMILIES).toEqual(['black', 'white']);
+    expect(hasColorShade('black')).toBe(false);
+    expect(hasColorShade('white')).toBe(false);
+    expect(hasColorShade('zinc')).toBe(true);
+  });
+});
+
+describe('explicit color themes', () => {
+  it('prefers explicit per-mode colors and falls back to the flat theme fields', () => {
+    const theme = normalizeTheme({
+      ...DEFAULT_THEME,
+      darkMode: false,
+      textColor: 'stone',
+      bgColor: 'amber',
+      borderColor: 'black',
+      buttonColor: 'rose',
+      colors: {
+        light: {
+          textColor: 'white',
+          borderColor: 'white',
+          buttonColor: 'black',
+        },
+      },
+    });
+
+    expect(theme.textColor).toBe('white');
+    expect(theme.borderColor).toBe('white');
+    expect(theme.buttonColor).toBe('black');
+    expect(theme.bgColor).toBe('amber');
+    expect(resolveThemeColors(theme, false)).toEqual({
+      textColor: 'white',
+      borderColor: 'white',
+      buttonColor: 'black',
+    });
+  });
+
+  it('preserves explicit colors through theme export and import', async () => {
+    const theme = normalizeTheme({
+      ...DEFAULT_THEME,
+      darkMode: true,
+      textColor: 'zinc',
+      bgColor: 'neutral',
+      borderColor: 'auto',
+      buttonColor: 'blue',
+      iconColor: 'auto',
+      colors: {
+        dark: {
+          textColor: 'black',
+          bgColor: 'white',
+          borderColor: 'black',
+          buttonColor: 'black',
+          iconColor: 'white',
+        },
+        light: {
+          textColor: 'white',
+          bgColor: 'black',
+          borderColor: 'white',
+          buttonColor: 'white',
+          iconColor: 'black',
+        },
+      },
+    });
+
+    const exported = buildThemeExport(theme, { label: 'Explicit Colors' });
+    expect(exported.version).toBe(THEME_FILE_VERSION);
+    expect(exported.label).toBe('Explicit Colors');
+    expect(exported.id).toMatch(/^explicit-colors-[a-z0-9]{6,8}$/);
+    expect(exported.theme.colors.dark.textColor).toBe('black');
+    expect(exported.theme.colors.dark.borderColor).toBe('black');
+    expect(exported.theme.colors.light.buttonColor).toBe('white');
+
+    const file = new File([JSON.stringify(exported)], 'theme.json', { type: 'application/json' });
+    const imported = await readThemeFile(file);
+
+    expect(imported.preview).toMatch(/^data:image\/(png|svg\+xml)/);
+    expect(imported.id).toBe(exported.id);
+    expect(imported.label).toBe('Explicit Colors');
+    expect(imported.theme.colors.dark.bgColor).toBe('white');
+    expect(imported.theme.colors.light.borderColor).toBe('white');
+    expect(imported.theme.colors.light.iconColor).toBe('black');
+    expect(imported.theme.borderColor).toBe('black');
+    expect(imported.theme.textColor).toBe('black');
+    expect(imported.theme.bgColor).toBe('white');
   });
 });
 
@@ -245,6 +344,8 @@ describe('applyTheme', () => {
       applyTheme(presetTheme(preset.id), root);
       const accent500 = root.style.getPropertyValue('--color-accent-500');
       const onAccent = root.style.getPropertyValue('--color-on-accent');
+      const theme = presetTheme(preset.id);
+      if (theme.buttonTextColor !== 'auto') continue;
       const best = Math.max(contrastRatio('#ffffff', accent500), contrastRatio('#111111', accent500));
       expect(contrastRatio(onAccent, accent500), preset.id).toBeCloseTo(best, 5);
     }
@@ -281,8 +382,8 @@ describe('heading/body case', () => {
     expect(DEFAULT_THEME.bodyCase).toBe('default');
   });
 
-  it('"We Have A Name" is lowercase for both heading and body', () => {
-    const theme = presetTheme('we-have-a-name');
+  it('"name absent©" is lowercase for both heading and body', () => {
+    const theme = presetTheme('name-absent');
     expect(theme.headingCase).toBe('lowercase');
     expect(theme.bodyCase).toBe('lowercase');
   });
@@ -292,9 +393,11 @@ describe('default LocalListener theme', () => {
   it('defines sensible defaults for the new color controls', () => {
     expect(DEFAULT_THEME.textColor).toBe('zinc');
     expect(DEFAULT_THEME.bgColor).toBe('zinc');
+    expect(DEFAULT_THEME.borderColor).toBe('auto');
     expect(DEFAULT_THEME.buttonColor).toBe('zinc');
     expect(DEFAULT_THEME.textColorShade).toBe(500);
     expect(DEFAULT_THEME.bgColorShade).toBe(950);
+    expect(DEFAULT_THEME.borderColorShade).toBe(500);
     expect(DEFAULT_THEME.buttonColorShade).toBe(500);
     expect(DEFAULT_THEME.buttonTextColor).toBe('auto');
     expect(DEFAULT_THEME.headingShadowColor).toBe('zinc');

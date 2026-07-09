@@ -1,0 +1,19 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "fruit-megacorp",
+  "label": "Fruit Megacorp",
+  "theme": {
+    "darkMode": false,
+    "textColor": "slate",
+    "bgColor": "slate",
+    "buttonColor": "sky",
+    "iconColor": "auto",
+    "iconSet": "duotone-light",
+    "headingFont": "Helvetica Neue",
+    "bodyFont": "Helvetica Neue",
+    "headingShadow": "none",
+    "buttonStyle": "rounded",
+    "buttonShadow": "shadow"
+  }
+}

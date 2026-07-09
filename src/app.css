@@ -38,28 +38,57 @@ h3 {
   text-transform: var(--heading-case, none);
 }
 
+:where(.section-surface, ul[class*='divide-y']) {
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+:where([class~='border-surface-600']) {
+  border-color: var(--color-border-600, var(--color-surface-600));
+}
+
+:where([class~='border-surface-700']) {
+  border-color: var(--color-border-700, var(--color-surface-700));
+}
+
+:where([class~='border-surface-800']) {
+  border-color: var(--color-border-800, var(--color-surface-800));
+}
+
+:where([class~='border-surface-700/70']) {
+  border-color: color-mix(in srgb, var(--color-border-700, var(--color-surface-700)) 70%, transparent);
+}
+
+:where(a, button, input[type='button'], input[type='submit'], input[type='reset'], [role='button']) {
+  text-transform: var(--body-case, none);
+}
+
 /* Edge shape override (Settings → Appearance). Control edges and section
   containers are themed separately so pill buttons do not crush section cards. */
-[data-edge-style='sharp'] :is(button, input:not([type='range']), select, textarea, a.edge-style),
-[data-btn-style='sharp'] :is(button, input:not([type='range']), select, textarea, a.edge-style) {
+[data-edge-style='sharp'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style),
+[data-btn-style='sharp'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style) {
   border-radius: 0;
 }
-[data-edge-style='pill'] :is(button, input:not([type='range']), select, textarea, a.edge-style),
-[data-btn-style='pill'] :is(button, input:not([type='range']), select, textarea, a.edge-style) {
+[data-edge-style='pill'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style),
+[data-btn-style='pill'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style) {
   border-radius: 9999px;
 }
-[data-edge-style='rounded'] :is(button, input:not([type='range']), select, textarea, a.edge-style),
-[data-btn-style='rounded'] :is(button, input:not([type='range']), select, textarea, a.edge-style) {
+[data-edge-style='rounded'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style),
+[data-btn-style='rounded'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style) {
   border-radius: 0.5rem;
 }
 
-[data-section-style='sharp'] .section-surface {
+input[type='checkbox'] {
+  border-radius: 0.375rem;
+}
+
+[data-section-style='sharp'] :where(.section-surface, ul[class*='divide-y']) {
   border-radius: 0;
 }
-[data-section-style='rounded'] .section-surface {
+[data-section-style='rounded'] :where(.section-surface, ul[class*='divide-y']) {
   border-radius: 0.5rem;
 }
-[data-section-style='extra-rounded'] .section-surface {
+[data-section-style='extra-rounded'] :where(.section-surface, ul[class*='divide-y']) {
   border-radius: 1.5rem;
 }
 

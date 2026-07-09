@@ -1,0 +1,66 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "name-absent",
+  "label": "name absent©",
+  "theme": {
+    "preset": "custom",
+    "darkMode": false,
+    "textColor": "black",
+    "textColorShade": 950,
+    "bgColor": "yellow",
+    "bgColorShade": 800,
+    "borderColor": "black",
+    "borderColorShade": 500,
+    "buttonColor": "yellow",
+    "buttonColorShade": 500,
+    "buttonTextColor": "black",
+    "buttonTextColorShade": 950,
+    "headingShadowColor": "zinc",
+    "headingShadowColorShade": 950,
+    "buttonShadowColor": "black",
+    "buttonShadowColorShade": 950,
+    "iconColor": "black",
+    "iconColorShade": 800,
+    "iconSet": "duotone-regular",
+    "headingFont": "Helvetica",
+    "bodyFont": "Helvetica",
+    "headingShadow": "none",
+    "headingCase": "lowercase",
+    "bodyCase": "lowercase",
+    "buttonStyle": "sharp",
+    "sectionStyle": "default",
+    "buttonFill": "flat",
+    "buttonShadow": "none",
+    "patternApp": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "none",
+      "emojis": ""
+    },
+    "colors": {
+      "dark": {
+        "textColor": "yellow",
+        "textColorShade": 950,
+        "bgColor": "neutral",
+        "bgColorShade": 950,
+        "iconColor": "yellow",
+        "iconColorShade": 300
+      },
+      "light": {
+        "textColor": "black",
+        "bgColor": "yellow",
+        "bgColorShade": 800,
+        "borderColor": "black",
+        "iconColor": "black",
+        "iconColorShade": 800
+      }
+    }
+  }
+}

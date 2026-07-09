@@ -13,7 +13,11 @@
     SECTION_EDGE_STYLES,
     HEADING_CASES,
     BODY_CASES,
+    THEME_COLOR_KEYS,
+    normalizeTheme,
+    resolveDarkMode,
     presetTheme,
+    hasColorShade,
     extractEmojis,
   } from '../lib/theme.js';
   import {
@@ -35,7 +39,21 @@
 
   /** Applies a partial update and flags the theme as hand-tuned. */
   function update(patch) {
-    setSetting('theme', { ...$theme, ...patch, preset: 'custom' });
+    const next = { ...$theme, ...patch, preset: 'custom' };
+    const colorPatchKeys = Object.keys(patch).filter((key) =>
+      THEME_COLOR_KEYS.includes(key)
+    );
+    if (colorPatchKeys.length > 0) {
+      const mode = resolveDarkMode(next.darkMode) ? 'dark' : 'light';
+      const colors = { ...(next.colors || {}) };
+      const modeColors = { ...(colors[mode] || {}) };
+      for (const key of colorPatchKeys) {
+        modeColors[key] = patch[key];
+      }
+      colors[mode] = modeColors;
+      next.colors = colors;
+    }
+    setSetting('theme', normalizeTheme(next));
   }
 
   function applyPreset(id) {
@@ -54,7 +72,9 @@
   let importPreview = $state(null); // { theme, preview } awaiting confirmation
 
   function exportTheme() {
-    downloadThemeFile($theme);
+    const label = window.prompt('Label for this theme:', 'Custom theme');
+    if (label === null) return;
+    downloadThemeFile($theme, { label: label.trim() || 'Custom theme' });
     showToast('Theme exported.');
   }
 
@@ -172,7 +192,7 @@
         ></button>
       {/each}
     </div>
-    {#if shadeKey && $theme[key] !== 'auto'}
+    {#if shadeKey && $theme[key] !== 'auto' && hasColorShade($theme[key])}
       <select
         class="mt-2 w-full rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
         value={$theme[shadeKey]}
@@ -262,6 +282,9 @@
     <div class="grid gap-4 sm:grid-cols-3">
       {@render colorPicker('Text color', 'textColor', 'textColorShade')}
       {@render colorPicker('Background color', 'bgColor', 'bgColorShade')}
+      {@render colorPicker('Border color', 'borderColor', 'borderColorShade', [
+        'auto',
+      ])}
       {@render colorPicker('Button color', 'buttonColor', 'buttonColorShade')}
       {@render colorPicker(
         'Button text color',
@@ -393,7 +416,7 @@
           data-testid="export-theme">Export theme</button
         >
         <label
-          class="btn-solid cursor-pointer rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
+          class="btn-solid rounded-lg bg-surface-700 px-3 py-2 text-xs font-medium hover:bg-surface-600"
         >
           Import theme
           <input

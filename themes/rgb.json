@@ -1,0 +1,23 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "rgb",
+  "label": "RGB",
+  "theme": {
+    "darkMode": true,
+    "textColor": "gray",
+    "bgColor": "neutral",
+    "buttonColor": "blue",
+    "iconColor": "red",
+    "iconSet": "sharp-duotone-thin",
+    "headingFont": "",
+    "bodyFont": "",
+    "headingShadow": "brutal",
+    "buttonStyle": "rounded",
+    "buttonShadow": "heavy",
+    "patternApp": {
+      "type": "dots",
+      "emojis": ""
+    }
+  }
+}

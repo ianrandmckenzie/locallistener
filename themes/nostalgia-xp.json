@@ -1,0 +1,32 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "nostalgia-xp",
+  "label": "Nostalgia XP",
+  "theme": {
+    "darkMode": false,
+    "textColor": "slate",
+    "bgColor": "sky",
+    "buttonColor": "blue",
+    "buttonFill": "gradient",
+    "iconColor": "auto",
+    "iconSet": "sharp-regular",
+    "headingFont": "Tahoma",
+    "bodyFont": "Tahoma",
+    "headingShadow": "none",
+    "buttonStyle": "rounded",
+    "buttonShadow": "shadow",
+    "patternApp": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "none",
+      "emojis": ""
+    }
+  }
+}

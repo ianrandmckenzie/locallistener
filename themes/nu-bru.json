@@ -1,0 +1,31 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "nu-bru",
+  "label": "Nu Bru",
+  "theme": {
+    "darkMode": false,
+    "textColor": "stone",
+    "bgColor": "amber",
+    "buttonColor": "lime",
+    "iconColor": "auto",
+    "iconSet": "sharp-duotone-solid",
+    "headingFont": "Arial Black",
+    "bodyFont": "",
+    "headingShadow": "brutal",
+    "buttonStyle": "sharp",
+    "buttonShadow": "brutal",
+    "patternApp": {
+      "type": "pluses",
+      "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "none",
+      "emojis": ""
+    }
+  }
+}

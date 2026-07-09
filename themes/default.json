@@ -1,0 +1,47 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "default",
+  "label": "LocalListener",
+  "theme": {
+    "darkMode": true,
+    "textColor": "zinc",
+    "textColorShade": 500,
+    "bgColor": "zinc",
+    "bgColorShade": 950,
+    "borderColor": "auto",
+    "borderColorShade": 500,
+    "buttonColor": "zinc",
+    "buttonColorShade": 500,
+    "buttonTextColor": "auto",
+    "buttonTextColorShade": 500,
+    "headingShadowColor": "zinc",
+    "headingShadowColorShade": 950,
+    "buttonShadowColor": "zinc",
+    "buttonShadowColorShade": 950,
+    "iconColor": "auto",
+    "iconColorShade": 500,
+    "iconSet": "duotone-regular",
+    "headingFont": "",
+    "bodyFont": "",
+    "headingShadow": "none",
+    "headingCase": "title",
+    "bodyCase": "default",
+    "buttonStyle": "default",
+    "sectionStyle": "default",
+    "buttonFill": "flat",
+    "buttonShadow": "none",
+    "patternApp": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "none",
+      "emojis": ""
+    }
+  }
+}

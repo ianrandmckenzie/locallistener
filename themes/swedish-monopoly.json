@@ -1,0 +1,19 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "swedish-monopoly",
+  "label": "Swedish Monopoly",
+  "theme": {
+    "darkMode": true,
+    "textColor": "zinc",
+    "bgColor": "neutral",
+    "buttonColor": "green",
+    "iconColor": "auto",
+    "iconSet": "sharp-duotone-regular",
+    "headingFont": "",
+    "bodyFont": "",
+    "headingShadow": "none",
+    "buttonStyle": "pill",
+    "buttonShadow": "none"
+  }
+}

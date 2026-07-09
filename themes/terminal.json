@@ -1,0 +1,19 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "terminal",
+  "label": "Terminal",
+  "theme": {
+    "darkMode": true,
+    "textColor": "green",
+    "bgColor": "neutral",
+    "buttonColor": "green",
+    "iconColor": "green",
+    "iconSet": "sharp-duotone-regular",
+    "headingFont": "Courier New",
+    "bodyFont": "Courier New",
+    "headingShadow": "none",
+    "buttonStyle": "sharp",
+    "buttonShadow": "none"
+  }
+}

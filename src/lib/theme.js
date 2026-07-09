@@ -12,6 +12,8 @@
 // Built-in Tailwind CSS color families (hex). Kept as data rather than
 // relying on Tailwind emitting every palette variable into the bundle.
 export const PALETTE = {
+  black:   { 50:'#000000',100:'#000000',200:'#000000',300:'#000000',400:'#000000',500:'#000000',600:'#000000',700:'#000000',800:'#000000',900:'#000000',950:'#000000' },
+  white:   { 50:'#ffffff',100:'#ffffff',200:'#ffffff',300:'#ffffff',400:'#ffffff',500:'#ffffff',600:'#ffffff',700:'#ffffff',800:'#ffffff',900:'#ffffff',950:'#ffffff' },
   slate:   { 50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1e293b',900:'#0f172a',950:'#020617' },
   gray:    { 50:'#f9fafb',100:'#f3f4f6',200:'#e5e7eb',300:'#d1d5db',400:'#9ca3af',500:'#6b7280',600:'#4b5563',700:'#374151',800:'#1f2937',900:'#111827',950:'#030712' },
   zinc:    { 50:'#fafafa',100:'#f4f4f5',200:'#e4e4e7',300:'#d4d4d8',400:'#a1a1aa',500:'#71717a',600:'#52525b',700:'#3f3f46',800:'#27272a',900:'#18181b',950:'#09090b' },
@@ -38,6 +40,76 @@ export const PALETTE = {
 
 export const COLOR_FAMILIES = Object.keys(PALETTE);
 export const COLOR_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+export const NO_SHADE_COLOR_FAMILIES = ['black', 'white'];
+export const THEME_COLOR_MODES = ['dark', 'light'];
+export const THEME_COLOR_KEYS = [
+  'textColor',
+  'textColorShade',
+  'bgColor',
+  'bgColorShade',
+  'borderColor',
+  'borderColorShade',
+  'buttonColor',
+  'buttonColorShade',
+  'buttonTextColor',
+  'buttonTextColorShade',
+  'headingShadowColor',
+  'headingShadowColorShade',
+  'buttonShadowColor',
+  'buttonShadowColorShade',
+  'iconColor',
+  'iconColorShade',
+];
+
+export function hasColorShade(family) {
+  return !NO_SHADE_COLOR_FAMILIES.includes(family);
+}
+
+function cloneThemeValue(value) {
+  if (Array.isArray(value)) return value.map((item) => cloneThemeValue(item));
+  if (!value || typeof value !== 'object') return value;
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return undefined;
+  const cloned = {};
+  for (const [key, nestedValue] of Object.entries(value)) {
+    const clonedValue = cloneThemeValue(nestedValue);
+    if (clonedValue !== undefined) cloned[key] = clonedValue;
+  }
+  return cloned;
+}
+
+export function resolveThemeColors(theme, dark = resolveDarkMode(theme?.darkMode)) {
+  const explicit = theme?.colors?.[dark ? 'dark' : 'light'];
+  if (!explicit || typeof explicit !== 'object') return null;
+  const resolved = {};
+  for (const key of THEME_COLOR_KEYS) {
+    if (explicit[key] !== undefined) resolved[key] = explicit[key];
+  }
+  return resolved;
+}
+
+export function normalizeTheme(theme, systemDark = systemPrefersDark()) {
+  const normalized = { ...cloneThemeValue(DEFAULT_THEME), ...cloneThemeValue(theme) };
+  if (normalized.colors && typeof normalized.colors === 'object') {
+    const colors = {};
+    for (const mode of THEME_COLOR_MODES) {
+      const source = normalized.colors[mode];
+      if (!source || typeof source !== 'object') continue;
+      const modeColors = {};
+      for (const key of THEME_COLOR_KEYS) {
+        if (source[key] !== undefined) modeColors[key] = source[key];
+      }
+      if (Object.keys(modeColors).length > 0) colors[mode] = modeColors;
+    }
+    if (Object.keys(colors).length > 0) {
+      normalized.colors = colors;
+      Object.assign(normalized, resolveThemeColors(normalized, resolveDarkMode(normalized.darkMode, systemDark)));
+    } else {
+      delete normalized.colors;
+    }
+  }
+  return normalized;
+}
 
 /** Icon sets are the folders under public/icons/. */
 export const ICON_SETS = [
@@ -188,6 +260,8 @@ export const DEFAULT_THEME = {
   textColorShade: 500,
   bgColor: 'zinc',
   bgColorShade: 950,
+  borderColor: 'auto',
+  borderColorShade: 500,
   buttonColor: 'zinc',
   buttonColorShade: 500,
   buttonTextColor: 'auto',
@@ -213,184 +287,37 @@ export const DEFAULT_THEME = {
   patternPlayer: { type: 'none', emojis: '' },
 };
 
-export const PRESETS = [
-  {
-    id: 'default',
-    label: 'LocalListener',
-    theme: { ...DEFAULT_THEME },
-  },
-  {
-    id: 'nu-bru',
-    label: 'Nu Bru',
-    theme: {
-      darkMode: false,
-      textColor: 'stone',
-      bgColor: 'amber',
-      buttonColor: 'lime',
-      iconColor: 'auto',
-      iconSet: 'sharp-duotone-solid',
-      headingFont: 'Arial Black',
-      bodyFont: '',
-      headingShadow: 'brutal',
-      buttonStyle: 'sharp',
-      buttonShadow: 'brutal',
-      patternApp: { type: 'pluses', emojis: '' },
-      patternSidebar: { type: 'none', emojis: '' },
-      patternPlayer: { type: 'none', emojis: '' },
-    },
-  },
-  {
-    id: 'swedish-monopoly',
-    label: 'Swedish Monopoly',
-    theme: {
-      darkMode: true,
-      textColor: 'zinc',
-      bgColor: 'neutral',
-      buttonColor: 'green',
-      iconColor: 'auto',
-      iconSet: 'sharp-duotone-regular',
-      headingFont: '',
-      bodyFont: '',
-      headingShadow: 'none',
-      buttonStyle: 'pill',
-      buttonShadow: 'none',
-    },
-  },
-  {
-    id: 'fruit-megacorp',
-    label: 'Fruit Megacorp',
-    theme: {
-      darkMode: false,
-      textColor: 'slate',
-      bgColor: 'slate',
-      buttonColor: 'sky',
-      iconColor: 'auto',
-      iconSet: 'duotone-light',
-      headingFont: 'Helvetica Neue',
-      bodyFont: 'Helvetica Neue',
-      headingShadow: 'none',
-      buttonStyle: 'rounded',
-      buttonShadow: 'shadow',
-    },
-  },
-  {
-    id: 'nostalgia-95',
-    label: 'Nostalgia 95',
-    theme: {
-      darkMode: false,
-      textColor: 'stone',
-      bgColor: 'zinc',
-      buttonColor: 'indigo',
-      iconColor: 'indigo',
-      iconSet: 'duotone-thin',
-      headingFont: 'Tahoma',
-      bodyFont: 'Tahoma',
-      headingShadow: 'shadow',
-      buttonStyle: 'sharp',
-      buttonShadow: 'heavy',
-      patternApp: { type: 'squares', emojis: '' },
-    },
-  },
-  {
-    id: 'nostalgia-xp',
-    label: 'Nostalgia XP',
-    theme: {
-      darkMode: false,
-      textColor: 'slate',
-      bgColor: 'sky',
-      buttonColor: 'blue',
-      buttonFill: 'gradient',
-      iconColor: 'auto',
-      iconSet: 'sharp-regular',
-      headingFont: 'Tahoma',
-      bodyFont: 'Tahoma',
-      headingShadow: 'none',
-      buttonStyle: 'rounded',
-      buttonShadow: 'shadow',
-      patternApp: { type: 'none', emojis: '' },
-      patternSidebar: { type: 'none', emojis: '' },
-      patternPlayer: { type: 'none', emojis: '' },
-    },
-  },
-  {
-    id: 'we-have-a-name',
-    label: 'We Have A Name',
-    theme: {
-      darkMode: false,
-      textColor: 'neutral',
-      bgColor: 'yellow',
-      buttonColor: 'yellow',
-      iconColor: 'auto',
-      iconSet: 'duotone-regular',
-      headingFont: 'Helvetica',
-      bodyFont: 'Helvetica',
-      headingShadow: 'none',
-      headingCase: 'lowercase',
-      bodyCase: 'lowercase',
-      buttonStyle: 'sharp',
-      buttonShadow: 'none',
-    },
-  },
-  {
-    id: 'cmyk',
-    label: 'CMYK',
-    theme: {
-      darkMode: false,
-      textColor: 'gray',
-      bgColor: 'gray',
-      buttonColor: 'cyan',
-      iconColor: 'fuchsia',
-      iconSet: 'duotone-regular',
-      headingFont: '',
-      bodyFont: '',
-      headingShadow: 'heavy',
-      buttonStyle: 'rounded',
-      buttonShadow: 'shadow',
-      patternApp: { type: 'dots', emojis: '' },
-    },
-  },
-  {
-    id: 'rgb',
-    label: 'RGB',
-    theme: {
-      darkMode: true,
-      textColor: 'gray',
-      bgColor: 'neutral',
-      buttonColor: 'blue',
-      iconColor: 'red',
-      iconSet: 'sharp-duotone-thin',
-      headingFont: '',
-      bodyFont: '',
-      headingShadow: 'brutal',
-      buttonStyle: 'rounded',
-      buttonShadow: 'heavy',
-      patternApp: { type: 'dots', emojis: '' },
-    },
-  },
-  {
-    id: 'terminal',
-    label: 'Terminal',
-    theme: {
-      darkMode: true,
-      textColor: 'green',
-      bgColor: 'neutral',
-      buttonColor: 'green',
-      iconColor: 'green',
-      iconSet: 'sharp-duotone-regular',
-      headingFont: 'Courier New',
-      bodyFont: 'Courier New',
-      headingShadow: 'none',
-      buttonStyle: 'sharp',
-      buttonShadow: 'none',
-    },
-  },
-];
+const PRESET_THEME_FILES = import.meta.glob('/themes/*.json', { eager: true, import: 'default' });
+
+function normalizePresetFile(file) {
+  const preset = file?.default ?? file;
+  if (!preset || typeof preset !== 'object') return null;
+  const id = typeof preset.id === 'string' && preset.id.trim() ? preset.id.trim() : null;
+  const label = typeof preset.label === 'string' && preset.label.trim() ? preset.label.trim() : id || 'Theme';
+  const theme = normalizeTheme({
+    ...cloneThemeValue(DEFAULT_THEME),
+    ...(preset.theme && typeof preset.theme === 'object' ? cloneThemeValue(preset.theme) : {}),
+    preset: id || 'default',
+  });
+  return { ...preset, id, label, theme };
+}
+
+function sortPresets(a, b) {
+  if (a.id === 'default') return -1;
+  if (b.id === 'default') return 1;
+  return a.label.localeCompare(b.label);
+}
+
+export const PRESETS = Object.values(PRESET_THEME_FILES)
+  .map(normalizePresetFile)
+  .filter(Boolean)
+  .sort(sortPresets);
 
 /** Resolves a preset id into a full theme object (over the defaults). */
 export function presetTheme(id) {
   const preset = PRESETS.find((p) => p.id === id);
-  if (!preset) return structuredClone(DEFAULT_THEME);
-  return { ...structuredClone(DEFAULT_THEME), ...structuredClone(preset.theme), preset: id };
+  if (!preset) return normalizeTheme(DEFAULT_THEME);
+  return normalizeTheme({ ...cloneThemeValue(DEFAULT_THEME), ...cloneThemeValue(preset.theme), preset: id });
 }
 
 /* ----------------------------- application ----------------------------- */
@@ -504,19 +431,27 @@ function fontStack(name, fallback) {
  * the defaults.
  */
 export function applyTheme(t, root = document.documentElement, systemDark = systemPrefersDark()) {
-  const theme = { ...DEFAULT_THEME, ...t };
+  const theme = normalizeTheme({ ...DEFAULT_THEME, ...t }, systemDark);
   const dark = resolveDarkMode(theme.darkMode, systemDark);
-  const bg = PALETTE[theme.bgColor] || PALETTE.zinc;
-  const text = PALETTE[theme.textColor] || PALETTE.zinc;
-  const btn = PALETTE[theme.buttonColor] || PALETTE.emerald;
-  const icon = PALETTE[theme.iconColor] || PALETTE.zinc;
+  const explicitColors = resolveThemeColors(theme, dark) || {};
+  const themed = { ...theme, ...explicitColors };
+  const bg = PALETTE[themed.bgColor] || PALETTE.zinc;
+  const borderFamily = themed.borderColor === 'auto' || !themed.borderColor ? themed.bgColor : themed.borderColor;
+  const border = PALETTE[borderFamily] || bg;
+  const text = PALETTE[themed.textColor] || PALETTE.zinc;
+  const btn = PALETTE[themed.buttonColor] || PALETTE.emerald;
+  const icon = PALETTE[themed.iconColor] || PALETTE.zinc;
   const set = (k, v) => root.style.setProperty(k, v);
-  const bgShade = normalizeShade(theme.bgColorShade, DEFAULT_THEME.bgColorShade);
-  const buttonShade = normalizeShade(theme.buttonColorShade, DEFAULT_THEME.buttonColorShade);
-  const buttonTextShade = normalizeShade(theme.buttonTextColorShade, DEFAULT_THEME.buttonTextColorShade);
-  const headingShadowShade = normalizeShade(theme.headingShadowColorShade, DEFAULT_THEME.headingShadowColorShade);
-  const buttonShadowShade = normalizeShade(theme.buttonShadowColorShade, DEFAULT_THEME.buttonShadowColorShade);
-  const iconShade = normalizeShade(theme.iconColorShade, DEFAULT_THEME.iconColorShade);
+  const bgShade = normalizeShade(themed.bgColorShade, DEFAULT_THEME.bgColorShade);
+  const borderShade = normalizeShade(
+    themed.borderColor === 'auto' || !themed.borderColor ? themed.bgColorShade : themed.borderColorShade,
+    bgShade
+  );
+  const buttonShade = normalizeShade(themed.buttonColorShade, DEFAULT_THEME.buttonColorShade);
+  const buttonTextShade = normalizeShade(themed.buttonTextColorShade, DEFAULT_THEME.buttonTextColorShade);
+  const headingShadowShade = normalizeShade(themed.headingShadowColorShade, DEFAULT_THEME.headingShadowColorShade);
+  const buttonShadowShade = normalizeShade(themed.buttonShadowColorShade, DEFAULT_THEME.buttonShadowColorShade);
+  const iconShade = normalizeShade(themed.iconColorShade, DEFAULT_THEME.iconColorShade);
 
   // Surfaces: dark themes use the deep end of the family, light themes the
   // pale end (surface-950 stays "the page background" in both).
@@ -526,6 +461,9 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
     : { 950: 0, 900: 1, 800: 2, 700: 3, 600: 4 };
   for (const [token, shade] of Object.entries(surfaceMap)) {
     set(`--color-surface-${token}`, bg[shiftShade(pageBgShade, shade)]);
+  }
+  for (const [token, shade] of Object.entries(surfaceMap)) {
+    set(`--color-border-${token}`, border[shiftShade(borderShade, shade)]);
   }
 
   // Text: components use the zinc scale, so re-point it at the chosen family
@@ -545,59 +483,59 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   set('--color-accent-600', btn[shiftShade(buttonShade, dark ? 1 : -1)]);
   set(
     '--btn-gradient',
-    theme.buttonFill === 'gradient'
+    themed.buttonFill === 'gradient'
       ? `linear-gradient(to bottom, ${btn[dark ? 300 : 200]} 0%, ${btn[buttonShade]} 34%, ${btn[dark ? 700 : 600]} 100%)`
       : 'none'
   );
   set(
     '--color-on-accent',
-    theme.buttonTextColor === 'auto'
+    themed.buttonTextColor === 'auto'
       ? readableOn(btn[buttonShade])
-      : resolvePaletteColor(PALETTE, theme.buttonTextColor, buttonTextShade, DEFAULT_THEME.buttonTextColor, DEFAULT_THEME.buttonTextColorShade)
+      : resolvePaletteColor(PALETTE, themed.buttonTextColor, buttonTextShade, DEFAULT_THEME.buttonTextColor, DEFAULT_THEME.buttonTextColorShade)
   );
 
   // Icons
   set(
     '--color-icon',
-    theme.iconColor === 'auto'
+    themed.iconColor === 'auto'
       ? 'currentColor'
       : icon[dark ? shiftShade(iconShade, -1) : shiftShade(iconShade, 1)]
   );
-  root.dataset.iconSet = ICON_SETS.includes(theme.iconSet)
-    ? theme.iconSet
+  root.dataset.iconSet = ICON_SETS.includes(themed.iconSet)
+    ? themed.iconSet
     : DEFAULT_THEME.iconSet;
 
   // Typography & shadows
-  set('--font-body', fontStack(theme.bodyFont, 'ui-sans-serif, system-ui, sans-serif'));
-  set('--font-heading', fontStack(theme.headingFont, 'var(--font-body)'));
+  set('--font-body', fontStack(themed.bodyFont, 'ui-sans-serif, system-ui, sans-serif'));
+  set('--font-heading', fontStack(themed.headingFont, 'var(--font-body)'));
   set(
     '--color-heading-shadow',
-    resolvePaletteColor(PALETTE, theme.headingShadowColor, headingShadowShade, DEFAULT_THEME.headingShadowColor, DEFAULT_THEME.headingShadowColorShade)
+    resolvePaletteColor(PALETTE, themed.headingShadowColor, headingShadowShade, DEFAULT_THEME.headingShadowColor, DEFAULT_THEME.headingShadowColorShade)
   );
   set(
     '--color-button-shadow',
-    resolvePaletteColor(PALETTE, theme.buttonShadowColor, buttonShadowShade, DEFAULT_THEME.buttonShadowColor, DEFAULT_THEME.buttonShadowColorShade)
+    resolvePaletteColor(PALETTE, themed.buttonShadowColor, buttonShadowShade, DEFAULT_THEME.buttonShadowColor, DEFAULT_THEME.buttonShadowColorShade)
   );
-  set('--heading-shadow', shadowValue(theme.headingShadow, 'var(--color-heading-shadow)'));
-  set('--btn-shadow', shadowValue(theme.buttonShadow, 'var(--color-button-shadow)'));
-  set('--heading-case', CASE_TRANSFORM[theme.headingCase] || 'none');
-  set('--body-case', CASE_TRANSFORM[theme.bodyCase] || 'none');
-  root.dataset.edgeStyle = BUTTON_STYLES.includes(theme.buttonStyle)
-    ? theme.buttonStyle
+  set('--heading-shadow', shadowValue(themed.headingShadow, 'var(--color-heading-shadow)'));
+  set('--btn-shadow', shadowValue(themed.buttonShadow, 'var(--color-button-shadow)'));
+  set('--heading-case', CASE_TRANSFORM[themed.headingCase] || 'none');
+  set('--body-case', CASE_TRANSFORM[themed.bodyCase] || 'none');
+  root.dataset.edgeStyle = BUTTON_STYLES.includes(themed.buttonStyle)
+    ? themed.buttonStyle
     : 'default';
   root.dataset.btnStyle = root.dataset.edgeStyle;
-  root.dataset.sectionStyle = SECTION_EDGE_STYLES.includes(theme.sectionStyle)
-    ? theme.sectionStyle
+  root.dataset.sectionStyle = SECTION_EDGE_STYLES.includes(themed.sectionStyle)
+    ? themed.sectionStyle
     : 'default';
-  root.dataset.btnShadow = SHADOW_OPTIONS.includes(theme.buttonShadow)
-    ? theme.buttonShadow
+  root.dataset.btnShadow = SHADOW_OPTIONS.includes(themed.buttonShadow)
+    ? themed.buttonShadow
     : 'none';
-  root.dataset.btnFill = BUTTON_FILLS.includes(theme.buttonFill) ? theme.buttonFill : 'flat';
+  root.dataset.btnFill = BUTTON_FILLS.includes(themed.buttonFill) ? themed.buttonFill : 'flat';
 
   // Background patterns
-  set('--pattern-app', patternImage(theme.patternApp));
-  set('--pattern-sidebar', patternImage(theme.patternSidebar));
-  set('--pattern-player', patternImage(theme.patternPlayer));
+  set('--pattern-app', patternImage(themed.patternApp));
+  set('--pattern-sidebar', patternImage(themed.patternSidebar));
+  set('--pattern-player', patternImage(themed.patternPlayer));
 
   // Keep the browser UI (mobile status bar) in step with the page background.
   document

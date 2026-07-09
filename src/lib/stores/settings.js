@@ -1,6 +1,6 @@
 import { writable, get } from 'svelte/store';
 import { loadSettings, saveSettings } from '../db.js';
-import { DEFAULT_THEME } from '../theme.js';
+import { DEFAULT_THEME, normalizeTheme } from '../theme.js';
 
 /** Whether play counts and listening time are recorded and displayed. */
 export const statsEnabled = writable(true);
@@ -66,7 +66,7 @@ export async function initSettings() {
   }
   if (saved.theme && typeof saved.theme === 'object') {
     // Merge over defaults so themes saved by older versions gain new fields.
-    theme.set({ ...structuredClone(DEFAULT_THEME), ...saved.theme });
+    theme.set(normalizeTheme({ ...structuredClone(DEFAULT_THEME), ...saved.theme }));
   }
   if (saved.remote && typeof saved.remote === 'object') {
     remote.set({ enabled: false, baseUrl: '', apiToken: '', ...saved.remote });
@@ -101,7 +101,7 @@ export function __resetSettingsForTesting() {
   blurPlaylistNames.set(false);
   blurNowPlaying.set(false);
   blurMode.set('selective');
-  theme.set(structuredClone(DEFAULT_THEME));
+  theme.set(normalizeTheme(structuredClone(DEFAULT_THEME)));
   remote.set({ enabled: false, baseUrl: '', apiToken: '' });
   aiProvider.set('ollama');
   ollamaUrl.set('http://localhost:11434');

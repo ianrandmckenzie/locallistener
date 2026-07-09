@@ -1,4 +1,4 @@
-import { DEFAULT_THEME, applyTheme } from './theme.js';
+import { DEFAULT_THEME, applyTheme, normalizeTheme } from './theme.js';
 
 /**
  * Sharing themes as a single file: bundles the theme JSON with a small
@@ -8,7 +8,21 @@ import { DEFAULT_THEME, applyTheme } from './theme.js';
  */
 
 export const THEME_FILE_FORMAT = 'localplayer-theme';
-export const THEME_FILE_VERSION = 1;
+export const THEME_FILE_VERSION = 4;
+
+function slugifyThemeLabel(label) {
+  return String(label || 'theme')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'theme';
+}
+
+export function generateThemeId(label) {
+  const slug = slugifyThemeLabel(label);
+  const suffix = globalThis.crypto?.randomUUID?.().slice(0, 8) || Math.random().toString(36).slice(2, 8);
+  return `${slug}-${suffix}`;
+}
 
 /**
  * Resolves the CSS custom properties a theme would produce, without
@@ -32,6 +46,7 @@ function themeToColors(theme) {
   const colors = {
     surface950: pick('--color-surface-950') || '#09090b',
     surface900: pick('--color-surface-900') || '#101013',
+    border700: pick('--color-border-700') || pick('--color-surface-700') || '#232329',
     zinc500: pick('--color-zinc-500') || '#71717a',
     textBody: pick('--color-text-body') || '#e4e4e7',
     accent500: pick('--color-accent-500') || '#71717a',
@@ -41,6 +56,23 @@ function themeToColors(theme) {
   document.body.removeChild(probe);
   if (metaEl && originalMeta != null) metaEl.setAttribute('content', originalMeta);
   return colors;
+}
+
+function svgPreviewDataUrl(theme, colors, width, height) {
+  const bodyFont = theme.bodyFont ? theme.bodyFont.replace(/"/g, '') : 'sans-serif';
+  const headingFont = theme.headingFont ? theme.headingFont.replace(/"/g, '') : 'sans-serif';
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+      <rect width="100%" height="100%" fill="${colors.surface950}"/>
+      <rect x="0" y="0" width="${Math.round(width * 0.28)}" height="${height}" fill="${colors.surface900}"/>
+      <rect x="${Math.round(width * 0.28) + 24}" y="86" width="${width - Math.round(width * 0.28) - 48}" height="52" rx="${theme.sectionStyle === 'sharp' ? 0 : theme.sectionStyle === 'rounded' ? 8 : theme.sectionStyle === 'extra-rounded' ? 24 : 10}" fill="${colors.surface900}"/>
+      <text x="${Math.round(width * 0.28) + 24}" y="26" fill="${colors.textBody}" font-family="${headingFont}, sans-serif" font-size="22" font-weight="700">${theme.headingCase === 'uppercase' ? 'LOCALLISTENER' : theme.headingCase === 'lowercase' ? 'locallistener' : 'LocalListener'}</text>
+      <text x="${Math.round(width * 0.28) + 24}" y="54" fill="${colors.zinc500}" font-family="${bodyFont}, sans-serif" font-size="13">${theme.bodyCase === 'uppercase' ? 'LIBRARY — 12 TRACKS' : theme.bodyCase === 'lowercase' ? 'library — 12 tracks' : 'Library — 12 tracks'}</text>
+      <circle cx="${Math.round(width * 0.28) + 26}" cy="112" r="16" fill="${colors.accent500}"/>
+      <text x="${Math.round(width * 0.28) + 52}" y="102" fill="${colors.textBody}" font-family="${bodyFont}, sans-serif" font-size="14">${theme.bodyCase === 'uppercase' ? 'AROUND THE WORLD' : theme.bodyCase === 'lowercase' ? 'around the world' : 'Around the World'}</text>
+      <text x="${Math.round(width * 0.28) + 52}" y="122" fill="${colors.zinc500}" font-family="${bodyFont}, sans-serif" font-size="11">${theme.bodyCase === 'uppercase' ? 'DAFT PUNK · HOMEWORK' : theme.bodyCase === 'lowercase' ? 'daft punk · homework' : 'Daft Punk · Homework'}</text>
+    </svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 function applyCase(text, mode) {
@@ -74,7 +106,13 @@ export function renderThemePreviewDataUrl(theme, { width = 480, height = 280 } =
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext('2d');
+  let ctx;
+  try {
+    ctx = canvas.getContext('2d');
+  } catch {
+    ctx = null;
+  }
+  if (!ctx) return svgPreviewDataUrl(t, c, width, height);
 
   ctx.fillStyle = c.surface950;
   ctx.fillRect(0, 0, width, height);
@@ -82,6 +120,9 @@ export function renderThemePreviewDataUrl(theme, { width = 480, height = 280 } =
   const sidebarW = Math.round(width * 0.28);
   ctx.fillStyle = c.surface900;
   ctx.fillRect(0, 0, sidebarW, height);
+  ctx.strokeStyle = c.border700;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, sidebarW - 1, height - 1);
   ctx.fillStyle = c.zinc500;
   for (let i = 0; i < 3; i++) {
     roundRect(ctx, 16, 20 + i * 28, sidebarW - 32, 14, 4);
@@ -107,6 +148,9 @@ export function renderThemePreviewDataUrl(theme, { width = 480, height = 280 } =
   ctx.fillStyle = c.surface900;
   roundRect(ctx, cardX, cardY, cardW, cardH, sectionRadius(t.sectionStyle));
   ctx.fill();
+  ctx.strokeStyle = c.border700;
+  ctx.lineWidth = 1;
+  ctx.stroke();
 
   const cx = cardX + 26;
   const cy = cardY + cardH / 2;
@@ -145,25 +189,28 @@ export function renderThemePreviewDataUrl(theme, { width = 480, height = 280 } =
 }
 
 /** Bundles a theme + its rendered preview into the exportable JSON shape. */
-export function buildThemeExport(theme) {
+export function buildThemeExport(theme, { label } = {}) {
+  const normalizedTheme = normalizeTheme({ ...structuredClone(DEFAULT_THEME), ...theme });
+  const resolvedLabel = typeof label === 'string' && label.trim() ? label.trim() : 'Custom theme';
   return {
     format: THEME_FILE_FORMAT,
     version: THEME_FILE_VERSION,
     exportedAt: new Date().toISOString(),
-    theme,
-    preview: renderThemePreviewDataUrl(theme),
+    id: generateThemeId(resolvedLabel),
+    label: resolvedLabel,
+    theme: normalizedTheme,
+    preview: renderThemePreviewDataUrl(normalizedTheme),
   };
 }
 
 /** Triggers a browser download of `theme` as a shareable .json file. */
-export function downloadThemeFile(theme) {
-  const payload = buildThemeExport(theme);
+export function downloadThemeFile(theme, options = {}) {
+  const payload = buildThemeExport(theme, options);
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  const name = theme.preset && theme.preset !== 'custom' ? theme.preset : 'custom-theme';
-  a.download = `localplayer-theme-${name}.json`;
+  a.download = `localplayer-theme-${payload.id}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -183,8 +230,11 @@ export async function readThemeFile(file) {
   if (data?.format !== THEME_FILE_FORMAT || typeof data.theme !== 'object' || !data.theme) {
     throw new Error('Not a LocalListener theme file.');
   }
+  const label = typeof data.label === 'string' && data.label.trim() ? data.label.trim() : 'Imported theme';
   return {
-    theme: { ...structuredClone(DEFAULT_THEME), ...data.theme, preset: 'custom' },
+    id: typeof data.id === 'string' && data.id.trim() ? data.id.trim() : generateThemeId(label),
+    label,
+    theme: normalizeTheme({ ...structuredClone(DEFAULT_THEME), ...data.theme, preset: 'custom' }),
     preview: typeof data.preview === 'string' ? data.preview : null,
   };
 }

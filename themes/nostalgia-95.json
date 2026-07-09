@@ -1,0 +1,23 @@
+{
+  "format": "localplayer-theme",
+  "version": 4,
+  "id": "nostalgia-95",
+  "label": "Nostalgia 95",
+  "theme": {
+    "darkMode": false,
+    "textColor": "stone",
+    "bgColor": "zinc",
+    "buttonColor": "indigo",
+    "iconColor": "indigo",
+    "iconSet": "duotone-thin",
+    "headingFont": "Tahoma",
+    "bodyFont": "Tahoma",
+    "headingShadow": "shadow",
+    "buttonStyle": "sharp",
+    "buttonShadow": "heavy",
+    "patternApp": {
+      "type": "squares",
+      "emojis": ""
+    }
+  }
+}
