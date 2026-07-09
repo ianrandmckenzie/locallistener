@@ -320,10 +320,13 @@
               Tracklist — timestamp as MM:SS or HH:MM:SS
             </p>
             <button
-              class="text-xs font-medium text-accent-400 hover:underline"
+              class="inline-flex items-center gap-1 text-xs font-medium text-accent-400 hover:underline"
               onclick={() => (showPaste = !showPaste)}
+              aria-expanded={showPaste}
               data-testid="toggle-paste-tracklist"
-            >{showPaste ? 'Hide paste box' : 'Paste tracklist'}</button>
+            >{showPaste ? 'Hide paste box' : 'Paste tracklist'}
+              <Icon name={showPaste ? 'chevron-up' : 'chevron-down'} size={12} />
+            </button>
           </div>
 
           {#if showPaste}

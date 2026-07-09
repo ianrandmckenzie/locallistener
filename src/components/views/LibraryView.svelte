@@ -196,16 +196,19 @@
         data-testid="library-select">{selectMode ? 'Done' : 'Select'}</button
       >
       <button
-        class="btn-solid rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400"
+        class="btn-solid flex items-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400"
         onclick={() => (showAddMusic = !showAddMusic)}
+        aria-expanded={showAddMusic}
         data-testid="add-music-toggle"
-        >{showAddMusic ? 'Hide Add Music' : 'Add Music'}</button
       >
+        {showAddMusic ? 'Hide Add Music' : 'Add Music'}
+        <Icon name={showAddMusic ? 'chevron-up' : 'chevron-down'} size={14} />
+      </button>
     </div>
   </div>
 
   {#if showAddMusic}
-    <div class="mb-4">
+    <div class="mb-4" id="add-music-panel">
       <div
         class="grid min-h-52 place-items-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors
           {uploadDragging
@@ -338,7 +341,7 @@
 
   {#if musicTracks.length === 0}
     <div
-      class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
+      class="section-surface rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
     >
       No music yet. Use <strong>Add Music</strong> to add audio files.
     </div>
@@ -509,7 +512,7 @@
                 title="Delete track"
                 aria-label="Delete {track.title}"
                 data-testid="delete-track-{track.id}"
-                ><Icon name="delete" size={16} /></button
+                ><Icon name="trash" size={16} /></button
               >
             </div>
           </div>
@@ -621,11 +624,15 @@
         <button
           class="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold"
           onclick={() => (statsOpen = !statsOpen)}
+          aria-expanded={statsOpen}
         >
           Listening stats
-          <span class="text-xs font-normal text-zinc-500"
-            >{statsOpen ? 'Hide' : 'Show'}</span
+          <span
+            class="flex items-center gap-1 text-xs font-normal text-zinc-500"
           >
+            {statsOpen ? 'Hide' : 'Show'}
+            <Icon name={statsOpen ? 'chevron-up' : 'chevron-down'} size={12} />
+          </span>
         </button>
         {#if statsOpen}
           <div
@@ -702,7 +709,7 @@
 
   {#if false}
     <div
-      class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
+      class="section-surface rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
     >
       No music yet. Use <strong>Add Music</strong> to add audio files.
     </div>
@@ -873,7 +880,7 @@
                 title="Delete track"
                 aria-label="Delete {track.title}"
                 data-testid="delete-track-{track.id}"
-                ><Icon name="delete" size={16} /></button
+                ><Icon name="trash" size={16} /></button
               >
             </div>
           </div>

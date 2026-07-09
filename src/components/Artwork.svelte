@@ -12,6 +12,11 @@
       url = '';
       return;
     }
+    if (typeof blob === 'string') {
+      url = blob;
+      return;
+    }
+
     const u = URL.createObjectURL(blob instanceof Blob ? blob : new Blob([blob]));
     url = u;
     return () => URL.revokeObjectURL(u);

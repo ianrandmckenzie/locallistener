@@ -59,6 +59,10 @@ h3 {
   border-color: color-mix(in srgb, var(--color-border-700, var(--color-surface-700)) 70%, transparent);
 }
 
+:where(button.icon-button, label.icon-button) {
+  aspect-ratio: 1 / 1;
+}
+
 :where(a, button, input[type='button'], input[type='submit'], input[type='reset'], [role='button']) {
   text-transform: var(--body-case, none);
 }
@@ -69,8 +73,18 @@ h3 {
 [data-btn-style='sharp'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style) {
   border-radius: 0;
 }
+[data-edge-style='sharp'] :is(button.icon-button, label.icon-button),
+[data-btn-style='sharp'] :is(button.icon-button, label.icon-button) {
+  border-radius: 0;
+}
 [data-edge-style='pill'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style),
 [data-btn-style='pill'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style) {
+  border-radius: 9999px;
+}
+[data-edge-style='pill'] :is(button.icon-button, label.icon-button),
+[data-btn-style='pill'] :is(button.icon-button, label.icon-button),
+[data-edge-style='rounded'] :is(button.icon-button, label.icon-button),
+[data-btn-style='rounded'] :is(button.icon-button, label.icon-button) {
   border-radius: 9999px;
 }
 [data-edge-style='rounded'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style),

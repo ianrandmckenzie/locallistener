@@ -61,10 +61,14 @@
   <button
     class="flex w-full items-center justify-between text-left"
     onclick={() => (open = !open)}
+    aria-expanded={open}
     data-testid="advanced-toggle"
   >
     <h2 class="text-base font-semibold">Advanced</h2>
-    <span class="text-xs text-zinc-500">{open ? 'Hide' : 'Show'}</span>
+    <span class="flex items-center gap-1 text-xs text-zinc-500">
+      {open ? 'Hide' : 'Show'}
+      <Icon name={open ? 'chevron-up' : 'chevron-down'} size={12} />
+    </span>
   </button>
 
   {#if open}
@@ -136,10 +140,14 @@
       <button
         class="mt-5 flex w-full items-center justify-between border-t border-surface-800 pt-3 text-left"
         onclick={() => (docsOpen = !docsOpen)}
+        aria-expanded={docsOpen}
         data-testid="api-docs-toggle"
       >
         <h3 class="text-sm font-semibold">API docs</h3>
-        <span class="text-xs text-zinc-500">{docsOpen ? 'Hide' : 'Show'}</span>
+        <span class="flex items-center gap-1 text-xs text-zinc-500">
+          {docsOpen ? 'Hide' : 'Show'}
+          <Icon name={docsOpen ? 'chevron-up' : 'chevron-down'} size={12} />
+        </span>
       </button>
 
       {#if docsOpen}

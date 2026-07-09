@@ -124,10 +124,6 @@
     showToast(`Removed ${podcast.title}.`);
   }
 
-  function episodeArtwork(episode, podcast) {
-    return episode.podcastArtwork || episode.artwork || podcast.artwork || null;
-  }
-
   function episodeDescription(episode, podcast) {
     return (
       episode.podcastEpisodeDescription ||
@@ -261,6 +257,7 @@
           album: feed.title,
           duration: episode.duration,
           fileBlob: null,
+          artwork: null,
           type: 'single',
           timestamps: [],
           source: { kind: 'podcast-episode', url: episode.url },
@@ -305,6 +302,7 @@
           podcastTitle: title,
           podcastLocalKey: groupKey,
           podcastDownloaded: true,
+          artwork: null,
         });
       }
       showToast(
@@ -353,7 +351,7 @@
         <label class="flex items-center gap-2 text-sm text-zinc-300">
           <input
             type="checkbox"
-            class="h-4 w-4 accent-[var(--color-accent-500)]"
+            class="h-4 w-4 accent-accent-500"
             checked={allSelected}
             onclick={toggleAllSelected}
           />
@@ -363,22 +361,22 @@
           >{selectedCount} selected</span
         >
         <button
-          class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800"
+          class="icon-button grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800"
           onclick={bulkBlur}
           title="Blur selected"
           aria-label="Blur selected"><Icon name="eye" size={16} /></button
         >
         <button
-          class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800"
+          class="icon-button grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800"
           onclick={() => (bulkEditOpen = true)}
           title="Edit selected"
           aria-label="Edit selected"><Icon name="edit" size={16} /></button
         >
         <button
-          class="grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800"
+          class="icon-button grid h-9 w-9 place-items-center rounded-full text-zinc-300 hover:bg-surface-800"
           onclick={bulkDelete}
           title="Delete selected"
-          aria-label="Delete selected"><Icon name="delete" size={16} /></button
+          aria-label="Delete selected"><Icon name="trash" size={16} /></button
         >
       </div>
     </div>
@@ -386,7 +384,7 @@
 
   {#if podcasts.length === 0}
     <div
-      class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
+      class="section-surface rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
     >
       No podcasts yet. Add one from RSS or import local files.
     </div>
@@ -396,10 +394,28 @@
         <article
           class="section-surface rounded-2xl border border-surface-700 bg-surface-900 p-4"
         >
-          <div class="flex w-full items-start justify-between gap-3 text-left">
+          <div class="flex w-full items-start gap-3 text-left">
             <button
-              class="min-w-0 flex-1 text-left"
+              class="group relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-700"
               onclick={() => openPodcast(podcast.key)}
+              aria-label="Open {podcast.title}"
+              data-testid="podcast-artwork-{podcast.key}"
+            >
+              {#if podcast.artwork}
+                <Artwork
+                  blob={podcast.artwork}
+                  alt="Podcast artwork"
+                  size={48}
+                  class="absolute inset-0 h-full w-full"
+                />
+              {:else}
+                <Icon name="podcast" size={18} />
+              {/if}
+            </button>
+            <button
+              class="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
+              onclick={() => openPodcast(podcast.key)}
+              aria-expanded={activePodcastKey === podcast.key}
               data-testid="podcast-{podcast.key}"
             >
               <div class="min-w-0">
@@ -410,14 +426,22 @@
                   {downloadStateLabel(podcast)}
                 </p>
               </div>
+              <Icon
+                name={activePodcastKey === podcast.key
+                  ? 'chevron-up'
+                  : 'chevron-down'}
+                size={14}
+                class="mt-0.5 text-zinc-500"
+              />
             </button>
             <div class="flex shrink-0 items-center gap-2">
               <span
                 class="rounded-full border border-surface-600 px-2.5 py-1 text-[11px] font-medium text-zinc-300"
-                >{podcast.local ? 'Local' : 'RSS'}</span
               >
+                {podcast.local ? 'Local' : 'RSS'}
+              </span>
               <button
-                class="grid h-9 w-9 place-items-center rounded-full hover:bg-surface-700 {podcast.episodes.some(
+                class="icon-button grid h-9 w-9 place-items-center rounded-full hover:bg-surface-700 {podcast.episodes.some(
                   (episode) => episode.blurred
                 )
                   ? 'text-accent-400'
@@ -430,19 +454,20 @@
                   (episode) => episode.blurred
                 )}
                 data-testid="blur-podcast-{podcast.key}"
-                ><Icon
+              >
+                <Icon
                   name={podcast.episodes.some((episode) => episode.blurred)
                     ? 'eye-low-vision'
                     : 'eye'}
                   size={16}
-                /></button
-              >
+                />
+              </button>
               <button
-                class="grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700 hover:text-red-400"
+                class="icon-button grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700 hover:text-red-400"
                 onclick={() => (confirmRemovePodcastKey = podcast.key)}
                 aria-label="Remove {podcast.title}"
                 data-testid="remove-podcast-{podcast.key}"
-                ><Icon name="delete" size={16} /></button
+                ><Icon name="trash" size={16} /></button
               >
             </div>
           </div>
@@ -455,22 +480,22 @@
                 >
                   <span class="text-xs text-zinc-400">Bulk actions</span>
                   <button
-                    class="grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
+                    class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
                     onclick={bulkBlur}
                     aria-label="Blur selected episodes"
                     ><Icon name="eye" size={14} /></button
                   >
                   <button
-                    class="grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
+                    class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
                     onclick={() => (bulkEditOpen = true)}
                     aria-label="Edit selected episodes"
                     ><Icon name="edit" size={14} /></button
                   >
                   <button
-                    class="grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
+                    class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
                     onclick={bulkDelete}
                     aria-label="Delete selected episodes"
-                    ><Icon name="delete" size={14} /></button
+                    ><Icon name="trash" size={14} /></button
                   >
                 </div>
               {/if}
@@ -478,7 +503,7 @@
                 <label class="flex items-center gap-2 text-sm text-zinc-300">
                   <input
                     type="checkbox"
-                    class="h-4 w-4 accent-[var(--color-accent-500)]"
+                    class="h-4 w-4 accent-accent-500"
                     checked={podcast.episodes.every(
                       (episode) => episode.podcastAutoDownload
                     )}
@@ -496,9 +521,13 @@
                     >Downloading {bulkDownloadState.completed}/{bulkDownloadState.total}</span
                   >
                   <button
-                    class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800"
-                    onclick={() => stopDownloadAll(podcast)}>Stop</button
+                    class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
+                    onclick={() => stopDownloadAll(podcast)}
+                    aria-label="Stop downloading"
+                    title="Stop downloading"
                   >
+                    <Icon name="pause" size={14} />
+                  </button>
                 {/if}
               </div>
 
@@ -512,7 +541,7 @@
                         {#if selectedCount > 0}
                           <input
                             type="checkbox"
-                            class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent-500)]"
+                            class="mt-1 h-4 w-4 shrink-0 accent-accent-500"
                             checked={selectedIds.has(episode.id)}
                             onchange={() => toggleSelected(episode.id)}
                             aria-label="Select {episode.title}"
@@ -520,55 +549,68 @@
                           />
                         {/if}
                         <button
-                          class="min-w-0 flex-1 text-left"
+                          class="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
                           onclick={() => openEpisode(episode)}
+                          aria-expanded={expandedEpisodeId === episode.id}
                           data-testid="episode-{episode.id}"
                         >
-                          <p
-                            class="truncate text-sm font-medium {isBlurred(
-                              $blurMode,
-                              $blurTrackMeta,
-                              episode.blurred
-                            )
-                              ? 'privacy-blur'
-                              : ''}"
-                          >
-                            {episode.title}
-                          </p>
-                          <p class="mt-0.5 text-xs text-zinc-500">
-                            {downloadingEpisodeIds.has(episode.id)
-                              ? 'Downloading…'
-                              : episode.podcastDownloaded || episode.fileBlob
-                                ? 'Downloaded'
-                                : 'Stream on demand'}
-                            {#if episode.podcastPublishedAt}
-                              · {episode.podcastPublishedAt}
-                            {/if}
-                          </p>
+                          <div class="min-w-0">
+                            <p
+                              class="truncate text-sm font-medium {isBlurred(
+                                $blurMode,
+                                $blurTrackMeta,
+                                episode.blurred
+                              )
+                                ? 'privacy-blur'
+                                : ''}"
+                            >
+                              {episode.title}
+                            </p>
+                            <p class="mt-0.5 text-xs text-zinc-500">
+                              {downloadingEpisodeIds.has(episode.id)
+                                ? 'Downloading…'
+                                : episode.podcastDownloaded || episode.fileBlob
+                                  ? 'Downloaded'
+                                  : 'Stream on demand'}
+                              {#if episode.podcastPublishedAt}
+                                · {episode.podcastPublishedAt}
+                              {/if}
+                            </p>
+                          </div>
+                          <Icon
+                            name={expandedEpisodeId === episode.id
+                              ? 'chevron-up'
+                              : 'chevron-down'}
+                            size={14}
+                            class="mt-0.5 text-zinc-500"
+                          />
                         </button>
                       </div>
                     </div>
                     <div class="flex shrink-0 flex-wrap gap-2">
                       <button
-                        class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800"
+                        class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
                         onclick={() => enqueueToQueue(episode.id)}
                         data-testid="podcast-queue-{episode.id}"
-                        ><Icon
-                          name="album-circle-plus"
-                          size={14}
-                          class="mr-1 -mt-0.5"
-                        /> Add to queue</button
+                        title="Add to queue"
+                        aria-label="Add {episode.title} to queue"
+                        ><Icon name="album-circle-plus" size={14} /></button
                       >
                       <button
-                        class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800"
+                        class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
                         onclick={() => playEpisode(episode)}
                         data-testid="podcast-stream-{episode.id}"
-                        >{episode.podcastDownloaded || episode.fileBlob
+                        title={episode.podcastDownloaded || episode.fileBlob
                           ? 'Play'
-                          : 'Stream on demand'}</button
+                          : 'Stream on demand'}
+                        aria-label={episode.podcastDownloaded ||
+                        episode.fileBlob
+                          ? `Play ${episode.title}`
+                          : `Stream ${episode.title}`}
+                        ><Icon name="play" size={14} /></button
                       >
                       <button
-                        class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium hover:bg-surface-800 {episode.blurred
+                        class="icon-button grid h-8 w-8 place-items-center rounded-full hover:bg-surface-700 {episode.blurred
                           ? 'text-accent-400'
                           : 'text-zinc-300'}"
                         onclick={() => toggleEpisodeBlur(episode)}
@@ -577,32 +619,42 @@
                           : 'Blur'} {episode.title}"
                         aria-pressed={!!episode.blurred}
                         data-testid="podcast-blur-{episode.id}"
-                        ><Icon
+                      >
+                        <Icon
                           name={episode.blurred ? 'eye-low-vision' : 'eye'}
                           size={14}
-                          class="mr-1 -mt-0.5"
-                        />{episode.blurred ? 'Unblur' : 'Blur'}</button
-                      >
+                        />
+                      </button>
                       <button
-                        class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800"
+                        class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700"
                         onclick={() => (editingTrack = episode)}
-                        data-testid="podcast-edit-{episode.id}">Edit</button
+                        title="Edit"
+                        aria-label="Edit {episode.title}"
+                        data-testid="podcast-edit-{episode.id}"
+                        ><Icon name="edit" size={14} /></button
                       >
                       <button
-                        class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-800 hover:text-red-300"
+                        class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700 hover:text-red-300"
                         onclick={() => (confirmDeleteId = episode.id)}
-                        data-testid="podcast-delete-{episode.id}">Delete</button
+                        title="Delete"
+                        aria-label="Delete {episode.title}"
+                        data-testid="podcast-delete-{episode.id}"
+                        ><Icon name="trash" size={14} /></button
                       >
                       {#if !episode.fileBlob && !podcast.local}
                         <button
-                          class="rounded-lg border border-surface-600 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-surface-700 disabled:opacity-50"
+                          class="icon-button grid h-8 w-8 place-items-center rounded-full text-zinc-300 hover:bg-surface-700 disabled:opacity-50"
                           disabled={downloadingEpisodeIds.has(episode.id)}
                           onclick={() => handleDownloadEpisode(episode)}
                           data-testid="download-episode-{episode.id}"
-                        >
-                          {downloadingEpisodeIds.has(episode.id)
+                          title={downloadingEpisodeIds.has(episode.id)
                             ? 'Downloading…'
                             : 'Download'}
+                          aria-label={downloadingEpisodeIds.has(episode.id)
+                            ? `Downloading ${episode.title}`
+                            : `Download ${episode.title}`}
+                        >
+                          <Icon name="download" size={14} />
                         </button>
                       {/if}
                     </div>
@@ -634,25 +686,7 @@
                     <li
                       class="-mt-1 rounded-b-lg border border-t-0 border-surface-700/70 bg-surface-800/70 px-3 pb-3 pt-2"
                     >
-                      <div class="grid gap-3 sm:grid-cols-[88px_1fr]">
-                        <div
-                          class="section-surface overflow-hidden rounded-lg border border-surface-700 bg-surface-900"
-                        >
-                          {#if episodeArtwork(episode, podcast)}
-                            <Artwork
-                              blob={episodeArtwork(episode, podcast)}
-                              alt="Episode artwork"
-                              size={88}
-                              class="h-full w-full"
-                            />
-                          {:else}
-                            <div
-                              class="grid h-22 w-22 place-items-center bg-surface-900 text-zinc-500"
-                            >
-                              <Icon name="podcast" size={28} />
-                            </div>
-                          {/if}
-                        </div>
+                      <div class="grid gap-3">
                         <div class="min-w-0">
                           <p
                             class="text-xs uppercase tracking-wide text-zinc-500"
@@ -672,10 +706,13 @@
                           </p>
                           {#if !episode.podcastDownloaded && !episode.fileBlob}
                             <button
-                              class="mt-3 rounded-lg border border-surface-600 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-surface-800"
+                              class="icon-button mt-3 grid h-8 w-8 place-items-center rounded-full border border-surface-600 text-zinc-300 hover:bg-surface-800"
                               onclick={() => playEpisode(episode)}
-                              >Stream on demand</button
+                              title="Stream on demand"
+                              aria-label="Stream {episode.title}"
                             >
+                              <Icon name="play" size={14} />
+                            </button>
                           {/if}
                         </div>
                       </div>
@@ -722,7 +759,7 @@
 
   {#if dialogOpen}
     <div
-      class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4"
+      class="fixed inset-0 z-60 flex items-center justify-center bg-black/65 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Add podcast"
@@ -741,7 +778,7 @@
             </p>
           </div>
           <button
-            class="grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
+            class="icon-button grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
             onclick={closeDialog}
             aria-label="Close add podcast"
           >

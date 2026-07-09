@@ -214,7 +214,7 @@
           title="Delete selected"
           aria-label="Delete selected"
         >
-          <Icon name="delete" size={16} />
+          <Icon name="trash" size={16} />
         </button>
       </div>
     </div>
@@ -222,7 +222,7 @@
 
   {#if audiobookTracks.length === 0}
     <div
-      class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
+      class="section-surface rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
     >
       No audiobooks yet. Import files in Music, then mark them as audiobooks in
       the track editor.
@@ -311,7 +311,7 @@
             aria-label="Delete {track.title}"
             data-testid="delete-audiobook-{track.id}"
           >
-            <Icon name="delete" size={16} />
+            <Icon name="trash" size={16} />
           </button>
         </li>
 

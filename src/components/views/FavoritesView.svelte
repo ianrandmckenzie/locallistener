@@ -72,7 +72,7 @@
 
   {#if favoriteTracks.length === 0}
     <div
-      class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
+      class="section-surface rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
     >
       No favorites yet. Click the heart icon on any track in the Library or
       Playlists view.

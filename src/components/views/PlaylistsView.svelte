@@ -181,7 +181,7 @@
 
     {#if $playlists.length === 0}
       <div
-        class="rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
+        class="section-surface rounded-xl border border-dashed border-surface-600 p-8 text-center text-sm text-zinc-400"
       >
         No playlists yet — create one above.
       </div>
@@ -293,7 +293,7 @@
                 title="Delete playlist"
                 aria-label="Delete {pl.name}"
                 data-testid="delete-playlist-{pl.id}"
-                ><Icon name="delete" size={16} /></button
+                ><Icon name="trash" size={16} /></button
               >
             {/if}
           </li>

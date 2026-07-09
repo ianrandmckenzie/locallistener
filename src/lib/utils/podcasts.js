@@ -96,7 +96,7 @@ export function groupPodcasts(tracks) {
         title: podcastTitle(track),
         artist: cleanText(track?.artist),
         description: cleanText(track?.podcastDescription),
-        artwork: track?.podcastArtwork ?? track?.artwork ?? null,
+        artwork: track?.podcastArtwork ?? null,
         feedUrl: cleanText(track?.podcastFeedUrl),
         local: !cleanText(track?.podcastFeedUrl),
         supportLink: cleanText(track?.supportLink),
@@ -109,8 +109,8 @@ export function groupPodcasts(tracks) {
     if (!group.description && cleanText(track?.podcastDescription)) {
       group.description = cleanText(track.podcastDescription);
     }
-    if (!group.artwork && (track?.podcastArtwork ?? track?.artwork)) {
-      group.artwork = track.podcastArtwork ?? track.artwork;
+    if (!group.artwork && cleanText(track?.podcastArtwork)) {
+      group.artwork = track.podcastArtwork;
     }
     if (!group.supportLink && cleanText(track?.supportLink)) {
       group.supportLink = cleanText(track.supportLink);
