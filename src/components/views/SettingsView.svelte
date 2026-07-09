@@ -108,6 +108,7 @@
   <h1 class="mb-4 text-xl font-bold">Settings</h1>
 
   <div class="space-y-6">
+    <AppearanceSettings />
     <StoragePanel />
     <LinkedFolders />
 
@@ -278,7 +279,6 @@
       </p>
     </div>
 
-    <AppearanceSettings />
     <AdvancedSettings />
   </div>
 </section>

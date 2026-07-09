@@ -186,37 +186,78 @@ function svgTile(size, content, height = size) {
  * Returns a CSS background-image value for a pattern config, or 'none'.
  * @param {{ type: string, emojis?: string }} pattern
  */
-export function patternImage(pattern) {
+export function patternImage(pattern, scale = 1, spacingScale = 1) {
   if (!pattern || !pattern.type || pattern.type === 'none') return 'none';
   const f = PATTERN_FILL;
+  const size = (value) => value * scale;
+  const pos = (value) => value * spacingScale;
   switch (pattern.type) {
     case 'dots':
-      return svgTile(24, `<circle cx="12" cy="12" r="2.5" fill="${f}"/>`);
+      return svgTile(size(24), `<circle cx="${size(12)}" cy="${size(12)}" r="${size(2.5)}" fill="${f}"/>`);
     case 'rosette': {
       // A central dot ringed by six petals, like a rosette stamp.
-      const petals = [0, 60, 120, 180, 240, 300]
-        .map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          const x = (24 + Math.cos(rad) * 8).toFixed(2);
-          const y = (24 + Math.sin(rad) * 8).toFixed(2);
-          return `<circle cx="${x}" cy="${y}" r="2.2" fill="${f}"/>`;
+      const petalColors = [
+        'rgba(0, 255, 255, 0.2)',
+        'rgba(255, 0, 255, 0.2)',
+        'rgba(255, 255, 0, 0.2)',
+        'rgba(255, 0, 0, 0.1)',
+        'rgba(0, 255, 0, 0.1)',
+        'rgba(0, 0, 255, 0.1)',
+        'rgba(0, 0, 0, 0.1)',
+        'rgba(255, 255, 255, 0.1)',
+      ];
+      const tileScale = scale * 0.8;
+      const dotScale = scale * 2;
+      const spacingScale = scale * 1.75;
+      const dotSize = (value) => value * dotScale;
+      const pad = dotSize(3.3) * 1.1;
+      const xStart = pad;
+      const yStart = pad;
+      const xGap = spacingScale * 2.7;
+      const yGap = spacingScale * 2.85;
+      const rowPattern = [
+        [0, 2, 4],
+        [1, 3],
+        [0, 2, 4],
+        [1, 3],
+      ];
+      const petals = rowPattern
+        .flatMap((columns, row) => {
+          const rowOffset = row % 2 ? xGap / 2 : 0;
+          return columns.map((col, index) => {
+            const fill = petalColors[(row * 3 + index) % petalColors.length];
+            const x = (xStart + col * xGap + rowOffset).toFixed(2);
+            const y = (yStart + row * yGap).toFixed(2);
+            return `<circle cx="${x}" cy="${y}" r="${dotSize(3.3)}" fill="${fill}"/>`;
+          });
         })
         .join('');
-      return svgTile(48, `<circle cx="24" cy="24" r="2.2" fill="${f}"/>${petals}`);
+      return svgTile(tileScale * 48, petals);
     }
     case 'squares':
-      return svgTile(24, `<rect x="8" y="8" width="8" height="8" fill="${f}"/>`);
+      return svgTile(
+        pos(24),
+        `<rect x="${pos(12) - size(8) / 2}" y="${pos(12) - size(8) / 2}" width="${size(8)}" height="${size(8)}" fill="${f}"/>`
+      );
     case 'diamonds':
-      return svgTile(24, `<rect x="8" y="8" width="8" height="8" fill="${f}" transform="rotate(45 12 12)"/>`);
+      return svgTile(
+        pos(24),
+        `<rect x="${pos(12) - size(8) / 2}" y="${pos(12) - size(8) / 2}" width="${size(8)}" height="${size(8)}" fill="${f}" transform="rotate(45 ${pos(12)} ${pos(12)})"/>`
+      );
     case 'pluses':
-      return svgTile(28, `<path d="M12 6h4v6h6v4h-6v6h-4v-6H6v-4h6z" fill="${f}"/>`);
+      return svgTile(
+        pos(28),
+        `<g transform="translate(${pos(14)} ${pos(14)})"><rect x="${-size(2)}" y="${-size(8)}" width="${size(4)}" height="${size(16)}" fill="${f}"/><rect x="${-size(8)}" y="${-size(2)}" width="${size(16)}" height="${size(4)}" fill="${f}"/></g>`
+      );
     case 'minuses':
-      return svgTile(28, `<rect x="7" y="12" width="14" height="4" fill="${f}"/>`);
+      return svgTile(
+        pos(28),
+        `<rect x="${pos(14) - size(14) / 2}" y="${pos(14) - size(4) / 2}" width="${size(14)}" height="${size(4)}" fill="${f}"/>`
+      );
     case 'plusminus':
       return svgTile(
-        56,
-        `<path d="M12 6h4v6h6v4h-6v6h-4v-6H6v-4h6z" fill="${f}"/><rect x="35" y="34" width="14" height="4" fill="${f}"/>`,
-        56
+        pos(56),
+        `<g transform="translate(${pos(14)} ${pos(14)})"><rect x="${-size(2)}" y="${-size(8)}" width="${size(4)}" height="${size(16)}" fill="${f}"/><rect x="${-size(8)}" y="${-size(2)}" width="${size(16)}" height="${size(4)}" fill="${f}"/></g><rect x="${pos(42) - size(14) / 2}" y="${pos(36) - size(4) / 2}" width="${size(14)}" height="${size(4)}" fill="${f}"/>`
       );
     case 'emoji': {
       const emojis = extractEmojis(pattern.emojis);
@@ -533,7 +574,7 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   root.dataset.btnFill = BUTTON_FILLS.includes(themed.buttonFill) ? themed.buttonFill : 'flat';
 
   // Background patterns
-  set('--pattern-app', patternImage(themed.patternApp));
+  set('--pattern-app', patternImage(themed.patternApp, 0.5));
   set('--pattern-sidebar', patternImage(themed.patternSidebar));
   set('--pattern-player', patternImage(themed.patternPlayer));
 
