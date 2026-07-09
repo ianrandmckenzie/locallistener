@@ -327,10 +327,6 @@
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-xl font-bold">Podcasts</h1>
-      <p class="mt-1 text-sm text-zinc-500">
-        Add a podcast from RSS, or import local audio files as a manually
-        managed podcast.
-      </p>
     </div>
     <div class="flex shrink-0 items-center gap-2">
       <button
@@ -344,7 +340,7 @@
         onclick={openDialog}
         data-testid="add-podcast"
       >
-        <Icon name="add" size={16} class="mr-1.5 -mt-0.5" /> Add Podcast
+        Add Podcast
       </button>
     </div>
   </div>

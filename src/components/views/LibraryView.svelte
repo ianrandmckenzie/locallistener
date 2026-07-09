@@ -192,14 +192,14 @@
     <div class="flex shrink-0 items-center gap-2">
       <button
         class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800"
+        onclick={toggleSelectMode}
+        data-testid="library-select">{selectMode ? 'Done' : 'Select'}</button
+      >
+      <button
+        class="btn-solid rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400"
         onclick={() => (showAddMusic = !showAddMusic)}
         data-testid="add-music-toggle"
         >{showAddMusic ? 'Hide Add Music' : 'Add Music'}</button
-      >
-      <button
-        class="rounded-lg border border-surface-600 px-3 py-2 text-sm font-semibold text-zinc-300 hover:bg-surface-800"
-        onclick={toggleSelectMode}
-        data-testid="library-select">{selectMode ? 'Done' : 'Select'}</button
       >
     </div>
   </div>

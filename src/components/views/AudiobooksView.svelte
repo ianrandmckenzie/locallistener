@@ -157,10 +157,6 @@
   <div class="mb-4 flex items-center justify-between gap-3">
     <div class="min-w-0">
       <h1 class="text-xl font-bold">Audiobooks</h1>
-      <p class="mt-1 text-sm text-zinc-500">
-        Audiobooks stay out of Music and can be played, queued, or edited from
-        here.
-      </p>
     </div>
     <div class="flex shrink-0 items-center gap-2">
       <button
@@ -174,7 +170,7 @@
         onclick={openAddDialog}
         data-testid="add-audiobook"
       >
-        <Icon name="add" size={16} class="mr-1.5 -mt-0.5" /> Add Audiobook
+        Add Audiobook
       </button>
     </div>
   </div>

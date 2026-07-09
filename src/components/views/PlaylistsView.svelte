@@ -150,28 +150,34 @@
 
 <section class="p-4 sm:p-6" data-testid="playlists-view">
   {#if !openPlaylist}
-    <h1 class="mb-4 text-xl font-bold">Playlists</h1>
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-3">
+        <h1 class="mb-4 text-xl font-bold">Playlists</h1>
+      </div>
 
-    <form
-      class="mb-5 flex gap-2"
-      onsubmit={(e) => {
-        e.preventDefault();
-        create();
-      }}
-    >
-      <input
-        class="min-w-0 flex-1 rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
-        placeholder="New playlist name"
-        bind:value={newName}
-        data-testid="new-playlist-name"
-      />
-      <button
-        type="submit"
-        class="btn-solid shrink-0 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40"
-        disabled={!newName.trim()}
-        data-testid="create-playlist">Create</button
-      >
-    </form>
+      <div class="flex shrink-0 items-center gap-2">
+        <form
+          class="mb-5 flex gap-2"
+          onsubmit={(e) => {
+            e.preventDefault();
+            create();
+          }}
+        >
+          <input
+            class="min-w-0 w-40 lg:w-96 flex-1 rounded-lg border border-surface-600 bg-surface-900 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+            placeholder="New playlist name"
+            bind:value={newName}
+            data-testid="new-playlist-name"
+          />
+          <button
+            type="submit"
+            class="btn-solid shrink-0 rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40"
+            disabled={!newName.trim()}
+            data-testid="create-playlist">Create</button
+          >
+        </form>
+      </div>
+    </div>
 
     {#if $playlists.length === 0}
       <div
