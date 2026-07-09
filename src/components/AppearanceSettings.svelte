@@ -10,6 +10,7 @@
     SHADOW_OPTIONS,
     BUTTON_FILLS,
     BUTTON_STYLES,
+    SECTION_EDGE_STYLES,
     HEADING_CASES,
     BODY_CASES,
     presetTheme,
@@ -91,6 +92,12 @@
     sharp: 'Sharp',
     pill: 'Pills & circles',
     rounded: 'Rounded',
+  };
+  const sectionStyleLabels = {
+    default: 'Mixed (default)',
+    sharp: 'Sharp',
+    rounded: 'Rounded',
+    'extra-rounded': 'Extra rounded',
   };
   const buttonFillLabels = {
     flat: 'Flat',
@@ -280,10 +287,16 @@
     <div class="grid gap-4 sm:grid-cols-2">
       {@render selectRow('Icon type', 'iconSet', ICON_SETS, null)}
       {@render selectRow(
-        'Edge style',
+        'Button edge',
         'buttonStyle',
         BUTTON_STYLES,
         edgeStyleLabels
+      )}
+      {@render selectRow(
+        'Section edge',
+        'sectionStyle',
+        SECTION_EDGE_STYLES,
+        sectionStyleLabels
       )}
       {@render selectRow(
         'Button fill',
@@ -403,7 +416,7 @@
 
       {#if importPreview}
         <div
-          class="mt-3 rounded-lg border border-surface-600 bg-surface-900 p-2.5 edge-surface"
+          class="section-surface mt-3 rounded-lg border border-surface-600 bg-surface-900 p-2.5"
           data-testid="import-preview"
         >
           {#if importPreview.preview}

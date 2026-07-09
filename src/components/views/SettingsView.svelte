@@ -112,7 +112,7 @@
     <LinkedFolders />
 
     <div
-      class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5 edge-surface"
+      class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5"
       data-testid="backup-section"
     >
       <h2 class="text-base font-semibold">Backup</h2>
@@ -195,7 +195,7 @@
     </div>
 
     <div
-      class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5 edge-surface"
+      class="rounded-2xl border border-surface-700 bg-surface-900 p-4 sm:p-5"
     >
       <h2 class="text-base font-semibold">Privacy</h2>
       <label class="mt-3 flex items-start gap-3">
@@ -292,7 +292,7 @@
     onclick={(e) => e.currentTarget === e.target && (confirmClearStats = false)}
   >
     <div
-      class="w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl edge-surface"
+      class="section-surface w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl"
     >
       <h3 class="text-base font-semibold">Delete play history?</h3>
       <p class="mt-1 text-xs leading-relaxed text-zinc-500">

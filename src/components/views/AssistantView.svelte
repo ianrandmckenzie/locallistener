@@ -215,9 +215,7 @@
     being asked about it.
   </p>
 
-  <div
-    class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4 edge-surface"
-  >
+  <div class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4">
     <h2 class="text-sm font-semibold">AI suggestions</h2>
     <p class="mt-1 text-xs leading-relaxed text-zinc-500">
       Suggestions can come from a locally hosted Ollama server or your own
@@ -288,7 +286,7 @@
     </div>
   {:else}
     <div
-      class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4 edge-surface"
+      class="mb-5 rounded-2xl border border-surface-700 bg-surface-900 p-4"
       data-testid="bulk-panel"
     >
       <h2 class="text-sm font-semibold">Bulk edit selected tracks</h2>
@@ -370,7 +368,7 @@
       {#each $incompleteTracks as track (track.id)}
         {@const d = draftFor(track)}
         <li
-          class="rounded-2xl border border-surface-700 bg-surface-900 p-4 edge-surface"
+          class="section-surface rounded-2xl border border-surface-700 bg-surface-900 p-4"
         >
           <div class="flex items-start gap-3">
             <input

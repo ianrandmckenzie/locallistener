@@ -77,6 +77,7 @@ export const BUTTON_FILLS = ['flat', 'gradient'];
 
 /** 'default' keeps each edge's own radius from the markup. */
 export const BUTTON_STYLES = ['default', 'sharp', 'pill', 'rounded'];
+export const SECTION_EDGE_STYLES = ['default', 'sharp', 'rounded', 'extra-rounded'];
 
 export const SHADOW_OPTIONS = ['none', 'shadow', 'heavy', 'brutal'];
 
@@ -204,6 +205,7 @@ export const DEFAULT_THEME = {
   headingCase: 'title',
   bodyCase: 'default',
   buttonStyle: 'default',
+  sectionStyle: 'default',
   buttonFill: 'flat',
   buttonShadow: 'none',
   patternApp: { type: 'none', emojis: '' },
@@ -584,6 +586,9 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
     ? theme.buttonStyle
     : 'default';
   root.dataset.btnStyle = root.dataset.edgeStyle;
+  root.dataset.sectionStyle = SECTION_EDGE_STYLES.includes(theme.sectionStyle)
+    ? theme.sectionStyle
+    : 'default';
   root.dataset.btnShadow = SHADOW_OPTIONS.includes(theme.buttonShadow)
     ? theme.buttonShadow
     : 'none';

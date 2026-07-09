@@ -274,7 +274,7 @@
 
   {#if selectMode}
     <div
-      class="sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur edge-surface"
+      class="section-surface sticky top-0 z-20 mb-3 rounded-xl border border-surface-700 bg-surface-900/95 p-3 backdrop-blur"
     >
       <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-2 text-sm text-zinc-300">
@@ -344,7 +344,7 @@
     </div>
   {:else}
     <ul
-      class="divide-y divide-surface-800 rounded-xl bg-surface-900 edge-surface"
+      class="divide-y divide-surface-800 rounded-xl bg-surface-900"
       data-testid="track-list"
     >
       {#each musicTracks as track, i (track.id)}
@@ -516,7 +516,7 @@
 
           {#if addingToPlaylistTrackId === track.id}
             <div
-              class="flex flex-wrap items-center gap-2 bg-surface-800/60 px-4 py-2.5 edge-surface"
+              class="section-surface flex flex-wrap items-center gap-2 bg-surface-800/60 px-4 py-2.5"
             >
               {#if $playlists.length === 0}
                 <p class="text-xs text-zinc-500">
@@ -708,7 +708,7 @@
     </div>
   {:else if false}
     <ul
-      class="divide-y divide-surface-800 rounded-xl bg-surface-900 edge-surface"
+      class="divide-y divide-surface-800 rounded-xl bg-surface-900"
       data-testid="track-list"
     >
       {#each musicTracks as track, i (track.id)}
@@ -880,7 +880,7 @@
 
           {#if addingToPlaylistTrackId === track.id}
             <div
-              class="flex flex-wrap items-center gap-2 bg-surface-800/60 px-4 py-2.5 edge-surface"
+              class="section-surface flex flex-wrap items-center gap-2 bg-surface-800/60 px-4 py-2.5"
             >
               {#if $playlists.length === 0}
                 <p class="text-xs text-zinc-500">
@@ -910,7 +910,7 @@
 
           {#if confirmDeleteId === track.id}
             <div
-              class="flex items-center gap-3 bg-red-950/40 px-4 py-2.5 edge-surface"
+              class="section-surface flex items-center gap-3 bg-red-950/40 px-4 py-2.5"
             >
               <p class="flex-1 text-xs text-red-200">
                 Delete “{track.title}”? It will also be removed from all
@@ -984,7 +984,7 @@
 
     {#if $statsEnabled}
       <div
-        class="mt-6 rounded-xl bg-surface-900 edge-surface"
+        class="section-surface mt-6 rounded-xl bg-surface-900"
         data-testid="listening-stats"
       >
         <button

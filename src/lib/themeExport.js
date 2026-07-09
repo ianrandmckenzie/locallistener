@@ -59,6 +59,13 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function sectionRadius(style) {
+  if (style === 'sharp') return 0;
+  if (style === 'rounded') return 8;
+  if (style === 'extra-rounded') return 24;
+  return 10;
+}
+
 /** Renders a mockup of the app's UI colored/shaped per `theme`, as a PNG data URL. */
 export function renderThemePreviewDataUrl(theme, { width = 480, height = 280 } = {}) {
   const t = { ...DEFAULT_THEME, ...theme };
@@ -98,7 +105,7 @@ export function renderThemePreviewDataUrl(theme, { width = 480, height = 280 } =
   const cardW = width - sidebarW - 48;
   const cardH = 52;
   ctx.fillStyle = c.surface900;
-  roundRect(ctx, cardX, cardY, cardW, cardH, 10);
+  roundRect(ctx, cardX, cardY, cardW, cardH, sectionRadius(t.sectionStyle));
   ctx.fill();
 
   const cx = cardX + 26;

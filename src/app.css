@@ -38,19 +38,29 @@ h3 {
   text-transform: var(--heading-case, none);
 }
 
-/* Edge shape override (Settings → Appearance → Edge style). The attribute
-   selector out-specifies the per-element rounded-* utilities. */
-[data-edge-style='sharp'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface),
-[data-btn-style='sharp'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface) {
+/* Edge shape override (Settings → Appearance). Control edges and section
+  containers are themed separately so pill buttons do not crush section cards. */
+[data-edge-style='sharp'] :is(button, input:not([type='range']), select, textarea, a.edge-style),
+[data-btn-style='sharp'] :is(button, input:not([type='range']), select, textarea, a.edge-style) {
   border-radius: 0;
 }
-[data-edge-style='pill'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface),
-[data-btn-style='pill'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface) {
+[data-edge-style='pill'] :is(button, input:not([type='range']), select, textarea, a.edge-style),
+[data-btn-style='pill'] :is(button, input:not([type='range']), select, textarea, a.edge-style) {
   border-radius: 9999px;
 }
-[data-edge-style='rounded'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface),
-[data-btn-style='rounded'] :is(button, input:not([type='range']), select, textarea, a.edge-style, .edge-surface) {
+[data-edge-style='rounded'] :is(button, input:not([type='range']), select, textarea, a.edge-style),
+[data-btn-style='rounded'] :is(button, input:not([type='range']), select, textarea, a.edge-style) {
   border-radius: 0.5rem;
+}
+
+[data-section-style='sharp'] .section-surface {
+  border-radius: 0;
+}
+[data-section-style='rounded'] .section-surface {
+  border-radius: 0.5rem;
+}
+[data-section-style='extra-rounded'] .section-surface {
+  border-radius: 1.5rem;
 }
 
 /* Shadows apply only to "solid" call-to-action buttons, marked btn-solid in

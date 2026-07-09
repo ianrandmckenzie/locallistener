@@ -42,13 +42,22 @@
   aria-label="Bulk edit tracks"
   onclick={(e) => e.currentTarget === e.target && onclose()}
 >
-  <div class="w-full max-w-lg rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl edge-surface">
+  <div
+    class="section-surface w-full max-w-lg rounded-2xl border border-surface-700 bg-surface-900 p-4 shadow-2xl"
+  >
     <div class="flex items-start justify-between gap-3">
       <div>
         <h3 class="text-base font-semibold">Bulk edit tracks</h3>
-        <p class="mt-1 text-xs text-zinc-500">Apply Album, Artist, Paid, and support-link changes to {tracksToEdit.length} selected track{tracksToEdit.length === 1 ? '' : 's'}.</p>
+        <p class="mt-1 text-xs text-zinc-500">
+          Apply Album, Artist, Paid, and support-link changes to {tracksToEdit.length}
+          selected track{tracksToEdit.length === 1 ? '' : 's'}.
+        </p>
       </div>
-      <button class="grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700" onclick={onclose} aria-label="Close bulk edit">
+      <button
+        class="grid h-9 w-9 place-items-center rounded-full text-zinc-400 hover:bg-surface-700"
+        onclick={onclose}
+        aria-label="Close bulk edit"
+      >
         <Icon name="close" size={16} />
       </button>
     </div>
@@ -56,23 +65,39 @@
     <div class="mt-4 space-y-3">
       <label class="block">
         <span class="mb-1 block text-xs font-medium text-zinc-400">Artist</span>
-        <input class="w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-2.5 text-sm outline-none focus:border-accent-500" bind:value={artist} />
+        <input
+          class="w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+          bind:value={artist}
+        />
       </label>
 
       <label class="block">
         <span class="mb-1 block text-xs font-medium text-zinc-400">Album</span>
-        <input class="w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-2.5 text-sm outline-none focus:border-accent-500" bind:value={album} />
+        <input
+          class="w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+          bind:value={album}
+        />
       </label>
 
       <label class="flex items-center gap-3 py-1">
-        <input type="checkbox" class="h-5 w-5 accent-[var(--color-accent-500)]" bind:checked={paid} />
+        <input
+          type="checkbox"
+          class="h-5 w-5 accent-[var(--color-accent-500)]"
+          bind:checked={paid}
+        />
         <span class="text-sm">Paid</span>
       </label>
 
       {#if !paid}
         <label class="block">
-          <span class="mb-1 block text-xs font-medium text-zinc-400">Donation / Purchase Link</span>
-          <input class="w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-2.5 text-sm outline-none focus:border-accent-500" bind:value={supportLink} placeholder="https://…" />
+          <span class="mb-1 block text-xs font-medium text-zinc-400"
+            >Donation / Purchase Link</span
+          >
+          <input
+            class="w-full rounded-lg border border-surface-600 bg-surface-800 px-3 py-2.5 text-sm outline-none focus:border-accent-500"
+            bind:value={supportLink}
+            placeholder="https://…"
+          />
         </label>
       {/if}
 
@@ -82,8 +107,15 @@
     </div>
 
     <div class="mt-4 flex justify-end gap-2">
-      <button class="rounded-lg px-4 py-2.5 text-sm font-medium text-zinc-300 hover:bg-surface-700" onclick={onclose}>Cancel</button>
-      <button class="btn-solid rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40" disabled={busy} onclick={save}>{busy ? 'Saving…' : 'Apply'}</button>
+      <button
+        class="rounded-lg px-4 py-2.5 text-sm font-medium text-zinc-300 hover:bg-surface-700"
+        onclick={onclose}>Cancel</button
+      >
+      <button
+        class="btn-solid rounded-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-400 disabled:opacity-40"
+        disabled={busy}
+        onclick={save}>{busy ? 'Saving…' : 'Apply'}</button
+      >
     </div>
   </div>
 </div>
