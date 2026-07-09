@@ -4,20 +4,70 @@
   "id": "cmyk",
   "label": "CMYK",
   "theme": {
+    "preset": "custom",
     "darkMode": false,
-    "textColor": "gray",
+    "textColor": "black",
+    "textColorShade": 500,
     "bgColor": "gray",
-    "buttonColor": "cyan",
-    "iconColor": "fuchsia",
+    "bgColorShade": 950,
+    "borderColor": "cyan",
+    "borderColorShade": 100,
+    "buttonColor": "fuchsia",
+    "buttonColorShade": 700,
+    "buttonTextColor": "auto",
+    "buttonTextColorShade": 500,
+    "headingShadowColor": "yellow",
+    "headingShadowColorShade": 700,
+    "buttonShadowColor": "yellow",
+    "buttonShadowColorShade": 500,
+    "iconColor": "yellow",
+    "iconColorShade": 500,
     "iconSet": "duotone-regular",
-    "headingFont": "",
-    "bodyFont": "",
-    "headingShadow": "heavy",
-    "buttonStyle": "rounded",
+    "headingFont": "Baskerville",
+    "bodyFont": "Baskerville",
+    "headingShadow": "shadow",
+    "headingCase": "title",
+    "bodyCase": "default",
+    "buttonStyle": "default",
+    "sectionStyle": "default",
+    "buttonFill": "flat",
     "buttonShadow": "shadow",
     "patternApp": {
       "type": "dots",
       "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "dots",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "dots",
+      "emojis": ""
+    },
+    "themeName": "CMYK",
+    "colors": {
+      "dark": {
+        "textColor": "white",
+        "bgColor": "gray",
+        "borderColor": "cyan",
+        "borderColorShade": 950,
+        "buttonColor": "fuchsia",
+        "buttonColorShade": 600,
+        "headingShadowColor": "cyan",
+        "headingShadowColorShade": 700
+      },
+      "light": {
+        "textColor": "black",
+        "bgColorShade": 950,
+        "borderColor": "cyan",
+        "borderColorShade": 100,
+        "buttonColorShade": 700,
+        "headingShadowColor": "yellow",
+        "buttonShadowColor": "yellow",
+        "buttonShadowColorShade": 500,
+        "iconColor": "yellow",
+        "iconColorShade": 500
+      }
     }
   }
 }

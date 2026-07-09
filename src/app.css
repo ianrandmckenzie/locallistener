@@ -67,6 +67,10 @@ h3 {
   text-transform: var(--body-case, none);
 }
 
+:where([class~='border'], [class~='border-t'], [class~='border-r'], [class~='border-b'], [class~='border-l'], [class~='border-x'], [class~='border-y']) {
+  border-color: var(--color-border-600, var(--color-surface-600));
+}
+
 /* Edge shape override (Settings → Appearance). Control edges and section
   containers are themed separately so pill buttons do not crush section cards. */
 [data-edge-style='sharp'] :is(button, label.btn-solid, input:not([type='range']):not([type='checkbox']), select, textarea, a.edge-style),

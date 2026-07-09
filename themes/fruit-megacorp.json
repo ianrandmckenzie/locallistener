@@ -4,16 +4,67 @@
   "id": "fruit-megacorp",
   "label": "Fruit Megacorp",
   "theme": {
-    "darkMode": false,
+    "preset": "custom",
+    "darkMode": true,
     "textColor": "slate",
+    "textColorShade": 50,
     "bgColor": "slate",
-    "buttonColor": "sky",
-    "iconColor": "auto",
-    "iconSet": "duotone-light",
+    "bgColorShade": 950,
+    "borderColor": "slate",
+    "borderColorShade": 950,
+    "buttonColor": "rose",
+    "buttonColorShade": 600,
+    "buttonTextColor": "auto",
+    "buttonTextColorShade": 500,
+    "headingShadowColor": "zinc",
+    "headingShadowColorShade": 950,
+    "buttonShadowColor": "gray",
+    "buttonShadowColorShade": 500,
+    "iconColor": "rose",
+    "iconColorShade": 400,
+    "iconSet": "light",
     "headingFont": "Helvetica Neue",
     "bodyFont": "Helvetica Neue",
     "headingShadow": "none",
+    "headingCase": "title",
+    "bodyCase": "default",
     "buttonStyle": "rounded",
-    "buttonShadow": "shadow"
+    "sectionStyle": "default",
+    "buttonFill": "flat",
+    "buttonShadow": "shadow",
+    "patternApp": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "none",
+      "emojis": ""
+    },
+    "themeName": "Fruit Megacorp",
+    "colors": {
+      "dark": {
+        "textColor": "slate",
+        "textColorShade": 50,
+        "bgColor": "slate",
+        "borderColorShade": 950,
+        "buttonColorShade": 600
+      },
+      "light": {
+        "textColor": "gray",
+        "textColorShade": 950,
+        "borderColor": "slate",
+        "borderColorShade": 50,
+        "buttonColor": "rose",
+        "buttonColorShade": 600,
+        "buttonShadowColor": "gray",
+        "buttonShadowColorShade": 500,
+        "iconColor": "rose",
+        "iconColorShade": 400
+      }
+    }
   }
 }

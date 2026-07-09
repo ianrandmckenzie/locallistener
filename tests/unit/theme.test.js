@@ -288,6 +288,23 @@ describe('applyTheme', () => {
     expect(root.style.getPropertyValue('--color-icon')).toBe(PALETTE.blue[100]);
   });
 
+  it('maps border color families and shades independently from the surface color', () => {
+    const root = document.createElement('div');
+    applyTheme(
+      {
+        ...DEFAULT_THEME,
+        darkMode: false,
+        bgColor: 'amber',
+        borderColor: 'blue',
+        borderColorShade: 300,
+      },
+      root
+    );
+    expect(root.style.getPropertyValue('--color-border-600')).toBe(PALETTE.blue[700]);
+    expect(root.style.getPropertyValue('--color-border-700')).toBe(PALETTE.blue[600]);
+    expect(root.style.getPropertyValue('--color-border-800')).toBe(PALETTE.blue[500]);
+  });
+
   it('applies button style and shadows via data attributes and variables', () => {
     const root = document.createElement('div');
     applyTheme(
