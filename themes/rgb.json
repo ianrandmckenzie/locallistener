@@ -4,20 +4,73 @@
   "id": "rgb",
   "label": "RGB",
   "theme": {
-    "darkMode": true,
-    "textColor": "gray",
-    "bgColor": "neutral",
-    "buttonColor": "blue",
-    "iconColor": "red",
+    "preset": "custom",
+    "darkMode": false,
+    "textColor": "red",
+    "textColorShade": 500,
+    "bgColor": "blue",
+    "bgColorShade": 950,
+    "borderColor": "red",
+    "borderColorShade": 950,
+    "buttonColor": "green",
+    "buttonColorShade": 600,
+    "buttonTextColor": "white",
+    "buttonTextColorShade": 500,
+    "headingShadowColor": "red",
+    "headingShadowColorShade": 200,
+    "buttonShadowColor": "emerald",
+    "buttonShadowColorShade": 800,
+    "iconColor": "blue",
+    "iconColorShade": 700,
     "iconSet": "sharp-duotone-thin",
     "headingFont": "",
     "bodyFont": "",
     "headingShadow": "brutal",
+    "headingCase": "title",
+    "bodyCase": "default",
     "buttonStyle": "rounded",
+    "sectionStyle": "default",
+    "buttonFill": "flat",
     "buttonShadow": "heavy",
     "patternApp": {
-      "type": "dots",
+      "type": "diamonds",
       "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "none",
+      "emojis": ""
+    },
+    "themeName": "RGB",
+    "colors": {
+      "dark": {
+        "textColor": "red",
+        "textColorShade": 400,
+        "bgColor": "slate",
+        "borderColor": "red",
+        "borderColorShade": 950,
+        "buttonColor": "blue",
+        "headingShadowColor": "red",
+        "headingShadowColorShade": 800,
+        "buttonShadowColor": "emerald",
+        "buttonShadowColorShade": 800,
+        "iconColor": "green",
+        "iconColorShade": 400
+      },
+      "light": {
+        "textColor": "red",
+        "textColorShade": 500,
+        "bgColor": "blue",
+        "buttonColor": "green",
+        "buttonColorShade": 600,
+        "buttonTextColor": "white",
+        "headingShadowColorShade": 200,
+        "iconColor": "blue",
+        "iconColorShade": 700
+      }
     }
   }
 }

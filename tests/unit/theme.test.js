@@ -308,6 +308,15 @@ describe('applyTheme', () => {
     expect(root.style.getPropertyValue('--heading-shadow')).toContain('var(--color-heading-shadow)');
   });
 
+  it('shifts the zinc scale when text color shade changes', () => {
+    const root = document.createElement('div');
+    applyTheme({ ...DEFAULT_THEME, textColor: 'blue', textColorShade: 200 }, root);
+    const lightShade = root.style.getPropertyValue('--color-zinc-200');
+    applyTheme({ ...DEFAULT_THEME, textColor: 'blue', textColorShade: 800 }, root);
+    const darkShade = root.style.getPropertyValue('--color-zinc-200');
+    expect(lightShade).not.toBe(darkShade);
+  });
+
   it('sets pattern variables per region', () => {
     const root = document.createElement('div');
     applyTheme(

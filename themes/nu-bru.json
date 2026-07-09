@@ -4,16 +4,33 @@
   "id": "nu-bru",
   "label": "Nu Bru",
   "theme": {
+    "preset": "custom",
     "darkMode": false,
-    "textColor": "stone",
-    "bgColor": "amber",
-    "buttonColor": "lime",
-    "iconColor": "auto",
-    "iconSet": "sharp-duotone-solid",
+    "textColor": "black",
+    "textColorShade": 500,
+    "bgColor": "violet",
+    "bgColorShade": 950,
+    "borderColor": "violet",
+    "borderColorShade": 900,
+    "buttonColor": "yellow",
+    "buttonColorShade": 300,
+    "buttonTextColor": "auto",
+    "buttonTextColorShade": 500,
+    "headingShadowColor": "lime",
+    "headingShadowColorShade": 500,
+    "buttonShadowColor": "lime",
+    "buttonShadowColorShade": 600,
+    "iconColor": "violet",
+    "iconColorShade": 700,
+    "iconSet": "sharp-regular",
     "headingFont": "Arial Black",
     "bodyFont": "",
     "headingShadow": "brutal",
+    "headingCase": "title",
+    "bodyCase": "default",
     "buttonStyle": "sharp",
+    "sectionStyle": "default",
+    "buttonFill": "flat",
     "buttonShadow": "brutal",
     "patternApp": {
       "type": "pluses",
@@ -24,8 +41,34 @@
       "emojis": ""
     },
     "patternPlayer": {
-      "type": "none",
-      "emojis": ""
+      "type": "rosette",
+      "emojis": "👽👾🤖"
+    },
+    "themeName": "Nu Bru",
+    "colors": {
+      "dark": {
+        "textColor": "white",
+        "bgColor": "violet",
+        "bgColorShade": 950,
+        "borderColor": "violet",
+        "borderColorShade": 900,
+        "buttonColor": "yellow",
+        "buttonColorShade": 300,
+        "headingShadowColor": "lime",
+        "headingShadowColorShade": 600,
+        "buttonShadowColor": "lime",
+        "buttonShadowColorShade": 600,
+        "iconColor": "violet",
+        "iconColorShade": 500
+      },
+      "light": {
+        "textColor": "black",
+        "headingShadowColor": "lime",
+        "headingShadowColorShade": 500,
+        "buttonShadowColor": "lime",
+        "iconColor": "violet",
+        "iconColorShade": 700
+      }
     }
   }
 }

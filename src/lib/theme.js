@@ -183,7 +183,7 @@ function svgTile(size, content, height = size) {
 }
 
 function patternOverlay(dark) {
-  return dark ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.65)';
+  return dark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.2)';
 }
 
 /**
@@ -500,6 +500,7 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   const icon = PALETTE[themed.iconColor] || PALETTE.zinc;
   const set = (k, v) => root.style.setProperty(k, v);
   const bgShade = normalizeShade(themed.bgColorShade, DEFAULT_THEME.bgColorShade);
+  const textShade = normalizeShade(themed.textColorShade, DEFAULT_THEME.textColorShade);
   const borderShade = normalizeShade(
     themed.borderColor === 'auto' || !themed.borderColor ? themed.bgColorShade : themed.borderColorShade,
     bgShade
@@ -524,14 +525,15 @@ export function applyTheme(t, root = document.documentElement, systemDark = syst
   }
 
   // Text: components use the zinc scale, so re-point it at the chosen family
-  // (mirrored around 500 for light themes).
+  // (centered on the selected shade, mirrored around that anchor for light themes).
   const surfaceRef = dark ? bg[900] : bg[100];
   for (const shade of SHADE_STEPS) {
-    const mappedShade = dark ? shade : 1000 - shade;
-    set(`--color-zinc-${shade}`, text[mappedShade] || text[500]);
+    const shadeOffset = shade - 500;
+    const mappedShade = dark ? textShade + shadeOffset : textShade - shadeOffset;
+    set(`--color-zinc-${shade}`, text[mappedShade] || text[textShade] || text[500]);
   }
-  set('--color-zinc-500', pickAccessibleShade(text, dark ? 200 : 800, surfaceRef, 4.5, dark));
-  set('--color-text-body', dark ? text[200] || text[500] : text[800] || text[500]);
+  set('--color-zinc-500', pickAccessibleShade(text, textShade, surfaceRef, 4.5, dark));
+  set('--color-text-body', pickAccessibleShade(text, textShade, surfaceRef, 4.5, dark));
 
   // Buttons & highlights share the accent scale. Light themes flip the
   // hover direction (400 ↔ 600) so hovers darken instead of washing out.

@@ -4,16 +4,51 @@
   "id": "swedish-monopoly",
   "label": "Swedish Monopoly",
   "theme": {
-    "darkMode": true,
+    "preset": "custom",
+    "darkMode": false,
     "textColor": "zinc",
+    "textColorShade": 500,
     "bgColor": "neutral",
+    "bgColorShade": 950,
+    "borderColor": "auto",
+    "borderColorShade": 500,
     "buttonColor": "green",
-    "iconColor": "auto",
-    "iconSet": "sharp-duotone-regular",
+    "buttonColorShade": 500,
+    "buttonTextColor": "auto",
+    "buttonTextColorShade": 500,
+    "headingShadowColor": "zinc",
+    "headingShadowColorShade": 950,
+    "buttonShadowColor": "zinc",
+    "buttonShadowColorShade": 950,
+    "iconColor": "green",
+    "iconColorShade": 500,
+    "iconSet": "light",
     "headingFont": "",
     "bodyFont": "",
     "headingShadow": "none",
+    "headingCase": "title",
+    "bodyCase": "default",
     "buttonStyle": "pill",
-    "buttonShadow": "none"
+    "sectionStyle": "default",
+    "buttonFill": "flat",
+    "buttonShadow": "none",
+    "patternApp": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternSidebar": {
+      "type": "none",
+      "emojis": ""
+    },
+    "patternPlayer": {
+      "type": "none",
+      "emojis": ""
+    },
+    "themeName": "Swedish Monopoly",
+    "colors": {
+      "dark": {
+        "iconColor": "green"
+      }
+    }
   }
 }

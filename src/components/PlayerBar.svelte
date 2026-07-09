@@ -201,7 +201,8 @@
       >
 
       <button
-        class="btn-solid grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-surface-950 transition-colors hover:bg-accent-400"
+        class="btn-solid grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-xl text-on-accent transition-colors hover:bg-accent-400"
+        style="--color-icon: var(--color-on-accent);"
         onclick={togglePlay}
         aria-label={$isPlaying ? 'Pause' : 'Play'}
         data-testid="play-btn"
