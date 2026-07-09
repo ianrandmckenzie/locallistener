@@ -17,7 +17,9 @@
       return;
     }
 
-    const u = URL.createObjectURL(blob instanceof Blob ? blob : new Blob([blob]));
+    const u = URL.createObjectURL(
+      blob instanceof Blob ? blob : new Blob([blob])
+    );
     url = u;
     return () => URL.revokeObjectURL(u);
   });
