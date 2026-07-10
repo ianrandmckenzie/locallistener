@@ -13,8 +13,25 @@ onStatsUpdate((updated) => {
   tracks.update((list) => list.map((t) => (t.id === updated.id ? updated : t)));
 });
 
+async function hydrateArtwork(track) {
+  if (track.artwork || !track.fileBlob) return track;
+
+  const file =
+    track.fileBlob instanceof Blob
+      ? track.fileBlob
+      : new Blob([track.fileBlob], { type: 'audio/mpeg' });
+  const metadata = await readAudioMetadata(file);
+  if (!metadata.artwork) return track;
+
+  const updated = { ...track, artwork: metadata.artwork };
+  await db.updateTrack(updated);
+  return updated;
+}
+
 export async function refreshTracks() {
-  tracks.set(await db.getAllTracks());
+  const list = await db.getAllTracks();
+  const hydrated = await Promise.all(list.map((track) => hydrateArtwork(track)));
+  tracks.set(hydrated);
 }
 
 export async function addTrackRecord(track) {
@@ -35,6 +52,7 @@ export async function importFile(file, extra = {}) {
     artist: extra.artist ?? metadata.artist,
     album: extra.album ?? metadata.album,
     duration: extra.duration ?? metadata.duration ?? (await probeDurationFromBlob(file)),
+    artwork: extra.artwork ?? metadata.artwork ?? null,
     fileBlob: file,
     type: extra.type ?? 'single',
     timestamps: extra.timestamps ?? [],

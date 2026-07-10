@@ -201,7 +201,7 @@
         aria-expanded={showAddMusic}
         data-testid="add-music-toggle"
       >
-        {showAddMusic ? 'Hide Add Music' : 'Add Music'}
+        Add Music
         <Icon name={showAddMusic ? 'chevron-up' : 'chevron-down'} size={14} />
       </button>
     </div>

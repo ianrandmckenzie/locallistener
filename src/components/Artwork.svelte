@@ -17,11 +17,11 @@
       return;
     }
 
-    const u = URL.createObjectURL(
+    const objectUrl = URL.createObjectURL(
       blob instanceof Blob ? blob : new Blob([blob])
     );
-    url = u;
-    return () => URL.revokeObjectURL(u);
+    url = objectUrl;
+    return () => URL.revokeObjectURL(objectUrl);
   });
 </script>
 

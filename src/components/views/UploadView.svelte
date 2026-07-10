@@ -134,7 +134,10 @@
             : 'bg-red-950/50 text-red-300'}"
         >
           <span class="flex min-w-0 items-center gap-1.5 truncate">
-            <Icon name={r.ok ? 'file-circle-check' : 'triangle-exclamation'} size={14} />
+            <Icon
+              name={r.ok ? 'file-circle-check' : 'triangle-exclamation'}
+              size={14}
+            />
             {r.name}
           </span>
           <span class="ml-3 shrink-0 text-xs text-zinc-500">{r.message}</span>

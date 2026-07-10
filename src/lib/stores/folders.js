@@ -46,12 +46,15 @@ async function addLinkedTracks(entries, folderId, makeSource, probe) {
   let added = 0;
   for (const entry of entries) {
     const file = entry.file ?? (entry.path ? await tauriReadFile(entry.path) : null);
-    const metadata = file ? await readAudioMetadata(file) : { title: titleFromPath(entry.path), artist: '', album: '', duration: 0 };
+    const metadata = file
+      ? await readAudioMetadata(file)
+      : { title: titleFromPath(entry.path), artist: '', album: '', duration: 0, artwork: null };
     await db.addTrack({
       title: metadata.title || titleFromPath(entry.path),
       artist: metadata.artist,
       album: metadata.album,
       duration: metadata.duration || (await probe(entry)),
+      artwork: metadata.artwork ?? null,
       fileBlob: null,
       type: 'single',
       timestamps: [],
