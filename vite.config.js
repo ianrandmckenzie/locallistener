@@ -8,8 +8,7 @@ export default defineConfig({
   plugins: [svelte(), tailwindcss(), viteSingleFile({ removeViteModuleLoader: true })],
   server: {
     port: Number(process.env.PORT) || 5173,
-    // Tauri dev expects the exact devUrl port; fail fast if it's taken.
-    strictPort: true,
+    strictPort: false,
   },
   test: {
     environment: 'jsdom',

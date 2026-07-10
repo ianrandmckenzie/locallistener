@@ -222,6 +222,11 @@
       'Playlist artwork, same semantics as track artwork.',
     ],
     [
+      'DELETE',
+      '/api/playlists/{id}/artwork',
+      'Remove playlist artwork.',
+    ],
+    [
       'GET',
       '/api/ai/status',
       'Optional. { "available": bool, "backend": "none"|"anthropic"|"ollama" } — whether this server can suggest metadata (see the Assistant view’s “3rd-party backend” option).',
@@ -585,14 +590,14 @@
               All endpoints are JSON unless noted. If you configure an API
               token, every request includes <code
                 >Authorization: Bearer &lt;token&gt;</code
-              > — your server should reject requests without it. Enable CORS for
-              the origin this app is served from. Ids may be numbers or strings but
-              must be stable.
+                > — your server should reject requests without it. Enable CORS for
+                the origin this app is served from. Ids are stable per backend; the
+                bundled Rust server uses numbers.
             </p>
             <p>
               A <strong>track</strong> object:
               <code
-                >{'{ id, title, artist, album, duration, type: "single"|"mix", timestamps: [{ songName, artist, timeInSeconds }], favorite, paid, supportLink, blurred, libraryKind, metadataComplete, playCount, listenSeconds, hasAudio, hasArtwork }'}</code
+                  >{'{ id, title, artist, album, duration, type: "single"|"mix", timestamps: [{ songName, artist, timeInSeconds }], source, favorite, favoriteOrder, paid, supportLink, blurred, metadataComplete, playCount, listenSeconds, libraryKind, podcastFeedUrl, podcastTitle, podcastDescription, podcastArtwork, podcastEpisodeUrl, podcastEpisodeGuid, podcastEpisodeDescription, podcastPublishedAt, podcastDownloaded, podcastAutoDownload, podcastLocalKey, hasAudio, hasArtwork }'}</code
               >
               — <code>hasAudio</code>/<code>hasArtwork</code> are
               server-computed. A <strong>playlist</strong>:

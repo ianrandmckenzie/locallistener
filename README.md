@@ -1,8 +1,8 @@
 # LocalListener
 
-A local-first, offline audio player. There is no backend, no uploads, no
-accounts. It runs as a plain browser SPA and as a Tauri desktop app from the
-same codebase.
+A local-first audio player with optional third-party backend support for
+tracks and playlists. By default it runs fully offline as a plain browser SPA
+or as a Tauri desktop app from the same codebase.
 
 ## Stack
 
@@ -44,14 +44,20 @@ touching any component markup.
 ## Where audio lives (storage modes)
 
 Track metadata, mixes, playlists, and playback state always live in
-IndexedDB. The audio bytes have three homes, and each track records its
-source, so modes can be mixed freely in one library:
+IndexedDB when you use the local library. The audio bytes have three homes,
+and each track records its source, so modes can be mixed freely in one
+library:
 
 | Source           | How                                             | Where it works        | Storage cost |
 | ---------------- | ------------------------------------------------ | --------------------- | ------------ |
 | `idb` (upload)   | File copied into IndexedDB as a Blob            | Everywhere            | Counts against the browser quota |
 | `folder` (link)  | File System Access directory handle + rel. path | Chromium browsers     | None — plays from disk |
 | `tauri` (link)   | Native path streamed over Tauri's asset protocol | Desktop app           | None — plays from disk |
+
+If you enable the third-party backend in **Settings → Advanced**, tracks and
+playlists are read and written on that server instead of IndexedDB. Linked
+folders, playback state, settings, and privacy preferences remain local to the
+device.
 
 The **Settings** tab shows a storage panel with the origin's quota usage
 (`navigator.storage.estimate()`), a one-click *persistent storage* request
@@ -126,6 +132,15 @@ library work: the storage panel, linked folders, library export, and the
 stats privacy toggle. Import stays on the Upload tab next to the file
 uploader, since restoring a backup is conceptually the same action as adding
 files.
+
+## Third-party backend
+
+The app can point at an external backend for tracks and playlists. That mode
+uses the same API documented in **Settings → Advanced → API docs** and is
+implemented by the Rust server in [`src-backend/`](src-backend/README.md).
+It is optional: the local IndexedDB library remains the default, and device-
+local features such as linked folders, playback state, and settings stay on
+the client either way.
 
 ## Architecture
 
