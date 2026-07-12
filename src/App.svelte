@@ -23,14 +23,20 @@
   import { applyTheme } from './lib/theme.js';
 
   let ready = $state(false);
-  let systemDark = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  let systemDark =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches;
 
   $effect(() => applyTheme($theme, document.documentElement, systemDark));
 
   // The assistant view only exists while tracks are missing metadata; if the
   // last one is resolved while the view is open, fall back to the library.
   $effect(() => {
-    if ($activeView === 'assistant' && ready && $incompleteTracks.length === 0) {
+    if (
+      $activeView === 'assistant' &&
+      ready &&
+      $incompleteTracks.length === 0
+    ) {
       navigate('library');
     }
     if ($activeView === 'queue' && ready && $queue.length === 0) {
@@ -46,11 +52,13 @@
     };
     media.addEventListener('change', onChange);
     (async () => {
+      // Settings must load first so the remote backend flag is set before
+      // any data store tries to pick between IndexedDB and the remote API.
+      await initSettings();
       await Promise.all([
         refreshTracks(),
         refreshPlaylists(),
         refreshFolders(),
-        initSettings(),
       ]);
       await initAudio();
       ready = true;

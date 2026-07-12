@@ -1,5 +1,6 @@
 import { get } from 'svelte/store';
 import { remote } from './stores/settings.js';
+import { isTauri } from './storage/capabilities.js';
 
 /**
  * Client for a third-party LocalListener backend (Advanced settings).
@@ -34,7 +35,10 @@ async function request(path, { method = 'GET', body, asBlob = false } = {}) {
     payload = JSON.stringify(body);
     headers['Content-Type'] = 'application/json';
   }
-  const res = await fetch(`${baseUrl}/api${path}`, { method, headers, body: payload });
+
+  // Use Tauri HTTP plugin in Tauri context, native fetch in web context
+  const fetchFn = isTauri() ? (await import('@tauri-apps/plugin-http')).fetch : fetch;
+  const res = await fetchFn(`${baseUrl}/api${path}`, { method, headers, body: payload });
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     throw new Error(`Backend ${method} ${path} failed (${res.status}): ${detail || res.statusText}`);
