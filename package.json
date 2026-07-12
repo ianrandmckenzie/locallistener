@@ -34,6 +34,6 @@
     "@tauri-apps/plugin-fs": "^2.5.1",
     "buffer": "^6.0.3",
     "idb": "^8.0.3",
-    "music-metadata-browser": "^2.5.11"
+    "music-metadata": "^11.13.0"
   }
 }
