@@ -19,6 +19,7 @@
     "@sveltejs/vite-plugin-svelte": "^5.1.0",
     "@tailwindcss/vite": "^4.1.0",
     "@tauri-apps/cli": "^2.11.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.0.0",
     "jsdom": "^26.1.0",
     "svelte": "^5.34.0",
