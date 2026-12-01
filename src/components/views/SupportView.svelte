@@ -4,6 +4,7 @@
   import {
     groupPendingPodcastSupport,
     groupPendingSupport,
+    safeSupportUrl,
   } from '../../lib/utils/support.js';
   import {
     donationSearchUrl,
@@ -97,10 +98,10 @@
                           {/if}
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                          {#if artist.supportLink}
+                          {#if safeSupportUrl(artist.supportLink)}
                             <a
                               class="btn-solid edge-style rounded-lg bg-accent-500 px-3 py-1.5 text-xs font-semibold text-on-accent hover:bg-accent-400"
-                              href={artist.supportLink}
+                              href={safeSupportUrl(artist.supportLink)}
                               target="_blank"
                               rel="noreferrer">Open support link</a
                             >
@@ -165,10 +166,10 @@
                 </div>
 
                 <div class="mt-3 flex flex-wrap items-center gap-2">
-                  {#if podcast.supportLink}
+                  {#if safeSupportUrl(podcast.supportLink)}
                     <a
                       class="btn-solid edge-style rounded-lg bg-accent-500 px-3 py-1.5 text-xs font-semibold text-on-accent hover:bg-accent-400"
-                      href={podcast.supportLink}
+                      href={safeSupportUrl(podcast.supportLink)}
                       target="_blank"
                       rel="noreferrer">Open support link</a
                     >

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupPendingPodcastSupport, groupPendingSupport } from '../../src/lib/utils/support.js';
+import { groupPendingPodcastSupport, groupPendingSupport, safeSupportUrl } from '../../src/lib/utils/support.js';
 import { donationSearchQuery, donationSearchUrl, purchaseSearchQuery, purchaseSearchUrl } from '../../src/lib/utils/supportSearch.js';
 
 describe('groupPendingSupport', () => {
@@ -37,6 +37,16 @@ describe('supportSearch', () => {
   it('builds DuckDuckGo queries for donation and purchase links', () => {
     expect(donationSearchQuery('Autechre')).toContain('Patreon');
     expect(purchaseSearchQuery({ artist: 'Autechre', album: 'Tri Repetae' })).toContain('Bandcamp');
+  });
+
+  describe('safeSupportUrl', () => {
+    it('allows only HTTP(S) URLs', () => {
+      expect(safeSupportUrl('https://artist.example/support')).toBe('https://artist.example/support');
+      expect(safeSupportUrl('http://artist.example/support')).toBe('http://artist.example/support');
+      expect(safeSupportUrl('javascript:alert(1)')).toBeNull();
+      expect(safeSupportUrl('data:text/html,<script>alert(1)</script>')).toBeNull();
+      expect(safeSupportUrl('not a URL')).toBeNull();
+    });
   });
 
   it('encodes the DuckDuckGo search URLs', () => {

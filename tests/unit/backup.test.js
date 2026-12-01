@@ -44,6 +44,7 @@ describe('export/import round trip', () => {
         favorite: true,
         paid: true,
         supportLink: 'https://support.example/alpha',
+        source: { kind: 'idb', path: '/sensitive/path.mp3' },
       })
     );
     const idB = await addTrack(
@@ -89,6 +90,7 @@ describe('export/import round trip', () => {
     expect(alpha.favorite).toBe(true);
     expect(alpha.paid).toBe(true);
     expect(alpha.supportLink).toBe('https://support.example/alpha');
+    expect(alpha.source).toEqual({ kind: 'idb' });
     expect(await mix.fileBlob.text()).toBe('beta-audio-bytes-longer');
 
     // Playlist order is preserved and remapped to the new ids.

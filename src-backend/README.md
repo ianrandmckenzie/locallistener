@@ -19,15 +19,19 @@ The server listens on `http://0.0.0.0:8090` and stores everything under
 | Env var | Default | Meaning |
 |---|---|---|
 | `LOCALPLAYER_PORT` | `8090` | Listen port |
+| `LOCALPLAYER_HOST` | `127.0.0.1` | Bind address. Use `0.0.0.0` only when intentionally serving other machines. |
 | `LOCALPLAYER_DATA` | `./data` | Data directory |
-| `LOCALPLAYER_TOKEN` | *(unset)* | When set, every request must send `Authorization: Bearer <token>`. Enter the same token as "API token" in the app. |
+| `LOCALPLAYER_TOKEN` | *(unset)* | Optional bearer token. When set, every request must send `Authorization: Bearer <token>`. The server logs a warning when unset. |
+| `LOCALPLAYER_CORS_ORIGINS` | local app origins | Comma-separated browser origins allowed to call the API. |
 | `LOCALPLAYER_AI_BACKEND` | *(unset)* | `anthropic` or `ollama`. Enables `/api/ai/*` so the app's metadata assistant can pick "3rd-party backend" and never touch an AI key itself. |
 | `LOCALPLAYER_ANTHROPIC_KEY` | — | Required when `LOCALPLAYER_AI_BACKEND=anthropic`. |
 | `LOCALPLAYER_ANTHROPIC_MODEL` | `claude-opus-4-8` | Model used for suggestions. |
 | `LOCALPLAYER_OLLAMA_URL` | `http://localhost:11434` | Used when `LOCALPLAYER_AI_BACKEND=ollama`. |
 | `LOCALPLAYER_OLLAMA_MODEL` | `llama3.2` | Model used for suggestions. |
 
-CORS is open (`*`) so the app can talk to the server from any origin.
+CORS is restricted to the local app origins by default. Set
+`LOCALPLAYER_CORS_ORIGINS` when serving the app from another explicitly trusted
+origin. If the backend is bound beyond loopback, configure a token and HTTPS.
 
 ## API
 

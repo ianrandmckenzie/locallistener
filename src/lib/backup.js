@@ -205,7 +205,9 @@ export async function importLibrary(file) {
       type: entry.type === 'mix' ? 'mix' : 'single',
       timestamps: Array.isArray(entry.timestamps) ? entry.timestamps : [],
       libraryKind: typeof entry.libraryKind === 'string' ? entry.libraryKind : '',
-      source: entry.source && typeof entry.source === 'object' ? entry.source : { kind: 'idb' },
+      // Imported media is embedded in this file; never restore untrusted
+      // native or folder paths from the export manifest.
+      source: { kind: 'idb' },
       podcastFeedUrl: typeof entry.podcastFeedUrl === 'string' ? entry.podcastFeedUrl : '',
       podcastTitle: typeof entry.podcastTitle === 'string' ? entry.podcastTitle : '',
       podcastDescription: typeof entry.podcastDescription === 'string' ? entry.podcastDescription : '',

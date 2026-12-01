@@ -5,6 +5,16 @@ function cleanText(value) {
   return String(value || '').trim();
 }
 
+/** Accept only web URLs for links opened from the support view. */
+export function safeSupportUrl(value) {
+  try {
+    const url = new URL(cleanText(value));
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function isPodcastTrack(track) {
   return !!track?.podcastFeedUrl || !!track?.podcastLocalKey || track?.source?.kind === 'podcast-episode';
 }

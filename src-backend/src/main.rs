@@ -9,8 +9,10 @@
 //! Configuration (environment):
 //!   LOCALPLAYER_PORT   listen port          (default 8090)
 //!   LOCALPLAYER_DATA   data directory       (default ./data)
-//!   LOCALPLAYER_TOKEN  bearer token; when set, every request must carry
-//!                      `Authorization: Bearer <token>`
+//!   LOCALPLAYER_HOST   bind address (default 127.0.0.1)
+//!   LOCALPLAYER_TOKEN  optional bearer token; when set, every request must
+//!                       carry `Authorization: Bearer <token>`
+//!   LOCALPLAYER_CORS_ORIGINS comma-separated allowed browser origins
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -23,7 +25,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::{json, Map, Value};
-use tower_http::cors::{Any, CorsLayer};
+use tower_http::cors::{AllowOrigin, CorsLayer};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -75,6 +77,10 @@ async fn main() {
         std::env::var("LOCALPLAYER_DATA").unwrap_or_else(|_| "data".to_string()),
     );
     let token = std::env::var("LOCALPLAYER_TOKEN").ok().filter(|t| !t.is_empty());
+    let host = std::env::var("LOCALPLAYER_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
+    if token.is_none() {
+        eprintln!("WARNING: LOCALPLAYER_TOKEN is unset; backend API authentication is disabled");
+    }
     let ai = load_ai_backend();
 
     std::fs::create_dir_all(data_dir.join("audio")).expect("create data dir");
@@ -90,10 +96,31 @@ async fn main() {
         http: reqwest::Client::new(),
     });
 
+    let cors_origins = std::env::var("LOCALPLAYER_CORS_ORIGINS")
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+        .map(|value| {
+            value
+                .split(',')
+                .filter_map(|origin| origin.trim().parse().ok())
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_else(|| {
+            [
+                "http://localhost:5173",
+                "http://localhost:4173",
+                "http://127.0.0.1:5173",
+                "http://127.0.0.1:4173",
+                "tauri://localhost",
+            ]
+            .into_iter()
+            .map(|origin| origin.parse().expect("valid default CORS origin"))
+            .collect()
+        });
     let cors = CorsLayer::new()
-        .allow_origin(Any)
+        .allow_origin(AllowOrigin::list(cors_origins))
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE])
-        .allow_headers(Any);
+        .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE]);
 
     let app = Router::new()
         .route("/api/health", get(health))
@@ -122,7 +149,7 @@ async fn main() {
         .layer(cors)
         .with_state(state);
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
+    let addr: SocketAddr = format!("{host}:{port}").parse().expect("LOCALPLAYER_HOST must be an IP address");
     println!("LocalListener backend v{VERSION} listening on http://{addr}");
     let listener = tokio::net::TcpListener::bind(addr).await.expect("bind");
     axum::serve(listener, app).await.expect("serve");
