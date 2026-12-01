@@ -12,6 +12,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    fileParallelism: false,
     include: ['tests/unit/**/*.test.js'],
     setupFiles: ['tests/unit/setup.js'],
   },

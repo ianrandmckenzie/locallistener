@@ -9,6 +9,7 @@
 
   let items = $derived([
     { id: 'library', label: 'Music', icon: 'album-collection' },
+    { id: 'upload', label: 'Upload', icon: 'upload' },
     ...($queue.length > 0
       ? [{ id: 'queue', label: 'Queue', icon: 'list-music' }]
       : []),

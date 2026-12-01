@@ -1,5 +1,5 @@
 import { Buffer as BufferPolyfill } from 'buffer';
-import { parseBlob, parseBuffer } from 'music-metadata';
+import { parseBlob, parseBuffer } from 'music-metadata-browser';
 import { probeDurationFromBlob } from '../storage/probe.js';
 
 if (typeof globalThis.Buffer === 'undefined') {

@@ -11,6 +11,7 @@
   import AudiobooksView from './components/views/AudiobooksView.svelte';
   import SupportView from './components/views/SupportView.svelte';
   import SettingsView from './components/views/SettingsView.svelte';
+  import UploadView from './components/views/UploadView.svelte';
   import AssistantView from './components/views/AssistantView.svelte';
   import ToastHost from './components/ToastHost.svelte';
   import { activeView, navigate } from './lib/stores/ui.js';
@@ -90,6 +91,8 @@
           <AssistantView />
         {:else if $activeView === 'settings'}
           <SettingsView />
+        {:else if $activeView === 'upload'}
+          <UploadView />
         {/if}
       {:else}
         <div class="grid h-full place-items-center text-sm text-zinc-500">

@@ -1,8 +1,11 @@
 /** Clicks whichever nav variant (desktop sidebar / mobile tabs) is visible. */
 export async function goTo(page, viewId) {
   const desktop = page.getByTestId(`nav-${viewId}`);
-  if (await desktop.isVisible()) {
+  if (await desktop.isVisible().catch(() => false)) {
     await desktop.click();
+  } else if (viewId === 'settings') {
+    await page.getByTestId('mobile-nav-settings-menu').click();
+    await page.getByTestId('dropup-all-settings').click();
   } else {
     await page.getByTestId(`mobile-nav-${viewId}`).click();
   }

@@ -53,8 +53,6 @@ export class FakeAudio extends EventTarget {
 globalThis.Audio = FakeAudio;
 window.Audio = FakeAudio;
 
-if (typeof URL.createObjectURL !== 'function') {
-  let counter = 0;
-  URL.createObjectURL = () => `blob:fake-${counter++}`;
-  URL.revokeObjectURL = () => {};
-}
+let counter = 0;
+URL.createObjectURL = () => `blob:fake-${counter++}`;
+URL.revokeObjectURL = () => {};

@@ -33,7 +33,7 @@ test('export the library and import it on a "new device"', async ({ page }) => {
   // "New device": wipe everything and confirm the library is empty.
   await wipeDatabase(page);
   await page.reload();
-  await expect(page.getByTestId('library-view')).toContainText('No tracks yet');
+  await expect(page.getByTestId('library-view')).toContainText('No music yet');
 
   // Import stays on the Upload tab.
   await goTo(page, 'upload');
@@ -64,5 +64,5 @@ test('importing a non-export file reports a clear error', async ({ page }) => {
   });
   await expect(page.getByTestId('backup-status')).toContainText('Import failed');
   await goTo(page, 'library');
-  await expect(page.getByTestId('library-view')).toContainText('No tracks yet');
+  await expect(page.getByTestId('library-view')).toContainText('No music yet');
 });
